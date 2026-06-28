@@ -78,8 +78,10 @@ timedatectl set-timezone Asia/Shanghai	//时区设置为亚洲上海
 	方式2：
 		直接在gitlab-runner所在服务器中执行ssh-keygen生成密钥
 
-上面设置成功后，如果还不能免密登录，修改远程服务器文件/etc/ssh/sshd_config中的PubkeyAuthentication值改为yes
-	vi /etc/ssh/sshd_config
+上面设置成功后
+	1、如果还不能免密登录，修改远程服务器文件/etc/ssh/sshd_config中的PubkeyAuthentication值改为yes
+    2、如果SSH连接（免密登录也是SSH连接）有时会失败（将造成CI/CD失败），重连又能成功时，修改远程服务器文件/etc/ssh/sshd_config中的MaxStartups值改为50:30:100
+		vi /etc/ssh/sshd_config
 /**--------ssh免密登录 结束--------**/
 
 
