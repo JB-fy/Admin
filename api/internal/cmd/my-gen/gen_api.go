@@ -6,6 +6,7 @@ import (
 	"api/internal/utils"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/os/gfile"
@@ -42,17 +43,17 @@ func (apiThis *myGenApi) Add(apiField myGenApiField, field myGenField, tableType
 	apiThis.resOfAdd = append(apiThis.resOfAdd, apiField.resOfAdd...)
 	apiThis.listFilterOfFixed = append(apiThis.listFilterOfFixed, apiField.listFilterOfFixed...)
 	if apiField.filterType.GetData() != `` {
-		apiThis.listFilter = append(apiThis.listFilter, field.FieldCaseCamel+` `+apiField.filterType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+gstr.Join(apiField.filterRule.GetData(), `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
+		apiThis.listFilter = append(apiThis.listFilter, field.FieldCaseCamel+` `+apiField.filterType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+strings.Join(apiField.filterRule.GetData(), `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
 	}
 	if apiField.createType.GetData() != `` {
 		saveRuleArr := apiField.saveRule.GetData()
 		if apiField.isRequired && slices.Contains([]internal.MyGenTableType{internal.TableTypeDefault, internal.TableTypeExtendOne, internal.TableTypeMiddleOne}, tableType) {
 			saveRuleArr = append([]string{`required`}, saveRuleArr...)
 		}
-		apiThis.create = append(apiThis.create, field.FieldCaseCamel+` `+apiField.createType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+gstr.Join(saveRuleArr, `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
+		apiThis.create = append(apiThis.create, field.FieldCaseCamel+` `+apiField.createType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+strings.Join(saveRuleArr, `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
 	}
 	if apiField.updateType.GetData() != `` {
-		apiThis.update = append(apiThis.update, field.FieldCaseCamel+` `+apiField.updateType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+gstr.Join(apiField.saveRule.GetData(), `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
+		apiThis.update = append(apiThis.update, field.FieldCaseCamel+` `+apiField.updateType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" v:"`+strings.Join(apiField.saveRule.GetData(), `|`)+`" dc:"`+field.FieldDesc+`"`+"`")
 	}
 	if apiField.resType.GetData() != `` {
 		apiThis.res = append(apiThis.res, field.FieldCaseCamel+` `+apiField.resType.GetData()+` `+"`"+`json:"`+field.FieldRaw+`,omitempty" dc:"`+field.FieldDesc+`"`+"`")
@@ -110,8 +111,8 @@ func genApi(_ context.Context, tpl *myGenTpl) {
 	saveFileOfCommon := gfile.SelfDir() + `/api/common.go`
 	tplApiOfCommon := gfile.GetContents(saveFileOfCommon)
 	commonHeaderStr := `type Common` + gstr.CaseCamel(tpl.Option.SceneId) + `HeaderReq struct {`
-	if gstr.Pos(tplApiOfCommon, commonHeaderStr) == -1 {
-		tplApiOfCommon = gstr.Replace(tplApiOfCommon, `type CommonInfoReq struct {`, `type Common`+gstr.CaseCamel(tpl.Option.SceneId)+`HeaderReq struct {
+	if !strings.Contains(tplApiOfCommon, commonHeaderStr) {
+		tplApiOfCommon = strings.Replace(tplApiOfCommon, `type CommonInfoReq struct {`, `type Common`+gstr.CaseCamel(tpl.Option.SceneId)+`HeaderReq struct {
 	CommonHeaderReq
 	`+gstr.CaseCamel(tpl.Option.SceneId)+`Token string `+"`"+`json:"`+gstr.CaseCamel(tpl.Option.SceneId)+`Token,omitempty" v:"" in:"header" d:"" dc:"登录token"`+"`"+`
 }
@@ -132,8 +133,8 @@ import (
 `
 	if tpl.Option.IsList || tpl.Option.IsInfo {
 		tplApi += `// 共用详情。list,info,tree等接口返回时用，但返回默认字段有差异。可根据需要在controller对应的defaultField中补充所需字段
-type ` + tpl.TableCaseCamel + `Info struct {` + gstr.Join(append([]string{``}, api.res...), `
-	`) + gstr.Join(append([]string{``}, api.resOfAdd...), `
+type ` + tpl.TableCaseCamel + `Info struct {` + strings.Join(append([]string{``}, api.res...), `
+	`) + strings.Join(append([]string{``}, api.resOfAdd...), `
 	`)
 		if tpl.Option.IsList && tpl.Handle.Pid.Pid != `` {
 			tplApi += `
@@ -145,15 +146,15 @@ type ` + tpl.TableCaseCamel + `Info struct {` + gstr.Join(append([]string{``}, a
 `
 	}
 	if tpl.Option.IsList {
-		tplApi += `type ` + tpl.TableCaseCamel + `ListFilter struct {` + gstr.Join(append([]string{``}, api.listFilterOfFixed...), `
-	`) + gstr.Join(append([]string{``}, api.listFilter...), `
+		tplApi += `type ` + tpl.TableCaseCamel + `ListFilter struct {` + strings.Join(append([]string{``}, api.listFilterOfFixed...), `
+	`) + strings.Join(append([]string{``}, api.listFilter...), `
 	`) + `
 }
 
 `
 	}
 	if tpl.Option.IsUpdate || tpl.Option.IsDelete {
-		tplApi += `type ` + tpl.TableCaseCamel + `UpdateDeleteFilter struct {` + gstr.Join(append([]string{``}, api.updateDeleteFilter...), `
+		tplApi += `type ` + tpl.TableCaseCamel + `UpdateDeleteFilter struct {` + strings.Join(append([]string{``}, api.updateDeleteFilter...), `
 	`) + `
 }
 
@@ -165,9 +166,9 @@ type ` + tpl.TableCaseCamel + `ListReq struct {
 	g.Meta ` + "`" + `path:"/` + tpl.TableCaseKebab + `/list" method:"post" tags:"` + tpl.Option.SceneInfo[daoAuth.Scene.Columns().SceneName].String() + `/` + tpl.Option.CommonName + `" sm:"列表"` + "`" + `
 	api.Common` + gstr.CaseCamel(tpl.Option.SceneId) + `HeaderReq
 	api.CommonListReq`
-		if tpl.Handle.DefSort.Field != `id` || gstr.ToUpper(tpl.Handle.DefSort.Order) != `DESC` {
+		if tpl.Handle.DefSort.Field != `id` || strings.ToUpper(tpl.Handle.DefSort.Order) != `DESC` {
 			tplApi += `
-	Sort   string          ` + "`" + `json:"sort" default:"` + tpl.Handle.DefSort.Field + ` ` + gstr.ToUpper(tpl.Handle.DefSort.Order) + `" dc:"排序"` + "`"
+	Sort   string          ` + "`" + `json:"sort" default:"` + tpl.Handle.DefSort.Field + ` ` + strings.ToUpper(tpl.Handle.DefSort.Order) + `" dc:"排序"` + "`"
 		}
 		tplApi += `
     Filter ` + tpl.TableCaseCamel + `ListFilter ` + "`" + `json:"filter" dc:"过滤条件"` + "`" + `
@@ -191,7 +192,7 @@ type ` + tpl.TableCaseCamel + `ListRes struct {`
 type ` + tpl.TableCaseCamel + `InfoReq struct {
 	g.Meta ` + "`" + `path:"/` + tpl.TableCaseKebab + `/info" method:"post" tags:"` + tpl.Option.SceneInfo[daoAuth.Scene.Columns().SceneName].String() + `/` + tpl.Option.CommonName + `" sm:"详情"` + "`" + `
 	api.Common` + gstr.CaseCamel(tpl.Option.SceneId) + `HeaderReq
-	api.CommonInfoReq` + gstr.Join(append([]string{``}, api.info...), `
+	api.CommonInfoReq` + strings.Join(append([]string{``}, api.info...), `
 	`) + `
 }
 
@@ -205,7 +206,7 @@ type ` + tpl.TableCaseCamel + `InfoRes struct {
 	}
 	if tpl.Option.IsCreate {
 		tplApi += `/*--------新增 开始--------*/
-type ` + tpl.TableCaseCamel + `CreateData struct {` + gstr.Join(append([]string{``}, api.create...), `
+type ` + tpl.TableCaseCamel + `CreateData struct {` + strings.Join(append([]string{``}, api.create...), `
 	`) + `
 }
 
@@ -222,7 +223,7 @@ type ` + tpl.TableCaseCamel + `CreateReq struct {
 
 	if tpl.Option.IsUpdate {
 		tplApi += `/*--------修改 开始--------*/
-type ` + tpl.TableCaseCamel + `UpdateData struct {` + gstr.Join(append([]string{``}, api.update...), `
+type ` + tpl.TableCaseCamel + `UpdateData struct {` + strings.Join(append([]string{``}, api.update...), `
 	`) + `
 }
 
@@ -293,14 +294,14 @@ func getApiIdAndLabel(tpl *myGenTpl) (api myGenApi) {
 				ruleOfIdArr = append(ruleOfIdArr, `foreach`, `between:`+tpl.Handle.Id.List[0].FieldLimitInt.Min+`,`+tpl.Handle.Id.List[0].FieldLimitInt.Max)
 			}
 			api.listFilterOfFixed = append(api.listFilterOfFixed,
-				`Id *`+dataType+" `"+`json:"id,omitempty" v:"`+gstr.Join(ruleOfId, `|`)+`" dc:"ID"`+"`",
-				`IdArr []`+dataType+" `"+`json:"`+fieldStyleOfIdArr+`,omitempty" v:"`+gstr.Join(ruleOfIdArr, `|`)+`" dc:"ID数组"`+"`",
-				`ExcId *`+dataType+" `"+`json:"`+fieldStyleOfExcId+`,omitempty" v:"`+gstr.Join(ruleOfId, `|`)+`" dc:"排除ID"`+"`",
-				`ExcIdArr []`+dataType+" `"+`json:"`+fieldStyleOfExcIdArr+`,omitempty" v:"`+gstr.Join(ruleOfIdArr, `|`)+`" dc:"排除ID数组"`+"`",
+				`Id *`+dataType+" `"+`json:"id,omitempty" v:"`+strings.Join(ruleOfId, `|`)+`" dc:"ID"`+"`",
+				`IdArr []`+dataType+" `"+`json:"`+fieldStyleOfIdArr+`,omitempty" v:"`+strings.Join(ruleOfIdArr, `|`)+`" dc:"ID数组"`+"`",
+				`ExcId *`+dataType+" `"+`json:"`+fieldStyleOfExcId+`,omitempty" v:"`+strings.Join(ruleOfId, `|`)+`" dc:"排除ID"`+"`",
+				`ExcIdArr []`+dataType+" `"+`json:"`+fieldStyleOfExcIdArr+`,omitempty" v:"`+strings.Join(ruleOfIdArr, `|`)+`" dc:"排除ID数组"`+"`",
 			)
-			api.info = append(api.info, `Id `+dataType+" `"+`json:"id" v:"`+gstr.Join(append([]string{`required`}, ruleOfId...), `|`)+`" dc:"ID"`+"`")
-			api.updateDeleteFilter = append(api.updateDeleteFilter, `Id `+dataType+" `"+`json:"id,omitempty" v:"`+gstr.Join(append([]string{`required-without:IdArr`}, ruleOfId...), `|`)+`" dc:"ID"`+"`")
-			api.updateDeleteFilter = append(api.updateDeleteFilter, `IdArr []`+dataType+" `"+`json:"`+fieldStyleOfIdArr+`,omitempty" v:"`+gstr.Join(append([]string{`required-without:Id`}, ruleOfIdArr...), `|`)+`" dc:"ID数组"`+"`")
+			api.info = append(api.info, `Id `+dataType+" `"+`json:"id" v:"`+strings.Join(append([]string{`required`}, ruleOfId...), `|`)+`" dc:"ID"`+"`")
+			api.updateDeleteFilter = append(api.updateDeleteFilter, `Id `+dataType+" `"+`json:"id,omitempty" v:"`+strings.Join(append([]string{`required-without:IdArr`}, ruleOfId...), `|`)+`" dc:"ID"`+"`")
+			api.updateDeleteFilter = append(api.updateDeleteFilter, `IdArr []`+dataType+" `"+`json:"`+fieldStyleOfIdArr+`,omitempty" v:"`+strings.Join(append([]string{`required-without:Id`}, ruleOfIdArr...), `|`)+`" dc:"ID数组"`+"`")
 			api.res = append(api.res, `Id *`+dataType+" `"+`json:"id,omitempty" dc:"ID"`+"`")
 		default:
 			api.listFilterOfFixed = append(api.listFilterOfFixed,
@@ -626,7 +627,7 @@ func getApiField(tpl *myGenTpl, v myGenField) (apiField myGenApiField) {
 		for index, item := range v.StatusList {
 			statusArr[index] = item[0]
 		}
-		statusStr := gstr.Join(statusArr, `,`)
+		statusStr := strings.Join(statusArr, `,`)
 		apiField.filterRule.Method = internal.ReturnTypeName
 		apiField.filterRule.DataTypeName = append(apiField.filterRule.DataTypeName, `in:`+statusStr)
 		apiField.saveRule.Method = internal.ReturnTypeName
@@ -837,7 +838,7 @@ func getApiExtendMiddleMany(tplEM handleExtendMiddle) (api myGenApi) {
 			for index, item := range v.StatusList {
 				statusArr[index] = item[0]
 			}
-			statusStr := gstr.Join(statusArr, `,`)
+			statusStr := strings.Join(statusArr, `,`)
 			apiField.saveRule.Method = internal.ReturnTypeName
 			apiField.saveRule.DataTypeName = append(apiField.saveRule.DataTypeName, `foreach`, `in:`+statusStr)
 		case internal.TypeNameSortSuffix, internal.TypeNameNoSuffix: // sort,num,number,weight等后缀；	类型：int等类型；	// no,level,rank等后缀；	类型：int等类型；
@@ -855,22 +856,22 @@ func getApiExtendMiddleMany(tplEM handleExtendMiddle) (api myGenApi) {
 
 		// apiField.saveRule.DataTypeName = append([]string{`distinct`}, apiField.saveRule.GetData()...)
 		if apiField.createType.GetData() != `` {
-			api.create = append(api.create, gstr.CaseCamel(tplEM.FieldVar)+` `+apiField.createType.GetData()+` `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"`+gstr.Join(append([]string{`distinct`}, apiField.saveRule.GetData()...), `|`)+`" dc:"`+v.FieldDesc+`"`+"`")
+			api.create = append(api.create, gstr.CaseCamel(tplEM.FieldVar)+` `+apiField.createType.GetData()+` `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"`+strings.Join(append([]string{`distinct`}, apiField.saveRule.GetData()...), `|`)+`" dc:"`+v.FieldDesc+`"`+"`")
 		}
 		if apiField.updateType.GetData() != `` {
-			api.update = append(api.update, gstr.CaseCamel(tplEM.FieldVar)+` `+apiField.updateType.GetData()+` `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"`+gstr.Join(append([]string{`distinct`}, apiField.saveRule.GetData()...), `|`)+`" dc:"`+v.FieldDesc+`"`+"`")
+			api.update = append(api.update, gstr.CaseCamel(tplEM.FieldVar)+` `+apiField.updateType.GetData()+` `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"`+strings.Join(append([]string{`distinct`}, apiField.saveRule.GetData()...), `|`)+`" dc:"`+v.FieldDesc+`"`+"`")
 		}
 		if apiField.resType.GetData() != `` {
 			api.res = append(api.res, gstr.CaseCamel(tplEM.FieldVar)+` `+apiField.resType.GetData()+` `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" dc:"`+v.FieldDesc+`"`+"`")
 		}
 	} else {
-		api.create = append(api.create, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+gstr.Join(append([]string{``}, apiTmp.create...), `
+		api.create = append(api.create, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+strings.Join(append([]string{``}, apiTmp.create...), `
 		`)+`
 	} `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"" dc:"列表"`+"`")
-		api.update = append(api.update, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+gstr.Join(append([]string{``}, apiTmp.update...), `
+		api.update = append(api.update, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+strings.Join(append([]string{``}, apiTmp.update...), `
 		`)+`
 	} `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" v:"" dc:"列表"`+"`")
-		api.res = append(api.res, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+gstr.Join(append([]string{``}, apiTmp.res...), `
+		api.res = append(api.res, gstr.CaseCamel(tplEM.FieldVar)+` []struct {`+strings.Join(append([]string{``}, apiTmp.res...), `
 		`)+`
 	} `+"`"+`json:"`+tplEM.FieldVar+`,omitempty" dc:"列表"`+"`")
 	}

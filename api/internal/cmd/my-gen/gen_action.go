@@ -3,6 +3,7 @@ package my_gen
 import (
 	daoAuth "api/internal/dao/auth"
 	"context"
+	"strings"
 
 	"github.com/gogf/gf/v2/text/gstr"
 )
@@ -17,25 +18,25 @@ func genAction(ctx context.Context, tpl *myGenTpl) {
 	if tpl.Option.IsList || tpl.Option.IsInfo {
 		actionList = append(actionList, map[string]any{
 			daoAuth.Action.Columns().ActionId:   gstr.CaseCamelLower(tpl.LogicStructName) + `Read`,
-			daoAuth.Action.Columns().ActionName: gstr.Replace(tpl.Option.CommonName, `/`, `-`) + `-查看`,
+			daoAuth.Action.Columns().ActionName: strings.ReplaceAll(tpl.Option.CommonName, `/`, `-`) + `-查看`,
 		})
 	}
 	if tpl.Option.IsCreate {
 		actionList = append(actionList, map[string]any{
 			daoAuth.Action.Columns().ActionId:   gstr.CaseCamelLower(tpl.LogicStructName) + `Create`,
-			daoAuth.Action.Columns().ActionName: gstr.Replace(tpl.Option.CommonName, `/`, `-`) + `-新增`,
+			daoAuth.Action.Columns().ActionName: strings.ReplaceAll(tpl.Option.CommonName, `/`, `-`) + `-新增`,
 		})
 	}
 	if tpl.Option.IsUpdate {
 		actionList = append(actionList, map[string]any{
 			daoAuth.Action.Columns().ActionId:   gstr.CaseCamelLower(tpl.LogicStructName) + `Update`,
-			daoAuth.Action.Columns().ActionName: gstr.Replace(tpl.Option.CommonName, `/`, `-`) + `-编辑`,
+			daoAuth.Action.Columns().ActionName: strings.ReplaceAll(tpl.Option.CommonName, `/`, `-`) + `-编辑`,
 		})
 	}
 	if tpl.Option.IsDelete {
 		actionList = append(actionList, map[string]any{
 			daoAuth.Action.Columns().ActionId:   gstr.CaseCamelLower(tpl.LogicStructName) + `Delete`,
-			daoAuth.Action.Columns().ActionName: gstr.Replace(tpl.Option.CommonName, `/`, `-`) + `-删除`,
+			daoAuth.Action.Columns().ActionName: strings.ReplaceAll(tpl.Option.CommonName, `/`, `-`) + `-删除`,
 		})
 	}
 

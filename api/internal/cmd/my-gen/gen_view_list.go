@@ -4,6 +4,7 @@ import (
 	"api/internal/cmd/my-gen/internal"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
 	"github.com/gogf/gf/v2/text/gstr"
@@ -56,7 +57,7 @@ func (viewListThis *myGenViewList) Add(viewListField myGenViewListField) {
 	if viewListField.cellRenderer.GetData() != `` {
 		columnAttrStr = append(columnAttrStr, `cellRenderer: `+viewListField.cellRenderer.GetData()+`,`)
 	}
-	viewListThis.columns = append(viewListThis.columns, `{`+gstr.Join(append([]string{``}, columnAttrStr...), `
+	viewListThis.columns = append(viewListThis.columns, `{`+strings.Join(append([]string{``}, columnAttrStr...), `
             `)+`
         },`)
 }
@@ -150,7 +151,7 @@ const table = reactive({
             },`
 	}
 	tplView += `
-        },` + gstr.Join(append([]string{``}, viewList.columns...), `
+        },` + strings.Join(append([]string{``}, viewList.columns...), `
         `)
 	if tpl.Option.IsCreate || tpl.Option.IsUpdate || tpl.Option.IsDelete {
 		tplView += `
@@ -205,7 +206,7 @@ const table = reactive({
     ] as any,
     data: [],
     loading: false,
-    sort: { key: '` + tpl.Handle.DefSort.Field + `', order: '` + gstr.ToLower(tpl.Handle.DefSort.Order) + `' } as any,
+    sort: { key: '` + tpl.Handle.DefSort.Field + `', order: '` + strings.ToLower(tpl.Handle.DefSort.Order) + `' } as any,
     handleSort: (sort: any) => {
         table.sort.key = sort.key
         table.sort.order = sort.order

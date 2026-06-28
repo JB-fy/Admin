@@ -3,10 +3,10 @@ package internal
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/text/gregex"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -85,31 +85,31 @@ func (dbHandler mysql) GetKeyList(ctx context.Context, group, table string) (key
 }
 
 func (dbHandler mysql) GetFieldType(ctx context.Context, field MyGenField, group, table string) (fieldType MyGenFieldType) {
-	if gstr.Pos(field.FieldTypeRaw, `int`) != -1 && gstr.Pos(field.FieldTypeRaw, `point`) == -1 { //int等类型
+	if strings.Contains(field.FieldTypeRaw, `int`) && !strings.Contains(field.FieldTypeRaw, `point`) { //int等类型
 		fieldType = TypeInt
-		if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 			fieldType = TypeIntU
 		}
-	} else if gstr.Pos(field.FieldTypeRaw, `decimal`) != -1 || gstr.Pos(field.FieldTypeRaw, `float`) != -1 || gstr.Pos(field.FieldTypeRaw, `double`) != -1 { //float类型
+	} else if strings.Contains(field.FieldTypeRaw, `decimal`) || strings.Contains(field.FieldTypeRaw, `float`) || strings.Contains(field.FieldTypeRaw, `double`) { //float类型
 		fieldType = TypeFloat
-		if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 			fieldType = TypeFloatU
 		}
-	} else if gstr.Pos(field.FieldTypeRaw, `varchar`) != -1 { //varchar类型
+	} else if strings.Contains(field.FieldTypeRaw, `varchar`) { //varchar类型
 		fieldType = TypeVarchar
-	} else if gstr.Pos(field.FieldTypeRaw, `char`) != -1 { //char类型
+	} else if strings.Contains(field.FieldTypeRaw, `char`) { //char类型
 		fieldType = TypeChar
-	} else if gstr.Pos(field.FieldTypeRaw, `text`) != -1 { //text类型
+	} else if strings.Contains(field.FieldTypeRaw, `text`) { //text类型
 		fieldType = TypeText
-	} else if gstr.Pos(field.FieldTypeRaw, `json`) != -1 { //json类型
+	} else if strings.Contains(field.FieldTypeRaw, `json`) { //json类型
 		fieldType = TypeJson
-	} else if gstr.Pos(field.FieldTypeRaw, `datetime`) != -1 { //datetime类型
+	} else if strings.Contains(field.FieldTypeRaw, `datetime`) { //datetime类型
 		fieldType = TypeDatetime
-	} else if gstr.Pos(field.FieldTypeRaw, `date`) != -1 { //date类型
+	} else if strings.Contains(field.FieldTypeRaw, `date`) { //date类型
 		fieldType = TypeDate
-	} else if gstr.Pos(field.FieldTypeRaw, `timestamp`) != -1 { //timestamp类型
+	} else if strings.Contains(field.FieldTypeRaw, `timestamp`) { //timestamp类型
 		fieldType = TypeTimestamp
-	} else if gstr.Pos(field.FieldTypeRaw, `time`) != -1 { //time类型
+	} else if strings.Contains(field.FieldTypeRaw, `time`) { //time类型
 		fieldType = TypeTime
 	}
 	return
@@ -125,31 +125,31 @@ func (dbHandler mysql) GetFieldLimitStr(ctx context.Context, field MyGenField, g
 
 func (dbHandler mysql) GetFieldLimitInt(ctx context.Context, field MyGenField, group, table string) (fieldLimitInt MyGenFieldLimitInt) {
 	fieldLimitInt.Size = 4
-	if gstr.Pos(field.FieldTypeRaw, `tinyint`) != -1 || gstr.Pos(field.FieldTypeRaw, `smallint`) != -1 || gstr.Pos(field.FieldTypeRaw, `mediumint`) != -1 {
+	if strings.Contains(field.FieldTypeRaw, `tinyint`) || strings.Contains(field.FieldTypeRaw, `smallint`) || strings.Contains(field.FieldTypeRaw, `mediumint`) {
 		fieldLimitInt.Size = 2
-	} else if gstr.Pos(field.FieldTypeRaw, `bigint`) != -1 {
+	} else if strings.Contains(field.FieldTypeRaw, `bigint`) {
 		fieldLimitInt.Size = 8
 	}
 	switch fieldLimitInt.Size {
 	case 2:
-		if gstr.Pos(field.FieldTypeRaw, `tinyint`) != -1 {
+		if strings.Contains(field.FieldTypeRaw, `tinyint`) {
 			fieldLimitInt.Min = `-128`
 			fieldLimitInt.Max = `127`
-			if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 				fieldLimitInt.Min = `0`
 				fieldLimitInt.Max = `255`
 			}
-		} else if gstr.Pos(field.FieldTypeRaw, `smallint`) != -1 {
+		} else if strings.Contains(field.FieldTypeRaw, `smallint`) {
 			fieldLimitInt.Min = `-32768`
 			fieldLimitInt.Max = `32767`
-			if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 				fieldLimitInt.Min = `0`
 				fieldLimitInt.Max = `65535`
 			}
 		} else {
 			fieldLimitInt.Min = `-8388608`
 			fieldLimitInt.Max = `8388607`
-			if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 				fieldLimitInt.Min = `0`
 				fieldLimitInt.Max = `16777215`
 			}
@@ -157,14 +157,14 @@ func (dbHandler mysql) GetFieldLimitInt(ctx context.Context, field MyGenField, g
 	case 4:
 		fieldLimitInt.Min = `-2147483648`
 		fieldLimitInt.Max = `2147483647`
-		if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 			fieldLimitInt.Min = `0`
 			fieldLimitInt.Max = `4294967295`
 		}
 	case 8:
 		fieldLimitInt.Min = `-9223372036854775808`
 		fieldLimitInt.Max = `9223372036854775807`
-		if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 			fieldLimitInt.Min = `0`
 			fieldLimitInt.Max = `18446744073709551615`
 		}
@@ -182,15 +182,15 @@ func (dbHandler mysql) GetFieldLimitFloat(ctx context.Context, field MyGenField,
 	}
 	fieldLimitFloat.Size = gconv.Int(fieldLimitFloatTmp[1])
 	fieldLimitFloat.Precision = gconv.Int(fieldLimitFloatTmp[2])
-	if gstr.Pos(field.FieldTypeRaw, `decimal`) != -1 /* || gstr.Pos(field.FieldTypeRaw, `float`) != -1 || gstr.Pos(field.FieldTypeRaw, `double`) != -1 */ {
+	if strings.Contains(field.FieldTypeRaw, `decimal`) /* || strings.Contains(field.FieldTypeRaw, `float`) || strings.Contains(field.FieldTypeRaw, `double`) */ {
 		maxInt := `0`
 		if fieldLimitFloat.Size-fieldLimitFloat.Precision > 0 {
-			maxInt = gstr.Repeat(`9`, fieldLimitFloat.Size-fieldLimitFloat.Precision)
+			maxInt = strings.Repeat(`9`, fieldLimitFloat.Size-fieldLimitFloat.Precision)
 		}
-		fieldLimitFloat.Max = maxInt + `.` + gstr.Repeat(`9`, fieldLimitFloat.Precision)
+		fieldLimitFloat.Max = maxInt + `.` + strings.Repeat(`9`, fieldLimitFloat.Precision)
 		fieldLimitFloat.Min = `-` + fieldLimitFloat.Max
 	}
-	if gstr.Pos(field.FieldTypeRaw, `unsigned`) != -1 {
+	if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 		fieldLimitFloat.Min = `0`
 	}
 	return

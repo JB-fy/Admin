@@ -222,7 +222,7 @@ func createOption(ctx context.Context, parser *gcmd.Parser) (option *myGenOption
 		option.RemovePrefixCommon = gcmd.Scan(color.BlueString(`> 请输入要删除的共有前缀，默认(空)：`))
 	}
 	for {
-		if option.RemovePrefixCommon == `` || gstr.Pos(option.DbTable, option.RemovePrefixCommon) == 0 {
+		if option.RemovePrefixCommon == `` || strings.HasPrefix(option.DbTable, option.RemovePrefixCommon) {
 			break
 		}
 		option.RemovePrefixCommon = gcmd.Scan(color.RedString(`    要删除的共有前缀不存在，请重新输入，默认(空)：`))
@@ -232,7 +232,7 @@ func createOption(ctx context.Context, parser *gcmd.Parser) (option *myGenOption
 		option.RemovePrefixAlone = gcmd.Scan(color.BlueString(`> 请输入要删除的独有前缀，默认(空)：`))
 	}
 	for {
-		if option.RemovePrefixAlone == `` || gstr.Pos(option.DbTable, option.RemovePrefixCommon+option.RemovePrefixAlone) == 0 {
+		if option.RemovePrefixAlone == `` || strings.HasPrefix(option.DbTable, option.RemovePrefixCommon+option.RemovePrefixAlone) {
 			break
 		}
 		option.RemovePrefixAlone = gcmd.Scan(color.RedString(`    要删除的独有前缀不存在，请重新输入，默认(空)：`))

@@ -4,6 +4,7 @@ import (
 	"api/internal/cmd/my-gen/internal"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
 	"github.com/gogf/gf/v2/text/gstr"
@@ -26,7 +27,7 @@ func (viewI18nThis *myGenViewI18n) Add(viewI18nField myGenViewI18nField, field s
 		viewI18nThis.name = append(viewI18nThis.name, field+`: `+viewI18nField.name.GetData()+`,`)
 	}
 	if len(viewI18nField.status.GetData()) > 0 {
-		viewI18nThis.status = append(viewI18nThis.status, field+`: [`+gstr.Join(append([]string{``}, viewI18nField.status.GetData()...), `
+		viewI18nThis.status = append(viewI18nThis.status, field+`: [`+strings.Join(append([]string{``}, viewI18nField.status.GetData()...), `
 		`)+`
 	],`)
 	}
@@ -74,13 +75,13 @@ func genViewI18n(_ context.Context, tpl *myGenTpl) {
 	viewI18n.Unique()
 
 	tplView := `export default {
-    name: {` + gstr.Join(append([]string{``}, viewI18n.name...), `
+    name: {` + strings.Join(append([]string{``}, viewI18n.name...), `
         `) + `
     },
-    status: {` + gstr.Join(append([]string{``}, viewI18n.status...), `
+    status: {` + strings.Join(append([]string{``}, viewI18n.status...), `
         `) + `
     },
-    tip: {` + gstr.Join(append([]string{``}, viewI18n.tip...), `
+    tip: {` + strings.Join(append([]string{``}, viewI18n.tip...), `
         `) + `
     },
 }
@@ -201,7 +202,7 @@ func getViewI18nExtendMiddleMany(tplEM handleExtendMiddle) (viewI18n myGenViewI1
 		viewI18nField := myGenViewI18nField{}
 		viewI18nField.name.Method = internal.ReturnType
 		viewI18nField.name.DataType = `'` + v.FieldName /*  + `列表` */ + `'`
-		if v.FieldTypeName == internal.TypeNameIdSuffix && gstr.ToUpper(gstr.SubStr(v.FieldName, -2)) == `ID` {
+		if v.FieldTypeName == internal.TypeNameIdSuffix && strings.ToUpper(gstr.SubStr(v.FieldName, -2)) == `ID` {
 			viewI18nField.name.DataType = `'` + gstr.SubStr(v.FieldName, 0, -2) /*  + `列表` */ + `'`
 		}
 
@@ -276,17 +277,17 @@ func getViewI18nExtendMiddleMany(tplEM handleExtendMiddle) (viewI18n myGenViewI1
 		}
 
 		viewI18n.name = append(viewI18n.name, internal.GetStrByFieldStyle(tplEM.tplOfTop.FieldStyle, tplEM.FieldVar, ``, `label`)+`: '列表',`)
-		viewI18n.name = append(viewI18n.name, tplEM.FieldVar+`: {`+gstr.Join(append([]string{``}, viewI18nTmp.name...), `
+		viewI18n.name = append(viewI18n.name, tplEM.FieldVar+`: {`+strings.Join(append([]string{``}, viewI18nTmp.name...), `
             `)+`
         },`)
 		/* viewI18n.name = append(viewI18n.name, tplEM.FieldVar+`: {
-		    `+tplEM.FieldVar+`: '列表',`+gstr.Join(append([]string{``}, viewI18nTmp.name...), `
+		    `+tplEM.FieldVar+`: '列表',`+strings.Join(append([]string{``}, viewI18nTmp.name...), `
 		    `)+`
 		},`) */
-		viewI18n.status = append(viewI18n.status, tplEM.FieldVar+`: {`+gstr.Join(append([]string{``}, viewI18nTmp.status...), `
+		viewI18n.status = append(viewI18n.status, tplEM.FieldVar+`: {`+strings.Join(append([]string{``}, viewI18nTmp.status...), `
             `)+`
         },`)
-		viewI18n.tip = append(viewI18n.tip, tplEM.FieldVar+`: {`+gstr.Join(append([]string{``}, viewI18nTmp.tip...), `
+		viewI18n.tip = append(viewI18n.tip, tplEM.FieldVar+`: {`+strings.Join(append([]string{``}, viewI18nTmp.tip...), `
             `)+`
         },`)
 	}

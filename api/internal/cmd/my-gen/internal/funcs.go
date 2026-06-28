@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math"
 	"os/exec"
+	"strings"
 
 	"github.com/fatih/color"
 	"github.com/gogf/gf/v2/text/gregex"
@@ -42,8 +43,8 @@ func Command(title string, isOut bool, dir string, name string, arg ...string) {
 
 // 获取Handle.PasswordMap的Key（以Password为主）
 func GetHandlePasswordMapKey(passwordOrsalt string) (passwordMapKey string) {
-	passwordOrsalt = gstr.Replace(gstr.CaseCamel(passwordOrsalt), `Salt`, `Password`, 1) //替换salt
-	passwordOrsalt = gstr.Replace(passwordOrsalt, `Passwd`, `Password`, 1)               //替换passwd
+	passwordOrsalt = strings.Replace(gstr.CaseCamel(passwordOrsalt), `Salt`, `Password`, 1) //替换salt
+	passwordOrsalt = strings.Replace(passwordOrsalt, `Passwd`, `Password`, 1)               //替换passwd
 	passwordMapKey = gstr.CaseCamelLower(passwordOrsalt)
 	return
 }
@@ -71,9 +72,9 @@ func GetStatusList(comment string, isStr bool) (statusList [][2]string) {
 
 // 获取显示长度。汉字个数 + (其它字符个数 / 2) 后的值
 func GetShowLen(str string) int {
-	len := len(str)
-	lenRune := gstr.LenRune(str)
-	countHan := (len - lenRune) / 2
-	countOther := gconv.Int(math.Ceil(float64(len-countHan*3) / 2))
+	lenStr := len(str)
+	lenRune := len([]rune(str))
+	countHan := (lenStr - lenRune) / 2
+	countOther := gconv.Int(math.Ceil(float64(lenStr-countHan*3) / 2))
 	return countHan + countOther
 }

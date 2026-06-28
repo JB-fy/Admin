@@ -2,10 +2,10 @@ package internal
 
 import (
 	"context"
+	"strings"
 
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -26,12 +26,12 @@ func (dbHandler pgsql) GetFieldList(ctx context.Context, group, table string) (f
 		}
 		if !v[`column_default`].IsNil() {
 			defaultStr := v[`column_default`].String()
-			if gstr.Pos(defaultStr, `nextval`) == 0 {
+			if strings.HasPrefix(defaultStr, `nextval`) {
 				field.IsAutoInc = true
 				// field.Default = 0
 			} else {
-				if gstr.Pos(defaultStr, `::`) != -1 {
-					switch gstr.Split(defaultStr, `::`)[0] {
+				if before, _, found := strings.Cut(defaultStr, `::`); found {
+					switch before {
 					case `''`:
 						field.Default = ``
 					case `NULL`:
@@ -54,12 +54,12 @@ func (dbHandler pgsql) GetFieldList(ctx context.Context, group, table string) (f
 		}
 		if !gvar.New(v.Default).IsNil() {
 			defaultStr := gconv.String(v.Default)
-			if gstr.Pos(defaultStr, `nextval`) == 0 {
+			if strings.HasPrefix(defaultStr, `nextval`) {
 				field.IsAutoInc = true
 				// field.Default = 0
 			} else {
-				if gstr.Pos(defaultStr, `::`) != -1 {
-					switch gstr.Split(defaultStr, `::`)[0] {
+				if before, _, found := strings.Cut(defaultStr, `::`); found {
+					switch before {
 					case `''`:
 						field.Default = ``
 					case `NULL`:
@@ -85,7 +85,7 @@ func (dbHandler pgsql) GetKeyList(ctx context.Context, group, table string) (key
 			IsPrimary: v[`indisprimary`].Bool(),
 			IsUnique:  v[`indisunique`].Bool(),
 		}
-		/* keyFieldIndexArr := gstr.Split(v[`indkey`].String(), ` `) //联合索引时，indkey返回值有BUG。正确应该返回4 5，实际却返回0
+		/* keyFieldIndexArr := strings.Split(v[`indkey`].String(), ` `) //联合索引时，indkey返回值有BUG。正确应该返回4 5，实际却返回0
 		for _, keyFieldIndex := range keyFieldIndexArr {
 			fieldIndex := gconv.Int(keyFieldIndex) - 1
 			key.FieldArr = append(key.FieldArr, fieldList[fieldIndex].FieldRaw)
@@ -168,9 +168,9 @@ func (dbHandler pgsql) GetFieldLimitFloat(ctx context.Context, field MyGenField,
 		fieldLimitFloat.Precision = fieldInfo[`numeric_scale`].Int()
 		maxInt := `0`
 		if fieldLimitFloat.Size-fieldLimitFloat.Precision > 0 {
-			maxInt = gstr.Repeat(`9`, fieldLimitFloat.Size-fieldLimitFloat.Precision)
+			maxInt = strings.Repeat(`9`, fieldLimitFloat.Size-fieldLimitFloat.Precision)
 		}
-		fieldLimitFloat.Max = maxInt + `.` + gstr.Repeat(`9`, fieldLimitFloat.Precision)
+		fieldLimitFloat.Max = maxInt + `.` + strings.Repeat(`9`, fieldLimitFloat.Precision)
 		fieldLimitFloat.Min = `-` + fieldLimitFloat.Max
 	case `float4`, `float8`:
 		fieldLimitFloat.Size = 10

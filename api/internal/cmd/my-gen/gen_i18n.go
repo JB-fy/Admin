@@ -3,9 +3,9 @@ package my_gen
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gstr"
 )
 
 type myGenI18n struct {
@@ -46,13 +46,13 @@ func genI18n(_ context.Context, i18n myGenI18n) {
 
 	i18nAppend := []string{}
 	for _, v := range i18n.list {
-		if gstr.Pos(tplI18n, v.key) == -1 {
+		if !strings.Contains(tplI18n, v.key) {
 			i18nAppend = append(i18nAppend, v.key+`: "`+v.val+`"`)
 		}
 	}
 
 	if len(i18nAppend) > 0 {
-		tplI18n += gstr.Join(append([]string{``}, i18nAppend...), `
+		tplI18n += strings.Join(append([]string{``}, i18nAppend...), `
 `)
 		gfile.PutContents(saveFile, tplI18n)
 	}

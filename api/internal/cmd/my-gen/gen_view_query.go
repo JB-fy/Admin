@@ -4,6 +4,7 @@ import (
 	"api/internal/cmd/my-gen/internal"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
 	"github.com/gogf/gf/v2/text/gstr"
@@ -85,7 +86,7 @@ const { t`
 
 const queryCommon = inject('queryCommon') as { data: { [propName: string]: any } }
 queryCommon.data = {
-    ...queryCommon.data,` + gstr.Join(append([]string{``}, viewQuery.dataInit...), `
+    ...queryCommon.data,` + strings.Join(append([]string{``}, viewQuery.dataInit...), `
     `) + `
 }
 const listCommon = inject('listCommon') as { ref: any }
@@ -101,7 +102,7 @@ const queryForm = reactive({
 </script>
 
 <template>
-    <el-form class="query-form" :ref="(el: any) => queryForm.ref = el" :model="queryCommon.data" :inline="true" @keyup.enter="queryForm.submit">` + gstr.Join(append([]string{``}, viewQuery.form...), `
+    <el-form class="query-form" :ref="(el: any) => queryForm.ref = el" :model="queryCommon.data" :inline="true" @keyup.enter="queryForm.submit">` + strings.Join(append([]string{``}, viewQuery.form...), `
         `) + `
         <el-form-item>
             <el-button type="primary" @click="queryForm.submit" :loading="queryForm.loading"><autoicon-ep-search />{{ t('common.query') }}</el-button>

@@ -5,7 +5,6 @@ import (
 	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -48,11 +47,11 @@ func genCmdLog(_ context.Context, tpl *myGenTpl) {
 	contentArr = append(contentArr, tpl.Option.CmdLog.RelId...)
 	contentArr = append(contentArr, tpl.Option.CmdLog.Extend...)
 	contentArr = append(contentArr, tpl.Option.CmdLog.OtherRel...)
-	content := strings.Join(myGenCommandArr, ` `) + gstr.Join(contentArr, `
+	content := strings.Join(myGenCommandArr, ` `) + strings.Join(contentArr, `
     `)
 	if tpl.Option.CmdLog.Content != `` {
 		if tpl.Option.CmdLog.Last != `` {
-			content = gstr.Replace(tpl.Option.CmdLog.Content, tpl.Option.CmdLog.Last, content)
+			content = strings.ReplaceAll(tpl.Option.CmdLog.Content, tpl.Option.CmdLog.Last, content)
 		} else {
 			content = tpl.Option.CmdLog.Content + "\r\n" + content
 		}

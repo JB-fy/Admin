@@ -164,19 +164,19 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 	tpl.Link = gconv.String(gconv.Maps(g.Cfg().MustGet(ctx, `database`).Map()[tpl.Group])[0][`link`])
 	tpl.TableArr = tpl.DbHandler.GetTableArr(ctx, tpl.Group)
 	tpl.KeyList = tpl.DbHandler.GetKeyList(ctx, tpl.Group, tpl.Table)
-	tpl.TableCaseSnake = gstr.CaseSnake(gstr.Replace(tpl.Table, tpl.RemovePrefix, ``, 1))
+	tpl.TableCaseSnake = gstr.CaseSnake(strings.Replace(tpl.Table, tpl.RemovePrefix, ``, 1))
 	tpl.TableCaseCamel = gstr.CaseCamel(tpl.TableCaseSnake)
 	tpl.TableCaseKebab = gstr.CaseKebab(tpl.TableCaseSnake)
 	tpl.Handle.DefSort.Field = `id`
 	tpl.Handle.DefSort.Order = `DESC`
 	tpl.Handle.PasswordMap = map[string]handlePassword{}
 	tpl.Handle.RelIdMap = map[string]handleRelId{}
-	logicStructName := gstr.TrimLeftStr(tpl.Table, tpl.RemovePrefixCommon, 1)
+	logicStructName := strings.TrimPrefix(tpl.Table, tpl.RemovePrefixCommon)
 	moduleDirCaseCamel := gstr.CaseCamel(logicStructName)
 	moduleDirCaseKebab := gstr.CaseKebab(logicStructName)
 	if tpl.RemovePrefixAlone != `` {
 		moduleDirCaseCamel = gstr.CaseCamel(tpl.RemovePrefixAlone)
-		moduleDirCaseKebab = gstr.CaseKebab(gstr.Trim(tpl.RemovePrefixAlone, `_`))
+		moduleDirCaseKebab = gstr.CaseKebab(strings.TrimSuffix(tpl.RemovePrefixAlone, `_`))
 	}
 	if tpl.Group != `default` {
 		logicStructName = tpl.Group + `_` + logicStructName
@@ -186,7 +186,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 	tpl.LogicStructName = gstr.CaseCamel(logicStructName)
 	tpl.ModuleDirCaseKebab = moduleDirCaseKebab
 	tpl.ModuleDirCaseCamel = moduleDirCaseCamel
-	tpl.I18nPath = gstr.Replace(moduleDirCaseKebab, `/`, `.`) + `.` + tpl.TableCaseKebab
+	tpl.I18nPath = strings.ReplaceAll(moduleDirCaseKebab, `/`, `.`) + `.` + tpl.TableCaseKebab
 
 	fieldListTmp := tpl.DbHandler.GetFieldList(ctx, tpl.Group, tpl.Table)
 	tpl.FieldStyle = internal.GetFieldStyle(fieldListTmp)
@@ -195,21 +195,19 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 		fieldTmp := myGenField{MyGenField: v}
 		fieldTmp.FieldCaseSnake = gstr.CaseSnake(fieldTmp.FieldRaw)
 		fieldTmp.FieldCaseCamel = gstr.CaseCamel(fieldTmp.FieldRaw)
-		fieldTmp.FieldCaseSnakeRemove = gstr.Split(fieldTmp.FieldCaseSnake, `_of_`)[0]
+		fieldTmp.FieldCaseSnakeRemove, _, _ = strings.Cut(fieldTmp.FieldCaseSnake, `_of_`)
 		fieldTmp.FieldCaseCamelRemove = gstr.CaseCamel(fieldTmp.FieldCaseSnakeRemove)
 
 		tmpFieldName, _ := gregex.MatchString(`[^\n\r\.。:：\(（]*`, fieldTmp.Comment)
-		fieldTmp.FieldName = gstr.Trim(tmpFieldName[0])
-		fieldTmp.FieldDesc = gstr.Trim(gstr.ReplaceByMap(fieldTmp.Comment, map[string]string{"\n": ` `, "\r": ` `, `"`: `\"`}))
-		tmpFieldTip := gstr.Replace(fieldTmp.FieldDesc, fieldTmp.FieldName, ``, 1)
-		for _, v := range []string{`.`, `。`, `:`, `：`, ` `, `,`, `，`, `;`, `；`} {
-			tmpFieldTip = gstr.Trim(tmpFieldTip, v)
+		fieldTmp.FieldName = strings.TrimSpace(tmpFieldName[0])
+		fieldTmp.FieldDesc = strings.TrimSpace(gstr.ReplaceByMap(fieldTmp.Comment, map[string]string{"\n": ` `, "\r": ` `, `"`: `\"`}))
+		tmpFieldTip := strings.Trim(strings.Replace(fieldTmp.FieldDesc, fieldTmp.FieldName, ``, 1), `.。:： ,，;；`)
+		var tmpFieldTipFound bool
+		if tmpFieldTip, tmpFieldTipFound = strings.CutPrefix(tmpFieldTip, `(`); tmpFieldTipFound {
+			tmpFieldTip = strings.TrimSuffix(tmpFieldTip, `)`)
 		}
-		if gstr.Pos(tmpFieldTip, `(`) == 0 {
-			tmpFieldTip = gstr.TrimRightStr(gstr.TrimLeftStr(tmpFieldTip, `(`, 1), `)`, 1)
-		}
-		if gstr.Pos(tmpFieldTip, `（`) == 0 {
-			tmpFieldTip = gstr.TrimRightStr(gstr.TrimLeftStr(tmpFieldTip, `（`, 1), `）`, 1)
+		if tmpFieldTip, tmpFieldTipFound = strings.CutPrefix(tmpFieldTip, `（`); tmpFieldTipFound {
+			tmpFieldTip = strings.TrimSuffix(tmpFieldTip, `）`)
 		}
 		fieldTmp.FieldTip = gstr.ReplaceByArray(tmpFieldTip, []string{
 			`\"`, `"`,
@@ -259,7 +257,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 		/*--------确定字段主键类型 结束--------*/
 
 		/*--------确定字段命名类型（部分命名类型需做二次确定） 开始--------*/
-		fieldSplitArr := gstr.Split(fieldTmp.FieldCaseSnakeRemove, `_`)
+		fieldSplitArr := strings.Split(fieldTmp.FieldCaseSnakeRemove, `_`)
 		fieldPrefix := fieldSplitArr[0]
 		fieldSuffix := fieldSplitArr[len(fieldSplitArr)-1]
 
@@ -284,7 +282,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 					tpl:       tpl.getRelIdTpl(ctx, fieldTmp),
 					FieldName: fieldTmp.FieldName,
 				}
-				if gstr.ToUpper(gstr.SubStr(handleRelIdObj.FieldName, -2)) == `ID` {
+				if strings.ToUpper(gstr.SubStr(handleRelIdObj.FieldName, -2)) == `ID` {
 					handleRelIdObj.FieldName = gstr.SubStr(handleRelIdObj.FieldName, 0, -2)
 				}
 				if pos := gstr.Pos(fieldTmp.FieldCaseSnake, `_of_`); pos != -1 {
@@ -547,7 +545,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 		labelList = append(labelList, label)
 		labelMap[label] = struct{}{}
 		if len(tpl.Handle.Id.List) == 1 && tpl.Handle.Id.IsPrimary {
-			fieldSplitArr := gstr.Split(tpl.Handle.Id.List[0].FieldCaseSnake, `_`)
+			fieldSplitArr := strings.Split(tpl.Handle.Id.List[0].FieldCaseSnake, `_`)
 			if fieldSplitArr[len(fieldSplitArr)-1] == `id` {
 				label := gstr.SubStr(tpl.Handle.Id.List[0].FieldCaseCamel, 0, -2) + v
 				if _, ok := labelMap[label]; !ok {
@@ -736,7 +734,7 @@ func (myGenTplThis *myGenTpl) IsSamePrimary(isAutoInc bool, fieldTypeRaw, field 
 	}
 	primaryKeyArr := []string{myGenTplThis.Handle.Id.List[0].FieldCaseSnake}
 	if primaryKeyArr[0] == `id` {
-		primaryKeyArr = append(primaryKeyArr, gstr.TrimLeftStr(gstr.TrimLeftStr(myGenTplThis.Table, myGenTplThis.RemovePrefixCommon, 1), myGenTplThis.RemovePrefixAlone, 1)+`_id`)
+		primaryKeyArr = append(primaryKeyArr, strings.TrimPrefix(strings.TrimPrefix(myGenTplThis.Table, myGenTplThis.RemovePrefixCommon), myGenTplThis.RemovePrefixAlone)+`_id`)
 	}
 	return slices.Contains(primaryKeyArr, gstr.CaseSnake(field))
 }
@@ -753,11 +751,11 @@ func (myGenTplThis *myGenTpl) getCmdLogLast(prefix string) (last string) {
 
 // 获取id后缀字段关联的表信息
 func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField) (relTpl *myGenTpl) {
-	tableSuffix := gstr.TrimRightStr(field.FieldCaseSnakeRemove, `_id`, 1)
+	tableSuffix := strings.TrimSuffix(field.FieldCaseSnakeRemove, `_id`)
 
 	removePrefixAloneTmp := myGenTplThis.RemovePrefixAlone //moduleDir
 	if removePrefixAloneTmp == `` {                        //同模块当主表是user,good等无下划线时，找同模块关联表时，表前缀为：当前主表 + `_`
-		removePrefixAloneTmp = gstr.TrimLeftStr(myGenTplThis.Table, myGenTplThis.RemovePrefixCommon, 1) + `_`
+		removePrefixAloneTmp = strings.TrimPrefix(myGenTplThis.Table, myGenTplThis.RemovePrefixCommon) + `_`
 	}
 	isSamePrimaryFunc := func(table string) bool {
 		tableKeyList := myGenTplThis.DbHandler.GetKeyList(ctx, myGenTplThis.Group, table)
@@ -772,15 +770,15 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 		removePrefixCommon := ``
 		removePrefixAlone := ``
 		if table != `` {
-			if gstr.Pos(table, myGenTplThis.RemovePrefixCommon) == 0 {
+			if strings.HasPrefix(table, myGenTplThis.RemovePrefixCommon) {
 				removePrefixCommon = myGenTplThis.RemovePrefixCommon
 			}
-			if gstr.Pos(table, myGenTplThis.RemovePrefix) == 0 {
+			if strings.HasPrefix(table, myGenTplThis.RemovePrefix) {
 				removePrefixAlone = myGenTplThis.RemovePrefixAlone
 			}
 			if removePrefixAlone == `` {
 				// 当去掉公共前缀后，还存在分隔符`_`时，第一个分隔符之前的部分设置为removePrefixAlone
-				tableRemove := gstr.TrimLeftStr(table, removePrefixCommon, 1)
+				tableRemove := strings.TrimPrefix(table, removePrefixCommon)
 				if pos := gstr.Pos(tableRemove, `_`); pos != -1 {
 					removePrefixAlone = gstr.SubStr(tableRemove, 0, pos+1)
 				}
@@ -807,7 +805,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 		if v == myGenTplThis.Table { //自身跳过
 			continue
 		}
-		if gstr.Pos(v, `_rel_to_`) != -1 || gstr.Pos(v, `_rel_of_`) != -1 { //中间表跳过
+		if strings.Contains(v, `_rel_to_`) || strings.Contains(v, `_rel_of_`) { //中间表跳过
 			continue
 		}
 		if v == myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp+tableSuffix { //关联表在同模块目录下，且表名一致
@@ -815,7 +813,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 				mayBeObj.table1 = v
 				break
 			}
-		} else if gstr.Pos(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) == 0 && len(v) == gstr.PosR(v, `_`+tableSuffix)+len(`_`+tableSuffix) { //关联表在同模块目录下，但表后缀一致
+		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && len(v) == gstr.PosR(v, `_`+tableSuffix)+len(`_`+tableSuffix) { //关联表在同模块目录下，但表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObj.table2 = append(mayBeObj.table2, v)
 			}
@@ -838,7 +836,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table1 = v
 			}
-		} else if gstr.Pos(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) == 0 && len(v) == gstr.PosR(v, `_`+tableSuffixS)+len(`_`+tableSuffixS) { //关联表在同模块目录下，但表后缀一致
+		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && len(v) == gstr.PosR(v, `_`+tableSuffixS)+len(`_`+tableSuffixS) { //关联表在同模块目录下，但表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table2 = append(mayBeObjS.table2, v)
 			}
@@ -893,9 +891,9 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 	}
 	//当中间表内的id后缀字段匹配不到同模块的表时，增加以下判断
 	for _, relStr := range []string{`_rel_of_`, `_rel_to_`} {
-		if gstr.Pos(myGenTplThis.Table, relStr) != -1 {
+		if strings.Contains(myGenTplThis.Table, relStr) {
 			for _, v := range mayBeTableArr {
-				if gstr.Pos(myGenTplThis.Table, relStr+v) != -1 { //后面关联表和当前表一样时，无需再确认其它表
+				if strings.Contains(myGenTplThis.Table, relStr+v) { //后面关联表和当前表一样时，无需再确认其它表
 					relTpl = getTableTplFunc(v)
 					return
 				}
@@ -992,16 +990,16 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 	removePrefixCommon := myGenTplThis.RemovePrefixCommon
 	removePrefixAlone := myGenTplThis.RemovePrefixAlone
 	if removePrefixAlone == `` {
-		removePrefixAlone = gstr.TrimLeftStr(myGenTplThis.Table, removePrefixCommon, 1) + `_`
+		removePrefixAlone = strings.TrimPrefix(myGenTplThis.Table, removePrefixCommon) + `_`
 	}
 	for _, v := range myGenTplThis.TableArr {
 		if v == myGenTplThis.Table { //自身跳过
 			continue
 		}
-		if gstr.Pos(v, `_rel_to_`) != -1 || gstr.Pos(v, `_rel_of_`) != -1 { //中间表跳过
+		if strings.Contains(v, `_rel_to_`) || strings.Contains(v, `_rel_of_`) { //中间表跳过
 			continue
 		}
-		if gstr.Pos(v, myGenTplThis.Table+`_`) != 0 { // 不符合扩展表命名（主表名_xxxx）的跳过
+		if !strings.HasPrefix(v, myGenTplThis.Table+`_`) { // 不符合扩展表命名（主表名_xxxx）的跳过
 			continue
 		}
 		extendTpl := createTpl(ctx, myGenTplThis.Option, myGenTplThis.Group, v, removePrefixCommon, removePrefixAlone, false, true)
@@ -1089,7 +1087,7 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 					if len(handleExtendMiddleObj.FieldList) == 1 {
 						handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, handleExtendMiddleObj.FieldList[0].FieldRaw, ``, `arr`)
 					} else {
-						handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, gstr.TrimRightStr(gstr.TrimLeftStr(gstr.CaseCamelLower(handleExtendMiddleObj.FieldVar), `relTo`, 1), `RelOf`, 1), ``, `list`)
+						handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, strings.TrimSuffix(strings.TrimPrefix(gstr.CaseCamelLower(handleExtendMiddleObj.FieldVar), `relTo`), `RelOf`), ``, `list`)
 					}
 					myGenTplThis.Handle.ExtendTableManyList = append(myGenTplThis.Handle.ExtendTableManyList, handleExtendMiddleObj)
 				}
@@ -1122,7 +1120,7 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 			removePrefixCommon = myGenTplThis.RemovePrefixCommon
 			removePrefixAlone = myGenTplThis.RemovePrefixAlone
 			if removePrefixAlone == `` {
-				removePrefixAlone = gstr.TrimLeftStr(myGenTplThis.Table, removePrefixCommon, 1) + `_`
+				removePrefixAlone = strings.TrimPrefix(myGenTplThis.Table, removePrefixCommon) + `_`
 			}
 		} else {
 			if (myGenTplThis.RemovePrefix != `` && strings.HasPrefix(v, myGenTplThis.RemovePrefix)) || (myGenTplThis.RemovePrefix == `` && strings.HasPrefix(v, myGenTplThis.Table)) { //不符合中间表_rel_of_命名的跳过（同模块）
@@ -1132,7 +1130,7 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 				removePrefixCommon = myGenTplThis.RemovePrefixCommon
 				removePrefixAlone = myGenTplThis.RemovePrefixAlone
 				if removePrefixAlone == `` {
-					removePrefixAlone = gstr.TrimLeftStr(myGenTplThis.Table, removePrefixCommon, 1) + `_`
+					removePrefixAlone = strings.TrimPrefix(myGenTplThis.Table, removePrefixCommon) + `_`
 				}
 			} else { //不符合中间表_rel_of_命名的跳过（不同模块）
 				if !strings.HasSuffix(v, `_rel_of_`+myGenTplThis.Table) {
@@ -1143,7 +1141,7 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 					removePrefixCommon = ``
 				}
 				// 第一个分隔符之前的部分设置为removePrefixAlone
-				tableRemove := gstr.TrimLeftStr(v, removePrefixCommon, 1)
+				tableRemove := strings.TrimPrefix(v, removePrefixCommon)
 				removePrefixAlone = gstr.SubStr(tableRemove, 0, gstr.Pos(tableRemove, `_`)+1)
 			}
 		}
@@ -1181,7 +1179,7 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 			} else {
 				isAllId := true
 				for _, v := range key.FieldList {
-					vArr := gstr.Split(gstr.CaseSnake(v.FieldRaw), `_`)
+					vArr := strings.Split(gstr.CaseSnake(v.FieldRaw), `_`)
 					if vArr[len(vArr)-1] != `id` {
 						isAllId = false
 					}
@@ -1198,7 +1196,7 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 				if len(handleExtendMiddleObj.FieldList) == 1 {
 					handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, handleExtendMiddleObj.FieldList[0].FieldRaw, ``, `arr`)
 				} else {
-					handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, gstr.TrimRightStr(gstr.TrimLeftStr(gstr.CaseCamelLower(handleExtendMiddleObj.FieldVar), `relTo`, 1), `RelOf`, 1), ``, `list`)
+					handleExtendMiddleObj.FieldVar = internal.GetStrByFieldStyle(handleExtendMiddleObj.tplOfTop.FieldStyle, strings.TrimSuffix(strings.TrimPrefix(gstr.CaseCamelLower(handleExtendMiddleObj.FieldVar), `relTo`), `RelOf`), ``, `list`)
 				}
 				myGenTplThis.Handle.MiddleTableManyList = append(myGenTplThis.Handle.MiddleTableManyList, handleExtendMiddleObj)
 			}
@@ -1259,12 +1257,12 @@ func (myGenTplThis *myGenTpl) getOtherRel(ctx context.Context) {
 		}
 
 		removePrefixCommon := myGenTplThis.RemovePrefixCommon
-		if gstr.Pos(v, myGenTplThis.RemovePrefixCommon) != 0 {
+		if !strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon) {
 			// continue //不是相同公共前缀跳过
 			removePrefixCommon = ``
 		}
 		// 第一个分隔符之前的部分设置为removePrefixAlone
-		tableRemove := gstr.TrimLeftStr(v, removePrefixCommon, 1)
+		tableRemove := strings.TrimPrefix(v, removePrefixCommon)
 		removePrefixAlone := gstr.SubStr(tableRemove, 0, gstr.Pos(tableRemove, `_`)+1)
 		/* if removePrefixAlone != tpl.RemovePrefixAlone { //不是相同模块跳过
 			continue

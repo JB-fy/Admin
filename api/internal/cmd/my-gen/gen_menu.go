@@ -3,9 +3,9 @@ package my_gen
 import (
 	daoAuth "api/internal/dao/auth"
 	"context"
+	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 )
 
 // 自动生成菜单
@@ -15,7 +15,7 @@ func genMenu(ctx context.Context, tpl *myGenTpl) {
 	menuName := tpl.Option.CommonName
 	menuNameOfEn := tpl.TableCaseCamel
 
-	menuNameArr := gstr.Split(menuName, `/`)
+	menuNameArr := strings.Split(menuName, `/`)
 	var pid int64 = 0
 	for _, v := range menuNameArr[:len(menuNameArr)-1] {
 		pidVar, _ := daoAuth.Menu.CtxDaoModel(ctx).Filters(g.Map{

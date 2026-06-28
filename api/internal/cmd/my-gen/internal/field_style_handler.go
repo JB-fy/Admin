@@ -1,6 +1,10 @@
 package internal
 
-import "github.com/gogf/gf/v2/text/gstr"
+import (
+	"strings"
+
+	"github.com/gogf/gf/v2/text/gstr"
+)
 
 type MyGenFieldStyle = string
 
@@ -22,7 +26,7 @@ func GetFieldStyle(fieldList []MyGenField) MyGenFieldStyle {
 
 // 将字符串转换成对应的风格后返回
 func GetStrByFieldStyle(fieldStyle MyGenFieldStyle, strRaw string, fixArr ...string) (strNew string) {
-	strNew = gstr.TrimStr(gstr.CaseSnake(strRaw), `_`)
+	strNew = strings.Trim(gstr.CaseSnake(strRaw), `_`)
 	prefix := ``
 	suffix := ``
 	if len(fixArr) == 1 {
@@ -32,10 +36,10 @@ func GetStrByFieldStyle(fieldStyle MyGenFieldStyle, strRaw string, fixArr ...str
 		suffix = fixArr[1]
 	}
 	if prefix != `` {
-		strNew = gstr.TrimStr(gstr.CaseSnake(prefix), `_`) + `_` + strNew
+		strNew = strings.Trim(gstr.CaseSnake(prefix), `_`) + `_` + strNew
 	}
 	if suffix != `` {
-		strNew = strNew + `_` + gstr.TrimStr(gstr.CaseSnake(suffix), `_`)
+		strNew = strNew + `_` + strings.Trim(gstr.CaseSnake(suffix), `_`)
 	}
 	switch fieldStyle {
 	// case FieldStyleCaseSnake:

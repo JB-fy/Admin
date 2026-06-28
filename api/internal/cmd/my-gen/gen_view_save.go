@@ -70,7 +70,7 @@ func (viewSaveThis *myGenViewSave) Add(viewSaveField myGenViewSaveField, field s
 		}
 	}
 	if len(rule) > 0 {
-		viewSaveThis.rule = append(viewSaveThis.rule, field+`: [`+gstr.Join(append([]string{``}, rule...), `
+		viewSaveThis.rule = append(viewSaveThis.rule, field+`: [`+strings.Join(append([]string{``}, rule...), `
             `)+`
         ],`)
 	} else {
@@ -80,18 +80,18 @@ func (viewSaveThis *myGenViewSave) Add(viewSaveField myGenViewSaveField, field s
                     {{formContent}}
                 </el-form-item>`
 	if fieldIf != `` {
-		formItem = gstr.Replace(formItem, ` `, ` v-if="`+fieldIf+`" `, 1)
+		formItem = strings.Replace(formItem, ` `, ` v-if="`+fieldIf+`" `, 1)
 	} else if viewSaveField.ifStr != `` {
-		formItem = gstr.Replace(formItem, ` `, ` v-if="`+viewSaveField.ifStr+`" `, 1)
+		formItem = strings.Replace(formItem, ` `, ` v-if="`+viewSaveField.ifStr+`" `, 1)
 	}
 	viewSaveThis.formItem = append(viewSaveThis.formItem, formItem)
 	switch tableType {
 	case internal.TableTypeExtendMany, internal.TableTypeMiddleMany:
-		formContent := gstr.TrimStr(viewSaveField.formContent.GetData(), ` `)
+		formContent := viewSaveField.formContent.GetData()
 		if fieldIf != `` {
-			formContent = gstr.Replace(formContent, ` `, ` v-if="`+fieldIf+`" `, 1)
+			formContent = strings.Replace(formContent, ` `, ` v-if="`+fieldIf+`" `, 1)
 		}
-		switch gstr.Split(formContent, ` `)[0] {
+		switch viewTab, _, _ := strings.Cut(formContent, ` `); viewTab {
 		/* case `<el-input`:
 			formContent = gstr.SubStr(formContent, 0, -2) + `style="width: 200px;" />`
 		case `<el-input-number`:
@@ -137,7 +137,7 @@ func (viewSaveThis *myGenViewSave) Unique() {
 
 func (viewSaveThis *myGenViewSave) CreateForm() (form []string) {
 	for k, v := range viewSaveThis.formContent {
-		form = append(form, gstr.Replace(viewSaveThis.formItem[k], `{{formContent}}`, v))
+		form = append(form, strings.ReplaceAll(viewSaveThis.formItem[k], `{{formContent}}`, v))
 	}
 	return
 }
@@ -171,7 +171,7 @@ func genViewSave(_ context.Context, tpl *myGenTpl) {
 	}
 	viewSave.Unique()
 
-	tplView := `<script setup lang="tsx">` + gstr.Join(append([]string{``}, viewSave.importModule...), `
+	tplView := `<script setup lang="tsx">` + strings.Join(append([]string{``}, viewSave.importModule...), `
 `) + `
 const { t`
 	if viewSave.isI18nTm {
@@ -185,12 +185,12 @@ const listCommon = inject('listCommon') as { ref: any }
 const saveForm = reactive({
     ref: null as any,
     loading: false,
-    data: {` + gstr.Join(append([]string{``}, viewSave.dataInitBefore...), `
+    data: {` + strings.Join(append([]string{``}, viewSave.dataInitBefore...), `
         `) + `
-        ...saveCommon.data,` + gstr.Join(append([]string{``}, viewSave.dataInitAfter...), `
+        ...saveCommon.data,` + strings.Join(append([]string{``}, viewSave.dataInitAfter...), `
         `) + `
     } as { [propName: string]: any },
-    rules: {` + gstr.Join(append([]string{``}, viewSave.rule...), `
+    rules: {` + strings.Join(append([]string{``}, viewSave.rule...), `
         `) + `
     } as { [propName: string]: { [propName: string]: any } | { [propName: string]: any }[] },
     submit: () => {
@@ -199,7 +199,7 @@ const saveForm = reactive({
                 return
             }
             saveForm.loading = true
-            const param = removeEmptyOfObj(saveForm.data)` + gstr.Join(append([]string{``}, viewSave.paramHandle...), `
+            const param = removeEmptyOfObj(saveForm.data)` + strings.Join(append([]string{``}, viewSave.paramHandle...), `
             `) + `
             try {
                 if (param?.id) {
@@ -232,7 +232,7 @@ const saveDrawer = reactive({
         }
     },
     buttonClose: () => saveDrawer.ref.handleClose(), //saveCommon.visible = false //不会触发beforeClose
-})` + gstr.Join(append([]string{``}, viewSave.formHandle...), `
+})` + strings.Join(append([]string{``}, viewSave.formHandle...), `
 
 `) + `
 </script>
@@ -240,7 +240,7 @@ const saveDrawer = reactive({
 <template>
     <el-drawer class="save-drawer" :ref="(el: any) => saveDrawer.ref = el" v-model="saveCommon.visible" :title="saveCommon.title" :size="saveDrawer.size" :before-close="saveDrawer.beforeClose">
         <el-scrollbar>
-            <el-form :ref="(el: any) => saveForm.ref = el" :model="saveForm.data" :rules="saveForm.rules" label-width="auto" :status-icon="true" :scroll-to-error="true">` + gstr.Join(append([]string{``}, viewSave.CreateForm()...), `
+            <el-form :ref="(el: any) => saveForm.ref = el" :model="saveForm.data" :rules="saveForm.rules" label-width="auto" :status-icon="true" :scroll-to-error="true">` + strings.Join(append([]string{``}, viewSave.CreateForm()...), `
                 `) + `
             </el-form>
         </el-scrollbar>
@@ -581,7 +581,7 @@ func getViewSaveField(tpl *myGenTpl, v myGenField, dataFieldPath string, i18nPat
 		viewSaveField.isI18nTm = true
 		viewSaveField.rule.Method = internal.ReturnTypeName
 		viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, `{ type: 'array', trigger: 'blur', message: t('validation.array'), defaultField: { type: 'string', message: t('validation.input') } },	// 限制数组数量时用：max: 10, message: t('validation.max.array', { max: 10 })`)
-		fieldHandle := gstr.CaseCamelLower(gstr.Replace(dataFieldPath, `.`, `_`)) + `Handle`
+		fieldHandle := gstr.CaseCamelLower(strings.ReplaceAll(dataFieldPath, `.`, `_`)) + `Handle`
 		viewSaveField.formContent.Method = internal.ReturnTypeName
 		viewSaveField.formContent.DataTypeName = `<template v-for="(_, index) in saveForm.data.` + dataFieldPath + `" :key="index">
                     <el-tag type="info" :closable="true" @close="` + fieldHandle + `.del(index)" size="large" style="padding-left: 0; margin: 3px 10px 3px 0;">
@@ -626,7 +626,7 @@ func getViewSaveExtendMiddleOne(tplEM handleExtendMiddle) (viewSave myGenViewSav
 			for _, v := range tplEM.FieldListOfIdSuffix {
 				fieldIfArr = append(fieldIfArr, `saveForm.data.`+v.FieldRaw)
 			}
-			fieldIf := gstr.Join(fieldIfArr, ` || `)
+			fieldIf := strings.Join(fieldIfArr, ` || `)
 			for _, v := range tplEM.FieldListOfOther {
 				viewSave.Add(getViewSaveField(tplEM.tpl, v, v.FieldRaw, tplEM.tplOfTop.I18nPath, v.FieldRaw), v.FieldRaw, tplEM.tplOfTop.I18nPath, v.FieldRaw, tplEM.TableType, fieldIf)
 			}
@@ -659,7 +659,7 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
 			} else {
 				rule = append(rule, `{ type: 'string', len: `+v.FieldLimitStr+`, message: t('validation.size.string', { size: `+v.FieldLimitStr+` }) },`)
 			}
-			viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, `{ type: 'array', trigger: 'change', message: t('validation.array'), defaultField: [`+gstr.Join(append([]string{``}, rule...), `
+			viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, `{ type: 'array', trigger: 'change', message: t('validation.array'), defaultField: [`+strings.Join(append([]string{``}, rule...), `
 					`)+`] },	// 限制数组数量时用：max: 10, message: t('validation.max.array', { max: 10 })`)
 			viewSaveField.formContent.Method = internal.ReturnTypeName
 			viewSaveField.formContent.DataTypeName = `<el-space :size="10">
@@ -854,13 +854,13 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
 		/*--------根据字段命名类型处理 结束--------*/
 
 		viewSaveField.rule.Method = internal.ReturnTypeName
-		viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, `{ type: 'array', trigger: 'blur', message: t('validation.array'), defaultField: [`+gstr.Join(append([]string{``}, viewSaveFieldTmp.rule.GetData()...), `
+		viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, `{ type: 'array', trigger: 'blur', message: t('validation.array'), defaultField: [`+strings.Join(append([]string{``}, viewSaveFieldTmp.rule.GetData()...), `
                 `)+`] },	// 限制数组数量时用：max: 10, message: t('validation.max.array', { max: 10 })`)
 
 		fieldHandle := gstr.CaseCamelLower(tplEM.FieldVar) + `Handle`
-		formContent := gstr.TrimStr(viewSaveFieldTmp.formContent.GetData(), ` `)
-		formContent = gstr.Replace(formContent, ` `, ` :ref="(el: any) => `+fieldHandle+`.ref[index] = el" v-model="saveForm.data.`+tplEM.FieldVar+`[index]" @blur="`+fieldHandle+`.del(index, true)" :placeholder="t('`+i18nPath+`.name.`+i18nFieldPath+`')" `, 1)
-		switch gstr.Split(formContent, ` `)[0] {
+		formContent := viewSaveFieldTmp.formContent.GetData()
+		formContent = strings.Replace(formContent, ` `, ` :ref="(el: any) => `+fieldHandle+`.ref[index] = el" v-model="saveForm.data.`+tplEM.FieldVar+`[index]" @blur="`+fieldHandle+`.del(index, true)" :placeholder="t('`+i18nPath+`.name.`+i18nFieldPath+`')" `, 1)
+		switch viewTab, _, _ := strings.Cut(formContent, ` `); viewTab {
 		case `<el-input`, `<el-input-number`:
 			formContent = gstr.SubStr(formContent, 0, -2) + `style="width: 150px;" />`
 		}
@@ -893,10 +893,10 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
 	} else {
 		viewSaveFieldAddMessagePrefix := func(viewSaveField myGenViewSaveField, messagePrefix string) myGenViewSaveField {
 			for k, v := range viewSaveField.rule.DataType {
-				viewSaveField.rule.DataType[k] = gstr.Replace(v, `message: `, `message: `+messagePrefix+` + `, 1)
+				viewSaveField.rule.DataType[k] = strings.Replace(v, `message: `, `message: `+messagePrefix+` + `, 1)
 			}
 			for k, v := range viewSaveField.rule.DataTypeName {
-				viewSaveField.rule.DataTypeName[k] = gstr.Replace(v, `message: `, `message: `+messagePrefix+` + `, 1)
+				viewSaveField.rule.DataTypeName[k] = strings.Replace(v, `message: `, `message: `+messagePrefix+` + `, 1)
 			}
 			return viewSaveField
 		}
@@ -919,7 +919,7 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
 				for _, v := range tplEM.FieldListOfIdSuffix {
 					fieldIfArr = append(fieldIfArr, `saveForm.data.`+tplEM.FieldVar+`[index].`+v.FieldRaw)
 				}
-				fieldIf := gstr.Join(fieldIfArr, ` || `)
+				fieldIf := strings.Join(fieldIfArr, ` || `)
 				for _, v := range tplEM.FieldListOfOther {
 					viewSaveField := getViewSaveField(tplEM.tpl, v, tplEM.FieldVar+`[index].`+v.FieldRaw, tplEM.tplOfTop.I18nPath, tplEM.FieldVar+`.`+v.FieldRaw)
 					viewSaveField = viewSaveFieldAddMessagePrefix(viewSaveField, `t('`+tplEM.tplOfTop.I18nPath+`.name.`+tplEM.FieldVar+`.`+v.FieldRaw+`')`)
@@ -938,7 +938,7 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
                 defaultField: [
                     {
                         type: 'object',
-                        fields: {`+gstr.Join(append([]string{``}, viewSaveTmp.rule...), `
+                        fields: {`+strings.Join(append([]string{``}, viewSaveTmp.rule...), `
                             `)+`
                         },
                     },
@@ -960,7 +960,7 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
                         </div>
                     </template>
                 </el-form-item>`)
-		viewSave.formContent = append(viewSave.formContent, gstr.Join(viewSaveTmp.formContent, `
+		viewSave.formContent = append(viewSave.formContent, strings.Join(viewSaveTmp.formContent, `
                             `))
 	}
 	return
