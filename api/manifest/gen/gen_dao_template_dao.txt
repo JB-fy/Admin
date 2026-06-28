@@ -15,7 +15,6 @@ import (
 
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/text/gstr"
 )
 
 // {{.TplTableNameCamelLowerCase}}Dao is the data access object for the table {{.TplTableName}}.

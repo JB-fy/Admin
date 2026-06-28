@@ -22,7 +22,6 @@ import (
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/encoding/gjson"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -363,7 +362,7 @@ func (daoThis *menuDao) ParseUpdate(update map[string]any, daoModel *daoIndex.Da
 						if okMenuName {
 							childUpdateList[len(childUpdateList)-1][`child_name_path`].(map[string]any)[`p_name_path_of_new`] = pNamePath + `-` + gconv.String(update[daoThis.Columns().MenuName])
 						}
-						if pIsLeafCheckTmp := gconv.Uints(gstr.Split(oldInfo[daoThis.Columns().IdPath].String(), `-`)); len(pIsLeafCheckTmp) > 2 {
+						if pIsLeafCheckTmp := gconv.Uints(strings.Split(oldInfo[daoThis.Columns().IdPath].String(), `-`)); len(pIsLeafCheckTmp) > 2 {
 							pIsLeafCheck = append(pIsLeafCheck, pIsLeafCheckTmp[len(pIsLeafCheckTmp)-2])
 						}
 					} else if okMenuName {
@@ -492,7 +491,7 @@ func (daoThis *menuDao) HookDelete(daoModel *daoIndex.DaoModel) gdb.HookHandler 
 			pIsLeafCheck := []uint{} //更新原父级叶子
 			idPathArr, _ := daoModel.CloneNew().FilterPri(daoModel.IdArr).ArrayStr(daoThis.Columns().IdPath)
 			for _, idPath := range idPathArr {
-				if pIsLeafCheckTmp := gconv.Uints(gstr.Split(idPath, `-`)); len(pIsLeafCheckTmp) > 2 {
+				if pIsLeafCheckTmp := gconv.Uints(strings.Split(idPath, `-`)); len(pIsLeafCheckTmp) > 2 {
 					pIsLeafCheck = append(pIsLeafCheck, pIsLeafCheckTmp[len(pIsLeafCheckTmp)-2])
 				}
 			}
@@ -546,7 +545,7 @@ func (daoThis *menuDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel) 
 			k, _, _ = strings.Cut(k, ` `)
 			switch k {
 			case `id`:
-				m = m.Order(daoModel.DbTable + `.` + gstr.Replace(v, k, daoThis.Columns().MenuId, 1))
+				m = m.Order(daoModel.DbTable + `.` + daoThis.Columns().MenuId + strings.TrimPrefix(v, k))
 			case `tree`:
 				m = m.OrderAsc(daoModel.DbTable + `.` + daoThis.Columns().Level)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().Sort)
