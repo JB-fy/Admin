@@ -84,8 +84,8 @@ func (daoThis *adminDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().AdminId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -98,8 +98,8 @@ func (daoThis *adminDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 				m = m.Where(m.Builder().WhereLike(daoModel.DbTable+`.`+daoThis.Columns().Phone, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Email, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Account, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Nickname, `%`+gconv.String(v)+`%`))
 			case daoAuth.RoleRelOfAdmin.Columns().RoleId:
 				tableAuthRoleRelOfAdmin := daoAuth.RoleRelOfAdmin.ParseDbTable(m.GetCtx())
-				m = m.Where(tableAuthRoleRelOfAdmin+`.`+k, v)
 				m = m.Handler(daoThis.ParseJoin(tableAuthRoleRelOfAdmin, daoModel))
+				m = m.Where(tableAuthRoleRelOfAdmin+`.`+k, v)
 			case `time_range_start`:
 				m = m.WhereGTE(daoModel.DbTable+`.`+daoThis.Columns().CreatedAt, v)
 			case `time_range_end`:
@@ -126,8 +126,8 @@ func (daoThis *adminDao) ParseField(field []string, fieldWithParam map[string]an
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -135,12 +135,12 @@ func (daoThis *adminDao) ParseField(field []string, fieldWithParam map[string]an
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case daoAuth.Scene.Columns().SceneName:
 				tableAuthScene := daoAuth.Scene.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableAuthScene + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableAuthScene, daoModel))
+				m = m.Fields(tableAuthScene + `.` + v)
 			case Privacy.Columns().Password, Privacy.Columns().Salt:
 				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
-				m = m.Fields(tablePrivacy + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
+				m = m.Fields(tablePrivacy + `.` + v)
 			case `role_id_arr`:
 				m = m.Fields(daoModel.DbTable + `.` + daoThis.Columns().AdminId)
 				daoModel.AfterField[v] = struct{}{}

@@ -76,8 +76,8 @@ func (daoThis *actionDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().ActionId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -90,8 +90,8 @@ func (daoThis *actionDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 				m = m.WhereLike(daoModel.DbTable+`.`+daoThis.Columns().ActionName, `%`+gconv.String(v)+`%`)
 			case ActionRelToScene.Columns().SceneId:
 				tableActionRelToScene := ActionRelToScene.ParseDbTable(m.GetCtx())
-				m = m.Where(tableActionRelToScene+`.`+k, v)
 				m = m.Handler(daoThis.ParseJoin(tableActionRelToScene, daoModel))
+				m = m.Where(tableActionRelToScene+`.`+k, v)
 			case `time_range_start`:
 				m = m.WhereGTE(daoModel.DbTable+`.`+daoThis.Columns().CreatedAt, v)
 			case `time_range_end`:
@@ -101,8 +101,8 @@ func (daoThis *actionDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 				val := gconv.Map(v)
 				sceneId := gconv.String(val[`scene_id`])
 				tableActionRelToScene := ActionRelToScene.ParseDbTable(m.GetCtx())
-				m = m.Where(tableActionRelToScene+`.`+ActionRelToScene.Columns().SceneId, sceneId)
 				m = m.Handler(daoThis.ParseJoin(tableActionRelToScene, daoModel))
+				m = m.Where(tableActionRelToScene+`.`+ActionRelToScene.Columns().SceneId, sceneId)
 				if sceneId == consts.SCENE_ID_PLATFORM && gconv.Uint(val[`is_super`]) == 1 { //平台超级管理员
 					continue
 				}
@@ -113,8 +113,8 @@ func (daoThis *actionDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 				}
 				/* // 方式1：联表查询（不推荐。原因：auth_role及其关联表，后期表数据只会越来越大，故不建议联表）
 				tableRoleRelToAction := RoleRelToAction.ParseDbTable(m.GetCtx())
-				m = m.Where(tableRoleRelToAction+`.`+RoleRelToAction.Columns().RoleId, roleIdArr)
 				m = m.Handler(daoThis.ParseJoin(tableRoleRelToAction, daoModel))
+				m = m.Where(tableRoleRelToAction+`.`+RoleRelToAction.Columns().RoleId, roleIdArr)
 				m = m.Group(daoModel.DbTable + `.` + daoThis.Columns().ActionId)
 				// 方式2：非联表查询
 				actionIdArr, _ := RoleRelToAction.CtxDaoModel(m.GetCtx()).Filter(RoleRelToAction.Columns().RoleId, roleIdArr).Distinct().Array(RoleRelToAction.Columns().ActionId) */
@@ -152,8 +152,8 @@ func (daoThis *actionDao) ParseField(field []string, fieldWithParam map[string]a
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)

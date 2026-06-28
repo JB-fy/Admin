@@ -70,8 +70,8 @@ func (daoThis *orderDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().OrderId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -105,8 +105,8 @@ func (daoThis *orderDao) ParseField(field []string, fieldWithParam map[string]an
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -114,12 +114,12 @@ func (daoThis *orderDao) ParseField(field []string, fieldWithParam map[string]an
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case Pay.Columns().PayName:
 				tablePay := Pay.ParseDbTable(m.GetCtx())
-				m = m.Fields(tablePay + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tablePay, daoModel))
+				m = m.Fields(tablePay + `.` + v)
 			case Channel.Columns().ChannelName:
 				tableChannel := Channel.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableChannel + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableChannel, daoModel))
+				m = m.Fields(tableChannel + `.` + v)
 			default:
 				if daoThis.Contains(v) {
 					m = m.Fields(daoModel.DbTable + `.` + v)

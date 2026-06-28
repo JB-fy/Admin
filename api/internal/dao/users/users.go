@@ -73,8 +73,8 @@ func (daoThis *usersDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().UserId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -87,8 +87,8 @@ func (daoThis *usersDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 				m = m.Where(m.Builder().WhereLike(daoModel.DbTable+`.`+daoThis.Columns().Phone, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Email, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Account, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Nickname, `%`+gconv.String(v)+`%`))
 			case Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday:
 				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
-				m = m.Where(tablePrivacy+`.`+k, v)
 				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
+				m = m.Where(tablePrivacy+`.`+k, v)
 			case `time_range_start`:
 				m = m.WhereGTE(daoModel.DbTable+`.`+daoThis.Columns().CreatedAt, v)
 			case `time_range_end`:
@@ -112,8 +112,8 @@ func (daoThis *usersDao) ParseField(field []string, fieldWithParam map[string]an
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -121,8 +121,8 @@ func (daoThis *usersDao) ParseField(field []string, fieldWithParam map[string]an
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case Privacy.Columns().Password, Privacy.Columns().Salt, Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday, Privacy.Columns().IdCardAddress:
 				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
-				m = m.Fields(tablePrivacy + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
+				m = m.Fields(tablePrivacy + `.` + v)
 			default:
 				if daoThis.Contains(v) {
 					m = m.Fields(daoModel.DbTable + `.` + v)
@@ -423,9 +423,9 @@ func (daoThis *usersDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().UserId)
 			case Privacy.Columns().IdCardBirthday:
 				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
 				m = m.Order(tablePrivacy + `.` + v)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().UserId)
-				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
 			case daoThis.Columns().UpdatedAt:
 				m = m.Order(daoModel.DbTable + `.` + v)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().UserId)

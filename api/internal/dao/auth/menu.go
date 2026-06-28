@@ -76,8 +76,8 @@ func (daoThis *menuDao) ParseFilter(filter map[string]any, daoModel *daoIndex.Da
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().MenuId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -111,8 +111,8 @@ func (daoThis *menuDao) ParseFilter(filter map[string]any, daoModel *daoIndex.Da
 				}
 				/* // 方式1：联表查询（不推荐。原因：auth_role及其关联表，后期表数据只会越来越大，故不建议联表）
 				tableRoleRelToMenu := RoleRelToMenu.ParseDbTable(m.GetCtx())
-				m = m.Where(tableRoleRelToMenu+`.`+RoleRelToMenu.Columns().RoleId, roleIdArr)
 				m = m.Handler(daoThis.ParseJoin(tableRoleRelToMenu, daoModel))
+				m = m.Where(tableRoleRelToMenu+`.`+RoleRelToMenu.Columns().RoleId, roleIdArr)
 				m = m.Group(daoModel.DbTable + `.` + daoThis.Columns().MenuId)
 				// 方式2：非联表查询
 				menuIdArr, _ := RoleRelToMenu.CtxDaoModel(m.GetCtx()).Filter(RoleRelToMenu.Columns().RoleId, roleIdArr).Distinct().Array(RoleRelToMenu.Columns().MenuId) */
@@ -142,8 +142,8 @@ func (daoThis *menuDao) ParseField(field []string, fieldWithParam map[string]any
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -151,12 +151,12 @@ func (daoThis *menuDao) ParseField(field []string, fieldWithParam map[string]any
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case Scene.Columns().SceneName:
 				tableScene := Scene.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableScene + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableScene, daoModel))
+				m = m.Fields(tableScene + `.` + v)
 			case `p_menu_name`:
 				tableP := `p_` + daoModel.DbTable
-				m = m.Fields(tableP + `.` + daoThis.Columns().MenuName + ` AS ` + v)
 				m = m.Handler(daoThis.ParseJoin(tableP, daoModel))
+				m = m.Fields(tableP + `.` + daoThis.Columns().MenuName + ` AS ` + v)
 			case `tree`:
 				m = m.Fields(daoModel.DbTable + `.` + daoThis.Columns().MenuId)
 				m = m.Fields(daoModel.DbTable + `.` + daoThis.Columns().Pid)

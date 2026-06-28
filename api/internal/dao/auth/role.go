@@ -74,8 +74,8 @@ func (daoThis *roleDao) ParseFilter(filter map[string]any, daoModel *daoIndex.Da
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().RoleId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -88,12 +88,12 @@ func (daoThis *roleDao) ParseFilter(filter map[string]any, daoModel *daoIndex.Da
 				m = m.WhereLike(daoModel.DbTable+`.`+daoThis.Columns().RoleName, `%`+gconv.String(v)+`%`)
 			case RoleRelToAction.Columns().ActionId:
 				tableRoleRelToAction := RoleRelToAction.ParseDbTable(m.GetCtx())
-				m = m.Where(tableRoleRelToAction+`.`+k, v)
 				m = m.Handler(daoThis.ParseJoin(tableRoleRelToAction, daoModel))
+				m = m.Where(tableRoleRelToAction+`.`+k, v)
 			case RoleRelToMenu.Columns().MenuId:
 				tableRoleRelToMenu := RoleRelToMenu.ParseDbTable(m.GetCtx())
-				m = m.Where(tableRoleRelToMenu+`.`+k, v)
 				m = m.Handler(daoThis.ParseJoin(tableRoleRelToMenu, daoModel))
+				m = m.Where(tableRoleRelToMenu+`.`+k, v)
 			case `time_range_start`:
 				m = m.WhereGTE(daoModel.DbTable+`.`+daoThis.Columns().CreatedAt, v)
 			case `time_range_end`:
@@ -110,8 +110,8 @@ func (daoThis *roleDao) ParseFilter(filter map[string]any, daoModel *daoIndex.Da
 					roleIdArr, _ = RoleRelOfAdmin.CtxDaoModel(m.GetCtx()).Filter(RoleRelOfAdmin.Columns().AdminId, val[`login_id`]).Array(RoleRelOfAdmin.Columns().RoleId)
 					/* // 方式2：联表查询（不推荐。原因：auth_role及其关联表，后期表数据只会越来越大，故不建议联表）
 					tableRoleRelOfAdmin := RoleRelOfAdmin.ParseDbTable(m.GetCtx())
-					m = m.Where(tableRoleRelOfAdmin+`.`+RoleRelOfAdmin.Columns().AdminId, val[`login_id`])
 					m = m.Handler(daoThis.ParseJoin(tableRoleRelOfAdmin, daoModel))
+					m = m.Where(tableRoleRelOfAdmin+`.`+RoleRelOfAdmin.Columns().AdminId, val[`login_id`])
 					continue */
 				}
 				if len(roleIdArr) == 0 {
@@ -138,8 +138,8 @@ func (daoThis *roleDao) ParseField(field []string, fieldWithParam map[string]any
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -147,8 +147,8 @@ func (daoThis *roleDao) ParseField(field []string, fieldWithParam map[string]any
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case Scene.Columns().SceneName:
 				tableScene := Scene.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableScene + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableScene, daoModel))
+				m = m.Fields(tableScene + `.` + v)
 			case `action_id_arr`:
 				m = m.Fields(daoModel.DbTable + `.` + daoThis.Columns().RoleId)
 				daoModel.AfterField[v] = struct{}{}

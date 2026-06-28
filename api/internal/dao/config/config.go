@@ -74,8 +74,8 @@ func (daoThis *configDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				idArr := []string{gconv.String(v)}
 				if gvar.New(v).IsSlice() {
@@ -129,8 +129,8 @@ func (daoThis *configDao) ParseField(field []string, fieldWithParam map[string]a
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -138,8 +138,8 @@ func (daoThis *configDao) ParseField(field []string, fieldWithParam map[string]a
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case daoAuth.Scene.Columns().SceneName:
 				tableAuthScene := daoAuth.Scene.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableAuthScene + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableAuthScene, daoModel))
+				m = m.Fields(tableAuthScene + `.` + v)
 			default:
 				if daoThis.Contains(v) {
 					m = m.Fields(daoModel.DbTable + `.` + v)

@@ -72,8 +72,8 @@ func (daoThis *channelDao) ParseFilter(filter map[string]any, daoModel *daoIndex
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			case `id`, `id_arr`:
 				m = m.Where(daoModel.DbTable+`.`+daoThis.Columns().ChannelId, v)
 			case `exc_id`, `exc_id_arr`:
@@ -107,8 +107,8 @@ func (daoThis *channelDao) ParseField(field []string, fieldWithParam map[string]
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			case `id`:
 				m = m.Fields(daoThis.ParseId(daoModel) + ` AS ` + v)
@@ -116,12 +116,12 @@ func (daoThis *channelDao) ParseField(field []string, fieldWithParam map[string]
 				m = m.Fields(daoThis.ParseLabel(daoModel) + ` AS ` + v)
 			case Scene.Columns().SceneName:
 				tableScene := Scene.ParseDbTable(m.GetCtx())
-				m = m.Fields(tableScene + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tableScene, daoModel))
+				m = m.Fields(tableScene + `.` + v)
 			case Pay.Columns().PayName:
 				tablePay := Pay.ParseDbTable(m.GetCtx())
-				m = m.Fields(tablePay + `.` + v)
 				m = m.Handler(daoThis.ParseJoin(tablePay, daoModel))
+				m = m.Fields(tablePay + `.` + v)
 			default:
 				if daoThis.Contains(v) {
 					m = m.Fields(daoModel.DbTable + `.` + v)
