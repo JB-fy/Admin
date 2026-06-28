@@ -167,8 +167,8 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 	if len(dao.filterParse) > 0 {
 		filterParsePoint := `/* case ` + "`xxxx`" + `:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+` + "`.`" + `+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */`
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+` + "`.`" + `+k, v) */`
 		tplDao = gstr.Replace(tplDao, filterParsePoint, filterParsePoint+gstr.Join(append([]string{``}, dao.filterParse...), `
 			`), 1)
 	}
@@ -177,8 +177,8 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 	if len(dao.fieldParse) > 0 {
 		fieldParsePoint := `/* case ` + "`xxxx`" + `:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + ` + "`.`" + ` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + ` + "`.`" + ` + v)
 			daoModel.AfterField[v] = struct{}{} */`
 		tplDao = gstr.Replace(tplDao, fieldParsePoint, fieldParsePoint+gstr.Join(append([]string{``}, dao.fieldParse...), `
 			`), 1)
@@ -662,8 +662,8 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 		daoField.fieldParse.Method = internal.ReturnTypeName
 		daoField.fieldParse.DataTypeName = append(daoField.fieldParse.DataTypeName, `case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, tpl.Handle.Label.List[0].FieldRaw, `p`)+"`"+`:
 				tableP := `+"`p_`"+` + `+daoTable+`
-				m = m.Fields(tableP + `+"`.`"+` + `+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+` + `+"` AS `"+` + v)
-				m = m.Handler(`+daoPath+`.ParseJoin(tableP, daoModel))`)
+				m = m.Handler(`+daoPath+`.ParseJoin(tableP, daoModel))
+				m = m.Fields(tableP + `+"`.`"+` + `+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+` + `+"` AS `"+` + v)`)
 		if tpl.Handle.Pid.IsLeaf == `` {
 			daoField.fieldParse.DataTypeName = append(daoField.fieldParse.DataTypeName, `case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, `is_leaf`)+"`"+`:
 				m = m.Fields(`+daoTable+` + `+"`.`"+` + `+daoPath+`.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+`)
@@ -1018,13 +1018,13 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			if !relIdObj.IsRedundName {
 				fieldParseStr := `case ` + daoPathRel + `.Columns().` + relIdObj.tpl.Handle.Label.List[0].FieldCaseCamel + `:` + `
 				` + daoTableRel + ` := ` + daoPathRel + `.ParseDbTable(m.GetCtx())
-				m = m.Fields(` + daoTableRel + ` + ` + "`.`" + ` + v)
-				m = m.Handler(` + daoPath + `.ParseJoin(` + daoTableRel + `, daoModel))`
+				m = m.Handler(` + daoPath + `.ParseJoin(` + daoTableRel + `, daoModel))
+				m = m.Fields(` + daoTableRel + ` + ` + "`.`" + ` + v)`
 				if relIdObj.Suffix != `` {
 					fieldParseStr = `case ` + daoPathRel + `.Columns().` + relIdObj.tpl.Handle.Label.List[0].FieldCaseCamel + " + `" + relIdObj.Suffix + "`:" + `
 				` + daoTableRel + relIdObj.SuffixCaseCamel + ` := ` + daoPathRel + `.ParseDbTable(m.GetCtx()) + ` + "`" + relIdObj.SuffixCaseSnake + "`" + `
-				m = m.Fields(` + daoTableRel + relIdObj.SuffixCaseCamel + ` + ` + "`.`" + ` + v[:len(v)-len(` + "`" + relIdObj.Suffix + "`" + `)] + ` + "` AS `" + ` + v)
-				m = m.Handler(` + daoPath + `.ParseJoin(` + daoTableRel + relIdObj.SuffixCaseCamel + `, daoModel))`
+				m = m.Handler(` + daoPath + `.ParseJoin(` + daoTableRel + relIdObj.SuffixCaseCamel + `, daoModel))
+				m = m.Fields(` + daoTableRel + relIdObj.SuffixCaseCamel + ` + ` + "`.`" + ` + v[:len(v)-len(` + "`" + relIdObj.Suffix + "`" + `)] + ` + "` AS `" + ` + v)`
 				}
 				daoField.fieldParse.Method = internal.ReturnTypeName
 				daoField.fieldParse.DataTypeName = append(daoField.fieldParse.DataTypeName, fieldParseStr)
@@ -1082,8 +1082,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 
 	dao.fieldParse = append(dao.fieldParse, `case `+gstr.Join(tplEM.FieldColumnArr, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				m = m.Fields(`+tplEM.daoTableVar+` + `+"`.`"+` + v)
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				m = m.Fields(`+tplEM.daoTableVar+` + `+"`.`"+` + v)`)
 
 	dao.insertParse = append(dao.insertParse, `case `+gstr.Join(tplEM.FieldColumnArr, `, `)+`:
 				if slices.Contains([]string{`+"``, `0`, `[]`, `{}`"+`}, gconv.String(v)) { //gvar.New(v).IsEmpty()无法验证指针的值是空的数据
@@ -1190,9 +1190,9 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.orderParse.Method = internal.ReturnType
 			daoField.orderParse.DataType = append(daoField.orderParse.DataType, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Order(`+tplEM.daoTableVar+` + `+"`.`"+` + v)
-				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order)+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order))
 		default:
 			daoField.filterParse.Method = internal.ReturnType
 		}
@@ -1231,8 +1231,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 			/* daoField.filterParse.Method = internal.ReturnTypeName
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				m = m.WhereLike(`+tplEM.daoTableVar+`+`+"`.`"+`+k, `+"`%`"+`+gconv.String(v)+`+"`%`"+`)
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`) */
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				m = m.WhereLike(`+tplEM.daoTableVar+`+`+"`.`"+`+k, `+"`%`"+`+gconv.String(v)+`+"`%`"+`)`) */
 		case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
 		case internal.TypeNameAccountSuffix: // account后缀；	类型：varchar；
 		case internal.TypeNamePhoneSuffix: // phone,mobile后缀；	类型：varchar；
@@ -1258,16 +1258,16 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 					fieldParseStr := `case ` + daoPathRel + `.Columns().` + relIdObj.tpl.Handle.Label.List[0].FieldCaseCamel + `:` + `
 				` + tplEM.daoTableVar + ` := ` + tplEM.daoPath + `.ParseDbTable(m.GetCtx())
 				` + daoTableRel + ` := ` + daoPathRel + `.ParseDbTable(m.GetCtx())
-				m = m.Fields(` + daoTableRel + ` + ` + "`.`" + ` + v)
 				m = m.Handler(daoThis.ParseJoin(` + tplEM.daoTableVar + `, daoModel))
-				m = m.Handler(daoThis.ParseJoin(` + daoTableRel + `, daoModel))`
+				m = m.Handler(daoThis.ParseJoin(` + daoTableRel + `, daoModel))
+				m = m.Fields(` + daoTableRel + ` + ` + "`.`" + ` + v)`
 					if relIdObj.Suffix != `` {
 						fieldParseStr = `case ` + daoPathRel + `.Columns().` + relIdObj.tpl.Handle.Label.List[0].FieldCaseCamel + " + `" + relIdObj.Suffix + "`:" + `
 				` + tplEM.daoTableVar + ` := ` + tplEM.daoPath + `.ParseDbTable(m.GetCtx())
 				` + daoTableRel + relIdObj.SuffixCaseCamel + ` := ` + daoPathRel + `.ParseDbTable(m.GetCtx()) + ` + "`" + relIdObj.SuffixCaseSnake + "`" + `
-				m = m.Fields(` + daoTableRel + relIdObj.SuffixCaseCamel + ` + ` + "`.`" + ` + v[:len(v)-len(` + "`" + relIdObj.Suffix + "`" + `)] + ` + "` AS `" + ` + v)
 				m = m.Handler(daoThis.ParseJoin(` + tplEM.daoTableVar + `, daoModel))
-				m = m.Handler(daoThis.ParseJoin(` + daoTableRel + relIdObj.SuffixCaseCamel + `, daoModel))`
+				m = m.Handler(daoThis.ParseJoin(` + daoTableRel + relIdObj.SuffixCaseCamel + `, daoModel))
+				m = m.Fields(` + daoTableRel + relIdObj.SuffixCaseCamel + ` + ` + "`.`" + ` + v[:len(v)-len(` + "`" + relIdObj.Suffix + "`" + `)] + ` + "` AS `" + ` + v)`
 					}
 					daoField.fieldParse.Method = internal.ReturnTypeName
 					daoField.fieldParse.DataTypeName = append(daoField.fieldParse.DataTypeName, fieldParseStr)
@@ -1288,9 +1288,9 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.orderParse.Method = internal.ReturnTypeName
 			daoField.orderParse.DataTypeName = append(daoField.orderParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Order(`+tplEM.daoTableVar+` + `+"`.`"+` + v)
-				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order)+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order))
 		case internal.TypeNameStartPrefix: // start_前缀；	类型：datetime或date或timestamp或time；
 			filterParseStr := `m = m.WhereLTE(` + tplEM.daoTable + `+` + "`.`" + `+k, v)`
 			if v.IsNull {
@@ -1309,8 +1309,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.filterParse.Method = internal.ReturnTypeName
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				`+filterParseStr+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				`+filterParseStr)
 		case internal.TypeNameRemarkSuffix: // remark,desc,msg,message,intro,content后缀；	类型：varchar或text；前端对应组件：varchar文本输入框，text富文本编辑器
 			daoField.filterParse.Method = internal.ReturnEmpty
 		case internal.TypeNameImageSuffix, internal.TypeNameVideoSuffix, internal.TypeNameAudioSuffix, internal.TypeNameFileSuffix: // icon,cover,avatar,img,img_list,imgList,img_arr,imgArr,image,image_list,imageList,image_arr,imageArr等后缀；	类型：varchar或json或text	// video,video_list,videoList,video_arr,videoArr等后缀；	类型：varchar或json或text	// audio,audio_list,audioList,audio_arr,audioArr等后缀；	类型：varchar或json或text	// file,file_list,fileList,file_arr,fileArr等后缀；	类型：varchar或json或text
@@ -1330,8 +1330,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 	if len(fieldArrOfFilter) > 0 {
 		dao.filterParse = append(dao.filterParse, `case `+gstr.Join(fieldArrOfFilter, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)`)
 	}
 
 	for _, daoField := range daoFieldList {
@@ -1424,9 +1424,9 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.orderParse.Method = internal.ReturnType
 			daoField.orderParse.DataType = append(daoField.orderParse.DataType, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Order(`+tplEM.daoTableVar+` + `+"`.`"+` + v)
-				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order)+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				`+getAddOrder(v, tplEM.tplOfTop.Handle.Id.List, tplEM.tplOfTop.Handle.DefSort.Field, tplEM.tplOfTop.Handle.DefSort.Order))
 		default:
 			daoField.filterParse.Method = internal.ReturnType
 		}
@@ -1465,8 +1465,8 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 			/* daoField.filterParse.Method = internal.ReturnTypeName
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				m = m.WhereLike(`+tplEM.daoTableVar+`+`+"`.`"+`+k, `+"`%`"+`+gconv.String(v)+`+"`%`"+`)
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`) */
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.WhereLike(`+tplEM.daoTableVar+`+`+"`.`"+`+k, `+"`%`"+`+gconv.String(v)+`+"`%`"+`) */
 		case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
 		case internal.TypeNameAccountSuffix: // account后缀；	类型：varchar；
 		case internal.TypeNamePhoneSuffix: // phone,mobile后缀；	类型：varchar；
@@ -1487,8 +1487,8 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.filterParse.Method = internal.ReturnTypeName
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				`+filterParseStr+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				`+filterParseStr)
 		case internal.TypeNameEndPrefix: // end_前缀；	类型：datetime或date或timestamp或time；
 			filterParseStr := `m = m.WhereGTE(` + tplEM.daoTable + `+` + "`.`" + `+k, v)`
 			if v.IsNull {
@@ -1497,8 +1497,8 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 			daoField.filterParse.Method = internal.ReturnTypeName
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+tplEM.daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				`+filterParseStr+`
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				`+filterParseStr)
 		case internal.TypeNameRemarkSuffix: // remark,desc,msg,message,intro,content后缀；	类型：varchar或text；前端对应组件：varchar文本输入框，text富文本编辑器
 			daoField.filterParse.Method = internal.ReturnEmpty
 		case internal.TypeNameImageSuffix, internal.TypeNameVideoSuffix, internal.TypeNameAudioSuffix, internal.TypeNameFileSuffix: // icon,cover,avatar,img,img_list,imgList,img_arr,imgArr,image,image_list,imageList,image_arr,imageArr等后缀；	类型：varchar或json或text	// video,video_list,videoList,video_arr,videoArr等后缀；	类型：varchar或json或text	// audio,audio_list,audioList,audio_arr,audioArr等后缀；	类型：varchar或json或text	// file,file_list,fileList,file_arr,fileArr等后缀；	类型：varchar或json或text
@@ -1518,8 +1518,8 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 	if len(fieldArrOfFilter) > 0 {
 		dao.filterParse = append(dao.filterParse, `case `+gstr.Join(fieldArrOfFilter, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
-				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)
-				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))`)
+				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
+				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)`)
 	}
 
 	for _, daoField := range daoFieldList {

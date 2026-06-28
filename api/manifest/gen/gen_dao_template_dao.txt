@@ -93,8 +93,8 @@ func (daoThis *{{.TplTableNameCamelLowerCase}}Dao) ParseFilter(filter map[string
 			switch k {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Where(tableXxxx+`.`+k, v)
-			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel)) */
+			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Where(tableXxxx+`.`+k, v) */
 			default:
 				if daoThis.Contains(k) {
 					m = m.Where(daoModel.DbTable+`.`+k, v)
@@ -114,8 +114,8 @@ func (daoThis *{{.TplTableNameCamelLowerCase}}Dao) ParseField(field []string, fi
 			switch v {
 			/* case `xxxx`:
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
-			m = m.Fields(tableXxxx + `.` + v)
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
+			m = m.Fields(tableXxxx + `.` + v)
 			daoModel.AfterField[v] = struct{}{} */
 			default:
 				if daoThis.Contains(v) {
