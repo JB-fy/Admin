@@ -99,40 +99,40 @@ func genController(_ context.Context, tpl *myGenTpl) {
 	defaultFieldObj := defaultField{}
 	if tpl.Option.IsList {
 		defaultFieldObj.part1 = append(defaultFieldObj.part1, `defaultFieldOfList []string`)
-		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfList := []string{`+gstr.Join(controller.list, `, `)+`}`)
+		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfList := []string{`+strings.Join(controller.list, `, `)+`}`)
 		defaultFieldObj.part3 = append(defaultFieldObj.part3, `defaultFieldOfList: slices.Clone(append(field, appendFieldOfList...)),`)
 		defaultFieldObj.part4 = append(defaultFieldObj.part4, `appendFieldOfList`)
 	}
 	if tpl.Option.IsInfo {
 		defaultFieldObj.part1 = append(defaultFieldObj.part1, `defaultFieldOfInfo []string`)
-		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfInfo := []string{`+gstr.Join(controller.info, `, `)+`}`)
+		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfInfo := []string{`+strings.Join(controller.info, `, `)+`}`)
 		defaultFieldObj.part3 = append(defaultFieldObj.part3, `defaultFieldOfInfo: slices.Clone(append(field, appendFieldOfInfo...)),`)
 		defaultFieldObj.part4 = append(defaultFieldObj.part4, `appendFieldOfInfo`)
 	}
 	if tpl.Option.IsList && tpl.Handle.Pid.Pid != `` {
 		defaultFieldObj.part1 = append(defaultFieldObj.part1, `defaultFieldOfTree []string`)
-		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfTree := []string{`+gstr.Join(controller.tree, `, `)+`}`)
+		defaultFieldObj.part2 = append(defaultFieldObj.part2, `appendFieldOfTree := []string{`+strings.Join(controller.tree, `, `)+`}`)
 		defaultFieldObj.part3 = append(defaultFieldObj.part3, `defaultFieldOfTree: slices.Clone(append(field, appendFieldOfTree...)),`)
 		defaultFieldObj.part4 = append(defaultFieldObj.part4, `appendFieldOfTree`)
 	}
 	if tpl.Option.IsList || tpl.Option.IsInfo {
 		defaultFieldObj.part1 = append(defaultFieldObj.part1, `allowField         []string`)
 		if len(controller.diff) > 0 {
-			defaultFieldObj.part2 = append([]string{`field = gset.NewStrSetFrom(field).Diff(gset.NewStrSetFrom([]string{` + gstr.Join(controller.diff, `, `) + `})).Slice() //移除敏感字段`}, defaultFieldObj.part2...)
+			defaultFieldObj.part2 = append([]string{`field = gset.NewStrSetFrom(field).Diff(gset.NewStrSetFrom([]string{` + strings.Join(controller.diff, `, `) + `})).Slice() //移除敏感字段`}, defaultFieldObj.part2...)
 		}
-		defaultFieldObj.part2 = append([]string{`field := slices.Clone(append(dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.ColumnArr(), ` + gstr.Join(controller.common, `, `) + `))`}, defaultFieldObj.part2...)
+		defaultFieldObj.part2 = append([]string{`field := slices.Clone(append(dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.ColumnArr(), ` + strings.Join(controller.common, `, `) + `))`}, defaultFieldObj.part2...)
 		part3Str := `allowField:         slices.Clone(append(field, `
 		if len(defaultFieldObj.part4) == 1 {
 			part3Str += defaultFieldObj.part4[0]
 		} else {
-			part3Str += `gset.NewStrSetFrom(slices.Concat(` + gstr.Join(defaultFieldObj.part4, `, `) + `)).Slice()`
+			part3Str += `gset.NewStrSetFrom(slices.Concat(` + strings.Join(defaultFieldObj.part4, `, `) + `)).Slice()`
 		}
 		part3Str += `...)),`
 		defaultFieldObj.part3 = append(defaultFieldObj.part3, part3Str)
 	}
 	if tpl.Option.IsList && tpl.Option.IsAuthAction {
 		defaultFieldObj.part1 = append(defaultFieldObj.part1, `noAuthField        []string`)
-		defaultFieldObj.part3 = append(defaultFieldObj.part3, `noAuthField:        []string{`+gstr.Join(controller.noAuth, `, `)+`},`)
+		defaultFieldObj.part3 = append(defaultFieldObj.part3, `noAuthField:        []string{`+strings.Join(controller.noAuth, `, `)+`},`)
 	}
 
 	loginFilterStr := ``
@@ -156,7 +156,7 @@ func genController(_ context.Context, tpl *myGenTpl) {
 
 import (
 	"api/api"
-	api` + tpl.ModuleDirCaseCamel + ` "api/api/` + tpl.Option.SceneId + `/` + tpl.ModuleDirCaseKebab + `"` + gstr.Join(append([]string{``}, controller.importDao...), `
+	api` + tpl.ModuleDirCaseCamel + ` "api/api/` + tpl.Option.SceneId + `/` + tpl.ModuleDirCaseKebab + `"` + strings.Join(append([]string{``}, controller.importDao...), `
 	`) + `
 	"api/internal/service"
 	"api/internal/utils"
@@ -169,15 +169,15 @@ import (
 	if tpl.Option.IsList || tpl.Option.IsInfo {
 		tplController += `
 type ` + tpl.TableCaseCamel + ` struct {
-	` + gstr.Join(defaultFieldObj.part1, `
+	` + strings.Join(defaultFieldObj.part1, `
 	`) + `
 }
 
 func New` + tpl.TableCaseCamel + `() *` + tpl.TableCaseCamel + ` {
-	` + gstr.Join(defaultFieldObj.part2, `
+	` + strings.Join(defaultFieldObj.part2, `
 	`) + `
 	return &` + tpl.TableCaseCamel + `{
-		` + gstr.Join(defaultFieldObj.part3, `
+		` + strings.Join(defaultFieldObj.part3, `
 		`) + `
 	}
 }
@@ -322,7 +322,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Update(ctx context.Context, re
 	/**--------参数处理 开始--------**/
 	filter := gconv.Map(req.` + tpl.TableCaseCamel + `UpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.` + tpl.TableCaseCamel + `UpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	` + gstr.Join(append(controller.update, ``), `
+	` + strings.Join(append(controller.update, ``), `
 	`) + `if len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ` + "``" + `)
 		return

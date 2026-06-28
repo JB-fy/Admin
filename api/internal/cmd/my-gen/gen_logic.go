@@ -5,6 +5,7 @@ import (
 	"api/internal/utils"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/container/garray"
 	"github.com/gogf/gf/v2/os/gfile"
@@ -52,7 +53,7 @@ func (logicThis *myGenLogic) Unique() {
 
 // logic生成
 func genLogic(_ context.Context, tpl *myGenTpl) (i18n myGenI18n) {
-	saveFile := gfile.SelfDir() + `/internal/logic/` + gstr.Replace(tpl.ModuleDirCaseKebab, `/`, `-`) + `/` + tpl.TableCaseSnake + `.go`
+	saveFile := gfile.SelfDir() + `/internal/logic/` + strings.ReplaceAll(tpl.ModuleDirCaseKebab, `/`, `-`) + `/` + tpl.TableCaseSnake + `.go`
 	if !tpl.Option.IsResetLogic && gfile.IsFile(saveFile) {
 		return
 	}
@@ -80,7 +81,7 @@ func genLogic(_ context.Context, tpl *myGenTpl) (i18n myGenI18n) {
 		if tpl.Handle.Pid.IsCoexist {
 			updateAddStr = `
 		for _, id := range daoModelThis.IdArr {
-			if slices.Contains(gstr.Split(pInfo[` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.IdPath) + `].String(), ` + "`-`" + `), gconv.String(id)) {
+			if slices.Contains(strings.Split(pInfo[` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.IdPath) + `].String(), ` + "`-`" + `), gconv.String(id)) {
 				err = utils.NewErrorCode(ctx, 29999995, ` + "``" + `)
 				return
 			}
@@ -124,7 +125,7 @@ func genLogic(_ context.Context, tpl *myGenTpl) (i18n myGenI18n) {
 
 // 验证数据（create和update共用）
 func (logicThis *s` + tpl.LogicStructName + `) verifyData(ctx context.Context, data map[string]any) (err error) {
-	` + gstr.Join(logic.verifyData, `
+	` + strings.Join(logic.verifyData, `
 
 	`) + `
 	return
@@ -144,7 +145,7 @@ func (logicThis *s` + tpl.LogicStructName + `) verifyData(ctx context.Context, d
 	tplLogic := `package ` + tpl.GetModuleName(`logic`) + `
 
 import (
-	dao` + tpl.ModuleDirCaseCamel + ` "api/internal/dao/` + tpl.ModuleDirCaseKebab + `"` + gstr.Join(append([]string{``}, logic.importDao...), `
+	dao` + tpl.ModuleDirCaseCamel + ` "api/internal/dao/` + tpl.ModuleDirCaseKebab + `"` + strings.Join(append([]string{``}, logic.importDao...), `
 	`) + `
 	"api/internal/service"
 	"api/internal/utils"
@@ -153,7 +154,6 @@ import (
 	"github.com/gogf/gf/v2/container/garray"
 	"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -169,7 +169,7 @@ func init() {
 
 // 新增
 func (logicThis *s` + tpl.LogicStructName + `) Create(ctx context.Context, data map[string]any) (id any, err error) {` + logic.verifyDataFuncRun + `
-	daoModelThis := ` + daoPath + `.CtxDaoModel(ctx)` + gstr.Join(append([]string{``}, logic.create...), `
+	daoModelThis := ` + daoPath + `.CtxDaoModel(ctx)` + strings.Join(append([]string{``}, logic.create...), `
 
 	`) + `
 
@@ -185,7 +185,7 @@ func (logicThis *s` + tpl.LogicStructName + `) Update(ctx context.Context, filte
 	if len(daoModelThis.IdArr) == 0 {
 		err = utils.NewErrorCode(ctx, 29999998, ` + "``" + `)
 		return
-	}` + gstr.Join(append([]string{``}, logic.update...), `
+	}` + strings.Join(append([]string{``}, logic.update...), `
 
 	`) + `
 
@@ -201,7 +201,7 @@ func (logicThis *s` + tpl.LogicStructName + `) Delete(ctx context.Context, filte
 	if len(daoModelThis.IdArr) == 0 {
 		err = utils.NewErrorCode(ctx, 29999998, ` + "``" + `)
 		return
-	}` + gstr.Join(append([]string{``}, logic.delete...), `
+	}` + strings.Join(append([]string{``}, logic.delete...), `
 
 	`) + `
 
@@ -334,11 +334,11 @@ func getLogicExtendMiddleMany(tplEM handleExtendMiddle) (logic myGenLogic) {
 		}
 
 		if len(verifyDataArr.part1) > 0 {
-			logic.verifyData = append(logic.verifyData, `if _, ok := data[`+"`"+tplEM.FieldVar+"`"+`]; ok && len(gconv.Maps(data[`+"`"+tplEM.FieldVar+"`"+`])) > 0 {`+gstr.Join(append([]string{``}, verifyDataArr.part1...), `
+			logic.verifyData = append(logic.verifyData, `if _, ok := data[`+"`"+tplEM.FieldVar+"`"+`]; ok && len(gconv.Maps(data[`+"`"+tplEM.FieldVar+"`"+`])) > 0 {`+strings.Join(append([]string{``}, verifyDataArr.part1...), `
 		`)+`
-		for _, item := range gconv.Maps(data[`+"`"+tplEM.FieldVar+"`"+`]) {`+gstr.Join(append([]string{``}, verifyDataArr.part2...), `
+		for _, item := range gconv.Maps(data[`+"`"+tplEM.FieldVar+"`"+`]) {`+strings.Join(append([]string{``}, verifyDataArr.part2...), `
 			`)+`
-		}`+gstr.Join(append([]string{``}, verifyDataArr.part3...), `
+		}`+strings.Join(append([]string{``}, verifyDataArr.part3...), `
 		`)+`
 	}`)
 		}
@@ -350,7 +350,7 @@ func getLogicOtherRel(tplOR handleOtherRel) (logic myGenLogic) {
 	logic.importDao = append(logic.importDao, `dao`+tplOR.tpl.ModuleDirCaseCamel+` "api/internal/dao/`+tplOR.tpl.ModuleDirCaseKebab+`"`)
 
 	getFieldName := func(fieldName string) string {
-		if gstr.ToUpper(gstr.SubStr(fieldName, -2)) == `ID` {
+		if strings.ToUpper(gstr.SubStr(fieldName, -2)) == `ID` {
 			fieldName = gstr.SubStr(fieldName, 0, -2)
 		}
 		return fieldName

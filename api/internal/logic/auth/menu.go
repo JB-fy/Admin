@@ -6,9 +6,9 @@ import (
 	"api/internal/utils"
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -76,7 +76,7 @@ func (logicThis *sAuthMenu) Update(ctx context.Context, filter map[string]any, d
 			return
 		}
 		for _, id := range daoModelThis.IdArr {
-			if slices.Contains(gstr.Split(pInfo[daoAuth.Menu.Columns().IdPath].String(), `-`), gconv.String(id)) {
+			if slices.Contains(strings.Split(pInfo[daoAuth.Menu.Columns().IdPath].String(), `-`), gconv.String(id)) {
 				err = utils.NewErrorCode(ctx, 29999995, ``)
 				return
 			}
