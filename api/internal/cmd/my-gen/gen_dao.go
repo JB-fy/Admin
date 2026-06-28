@@ -105,7 +105,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 	dao := getDaoIdAndLabel(tpl)
 	for _, v := range tpl.FieldList {
 		if v.FieldTypeName == internal.TypeNameDeleted { //存在软删除字段时，HookDelete内的事件需改成Update
-			tplDao = gstr.Replace(tplDao, `Delete: func(ctx context.Context, in *gdb.HookDeleteInput) (result sql.Result, err error) {`, `Update: func(ctx context.Context, in *gdb.HookUpdateInput) (result sql.Result, err error) {`, 1)
+			tplDao = strings.Replace(tplDao, `Delete: func(ctx context.Context, in *gdb.HookDeleteInput) (result sql.Result, err error) {`, `Update: func(ctx context.Context, in *gdb.HookUpdateInput) (result sql.Result, err error) {`, 1)
 			break
 		}
 	}
@@ -142,10 +142,10 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 
 	if len(dao.importDao) > 0 {
 		importDaoPoint := `"api/internal/dao/` + tpl.ModuleDirCaseKebab + `/internal"`
-		tplDao = gstr.Replace(tplDao, importDaoPoint, importDaoPoint+gstr.Join(append([]string{``}, dao.importDao...), `
+		tplDao = strings.Replace(tplDao, importDaoPoint, importDaoPoint+strings.Join(append([]string{``}, dao.importDao...), `
 	`), 1)
 	}
-	tplDao = gstr.Replace(tplDao, `"github.com/gogf/gf/v2/text/gstr"`, `"github.com/gogf/gf/v2/text/gstr"
+	tplDao = strings.Replace(tplDao, `"github.com/gogf/gf/v2/database/gdb"`, `"github.com/gogf/gf/v2/database/gdb"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/gogf/gf/v2/container/garray"
 	"github.com/gogf/gf/v2/container/gset"
@@ -156,11 +156,11 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 
 	if dao.idParse != `` {
 		idParsePoint := `daoModel.DbTable + ` + "`.`" + ` + reflect.ValueOf(*daoThis.Columns()).Field(0).String()`
-		tplDao = gstr.Replace(tplDao, idParsePoint, dao.idParse, 1)
+		tplDao = strings.Replace(tplDao, idParsePoint, dao.idParse, 1)
 	}
 	if dao.labelParse != `` {
 		labelParsePoint := `daoModel.DbTable + ` + "`.`" + ` + reflect.ValueOf(*daoThis.Columns()).Field(1).String()`
-		tplDao = gstr.Replace(tplDao, labelParsePoint, dao.labelParse, 1)
+		tplDao = strings.Replace(tplDao, labelParsePoint, dao.labelParse, 1)
 	}
 
 	// 解析filter
@@ -169,7 +169,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 			tableXxxx := Xxxx.ParseDbTable(m.GetCtx())
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
 			m = m.Where(tableXxxx+` + "`.`" + `+k, v) */`
-		tplDao = gstr.Replace(tplDao, filterParsePoint, filterParsePoint+gstr.Join(append([]string{``}, dao.filterParse...), `
+		tplDao = strings.Replace(tplDao, filterParsePoint, filterParsePoint+strings.Join(append([]string{``}, dao.filterParse...), `
 			`), 1)
 	}
 
@@ -180,7 +180,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 			m = m.Handler(daoThis.ParseJoin(tableXxxx, daoModel))
 			m = m.Fields(tableXxxx + ` + "`.`" + ` + v)
 			daoModel.AfterField[v] = struct{}{} */`
-		tplDao = gstr.Replace(tplDao, fieldParsePoint, fieldParsePoint+gstr.Join(append([]string{``}, dao.fieldParse...), `
+		tplDao = strings.Replace(tplDao, fieldParsePoint, fieldParsePoint+strings.Join(append([]string{``}, dao.fieldParse...), `
 			`), 1)
 	}
 	if len(dao.fieldHook) > 0 {
@@ -190,14 +190,14 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 			} else {
 				record[k] = gvar.New(v)
 			}`
-		tplDao = gstr.Replace(tplDao, fieldHookPoint, gstr.Join(append(dao.fieldHook, ``), `
+		tplDao = strings.Replace(tplDao, fieldHookPoint, strings.Join(append(dao.fieldHook, ``), `
 		`)+fieldHookPoint, 1)
 	}
 
 	// 解析insert
 	if len(dao.insertParseBefore) > 0 {
 		insertParseBeforePoint := `for k, v := range insert {`
-		tplDao = gstr.Replace(tplDao, insertParseBeforePoint, gstr.Join(append(dao.insertParseBefore, ``), `
+		tplDao = strings.Replace(tplDao, insertParseBeforePoint, strings.Join(append(dao.insertParseBefore, ``), `
 		`)+insertParseBeforePoint, 1)
 	}
 	if len(dao.insertParse) > 0 {
@@ -209,7 +209,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 		}
 		m = m.Data(daoModel.SaveData)
 		if len(daoModel.AfterInsert) > 0 {`
-		tplDao = gstr.Replace(tplDao, insertParsePoint, gstr.Join(append(dao.insertParse, ``), `
+		tplDao = strings.Replace(tplDao, insertParsePoint, strings.Join(append(dao.insertParse, ``), `
 			`)+insertParsePoint, 1)
 	}
 	if len(dao.insertHook) > 0 {
@@ -225,10 +225,10 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 		if tpl.Handle.Id.IsPrimary && len(tpl.Handle.Id.List) == 1 && !tpl.Handle.Id.List[0].IsAutoInc {
 			insertHookReplaceOfId = `id := daoModel.IdArr[0]`
 		}
-		tplDao = gstr.Replace(tplDao, insertHookPoint, insertHookReplaceOfId+`
+		tplDao = strings.Replace(tplDao, insertHookPoint, insertHookReplaceOfId+`
 
 			for k, v := range daoModel.AfterInsert {
-				switch k {`+gstr.Join(append([]string{``}, dao.insertHook...), `
+				switch k {`+strings.Join(append([]string{``}, dao.insertHook...), `
 				`)+`
 				}
 			}`, 1)
@@ -244,7 +244,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 		}
 		m = m.Data(daoModel.SaveData)
 		if len(daoModel.AfterUpdate) > 0 {`
-		tplDao = gstr.Replace(tplDao, updateParsePoint, gstr.Join(append(dao.updateParse, ``), `
+		tplDao = strings.Replace(tplDao, updateParsePoint, strings.Join(append(dao.updateParse, ``), `
 			`)+updateParsePoint, 1)
 	}
 	if len(dao.updateHookBefore) > 0 || len(dao.updateHookAfter) > 0 {
@@ -262,8 +262,8 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 				}
 			} */`
 		if len(dao.updateHookBefore) > 0 {
-			tplDao = gstr.Replace(tplDao, updateHookPoint, `for k, v := range daoModel.AfterUpdate {
-				switch k {`+gstr.Join(append([]string{``}, dao.updateHookBefore...), `
+			tplDao = strings.Replace(tplDao, updateHookPoint, `for k, v := range daoModel.AfterUpdate {
+				switch k {`+strings.Join(append([]string{``}, dao.updateHookBefore...), `
 				`)+`
 				}
 			}
@@ -271,13 +271,13 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 			`+updateHookPoint, 1)
 		}
 		if len(dao.updateHookAfter) > 0 {
-			tplDao = gstr.Replace(tplDao, updateHookPoint, `row, _ := result.RowsAffected()
+			tplDao = strings.Replace(tplDao, updateHookPoint, `row, _ := result.RowsAffected()
 			if row == 0 {
 				return
 			}
 
 			for k, v := range daoModel.AfterUpdate {
-				switch k {`+gstr.Join(append([]string{``}, dao.updateHookAfter...), `
+				switch k {`+strings.Join(append([]string{``}, dao.updateHookAfter...), `
 				`)+`
 				}
 			}`, 1)
@@ -287,7 +287,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 	// 解析delete
 	if len(dao.deleteHookBefore) > 0 {
 		deleteHookBeforePoint := `//有软删除字段时需改成Update事件`
-		tplDao = gstr.Replace(tplDao, deleteHookBeforePoint, deleteHookBeforePoint+gstr.Join(append([]string{``}, dao.deleteHookBefore...), `
+		tplDao = strings.Replace(tplDao, deleteHookBeforePoint, deleteHookBeforePoint+strings.Join(append([]string{``}, dao.deleteHookBefore...), `
 			`)+`
 			
 `, 1)
@@ -306,16 +306,16 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 				return
 			}
 
-			` + gstr.Join(append(dao.deleteHookAfter, ``), `
+			` + strings.Join(append(dao.deleteHookAfter, ``), `
 			`) + `return`
 		}
 		if len(dao.deleteHookOtherRel) > 0 {
-			deleteHookPointReplace = gstr.Replace(deleteHookPointReplace, `
-			return`, gstr.Join(append([]string{``, `// 对并发有要求时，可使用以下代码解决情形1。并发说明请参考：api/internal/dao/auth/scene.go中HookDelete方法内的注释`}, dao.deleteHookOtherRel...), `
+			deleteHookPointReplace = strings.Replace(deleteHookPointReplace, `
+			return`, strings.Join(append([]string{``, `// 对并发有要求时，可使用以下代码解决情形1。并发说明请参考：api/internal/dao/auth/scene.go中HookDelete方法内的注释`}, dao.deleteHookOtherRel...), `
 			`)+`
 			return`, 1)
 		}
-		tplDao = gstr.Replace(tplDao, deleteHookPoint, deleteHookPointReplace, 1)
+		tplDao = strings.Replace(tplDao, deleteHookPoint, deleteHookPointReplace, 1)
 	}
 
 	// 解析order
@@ -326,20 +326,26 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 				} else {
 					m = m.Group(v)
 				}`
-		tplDao = gstr.Replace(tplDao, groupParsePoint, gstr.Join(append(dao.groupParse, ``), `
+		tplDao = strings.Replace(tplDao, groupParsePoint, strings.Join(append(dao.groupParse, ``), `
 			`)+groupParsePoint, 1)
 	}
 
 	// 解析order
 	if len(dao.orderParse) > 0 {
-		orderParsePoint := `default:
-				if daoThis.Contains(k) {
-					m = m.Order(daoModel.DbTable + ` + "`.`" + ` + v)
-				} else {
-					m = m.Order(v)
-				}`
-		tplDao = gstr.Replace(tplDao, orderParsePoint, gstr.Join(append(dao.orderParse, ``), `
-			`)+orderParsePoint, 1)
+		orderParsePoint := `v = strings.TrimSpace(v)
+			k, _, _ := strings.Cut(v, ` + "`,`" + `)
+			k, _, _ = strings.Cut(k, ` + "` `" + `)
+			switch k {`
+		if len(tpl.Handle.Id.List) == 1 {
+			tplDao = strings.Replace(tplDao, orderParsePoint, orderParsePoint+strings.Join(append([]string{``}, dao.orderParse...), `
+			`), 1)
+		} else {
+			tplDao = strings.Replace(tplDao, orderParsePoint, `v = strings.TrimSpace(v)
+			k, remain, _ := strings.Cut(v, `+"`,`"+`)
+			k, suffix, _ := strings.Cut(k, `+"` `"+`)
+			switch k {`+strings.Join(append([]string{``}, dao.orderParse...), `
+				`), 1)
+		}
 	}
 
 	// 解析join
@@ -351,7 +357,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 		joinParsePoint := `/* case Xxxx.ParseDbTable(m.GetCtx()):
 		m = m.LeftJoin(joinTable, joinTable+` + "`.`" + `+Xxxx.Columns().XxxxId+` + "` = `" + `+daoModel.DbTable+` + "`.`" + `+daoThis.Columns().XxxxId)
 		// m = m.LeftJoin(Xxxx.ParseDbTable(m.GetCtx())+` + "` AS `" + `+joinTable, joinTable+` + "`.`" + `+Xxxx.Columns().XxxxId+` + "` = `" + `+daoModel.DbTable+` + "`.`" + `+daoThis.Columns().XxxxId) */`
-		tplDao = gstr.Replace(tplDao, joinParsePoint, joinParsePoint+gstr.Join(append([]string{``}, dao.joinParse...), `
+		tplDao = strings.Replace(tplDao, joinParsePoint, joinParsePoint+strings.Join(append([]string{``}, dao.joinParse...), `
 		`), 1)
 	}
 
@@ -491,7 +497,7 @@ func getDaoIdAndLabel(tpl *myGenTpl) (dao myGenDao) {
 		dao.groupParse = append(dao.groupParse, `case `+"`id`"+`:
 				m = m.Group(daoModel.DbTable + `+"`.`"+` + daoThis.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+`)`)
 		dao.orderParse = append(dao.orderParse, `case `+"`id`"+`:
-				m = m.Order(daoModel.DbTable + `+"`.`"+` + gstr.Replace(v, k, daoThis.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+`, 1))`)
+				m = m.Order(daoModel.DbTable + `+"`.`"+` + daoThis.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+` + strings.TrimPrefix(v, k))`)
 	} else {
 		concatStr := `|`
 		idArrStrArr := []string{}
@@ -499,7 +505,7 @@ func getDaoIdAndLabel(tpl *myGenTpl) (dao myGenDao) {
 			idArrStrArr = append(idArrStrArr, `daoModel.DbTable+`+"`.`"+`+daoThis.Columns().`+v.FieldCaseCamel)
 		}
 
-		dao.idParse = `fmt.Sprintf(` + "`" + `CONCAT_WS( '` + concatStr + `'` + gstr.Repeat(`, COALESCE( %s, '' )`, len(tpl.Handle.Id.List)) + ` )` + "`" + `, ` + gstr.Join(idArrStrArr, `, `) + `)`
+		dao.idParse = `fmt.Sprintf(` + "`" + `CONCAT_WS( '` + concatStr + `'` + strings.Repeat(`, COALESCE( %s, '' )`, len(tpl.Handle.Id.List)) + ` )` + "`" + `, ` + strings.Join(idArrStrArr, `, `) + `)`
 		dao.filterParse = append(dao.filterParse, `case `+"`id`, `"+internal.GetStrByFieldStyle(tpl.FieldStyle, `id_arr`)+"`"+`:
 				idArr := []string{gconv.String(v)}
 				if gvar.New(v).IsSlice() {
@@ -507,13 +513,13 @@ func getDaoIdAndLabel(tpl *myGenTpl) (dao myGenDao) {
 				}
 				inStrArr := make([]string, len(idArr))
 				for index, id := range idArr {
-					inStrArr[index] = `+"`('`+gstr.Replace(id, `"+concatStr+"`, `', '`)+`')`"+`
+					inStrArr[index] = `+"`('`+strings.ReplaceAll(id, `"+concatStr+"`, `', '`)+`')`"+`
 				}
 				operator := `+"`IN`"+`
 				if len(inStrArr) == 1 {
 					operator = `+"`=`"+`
 				}
-				m = m.Where(fmt.Sprintf(`+"`("+gstr.TrimLeftStr(gstr.Repeat(`, %s`, len(idArrStrArr)), `, `, 1)+") %s (%s)`, "+gstr.Join(idArrStrArr, `, `)+", operator, gstr.Join(inStrArr, `, `)))")
+				m = m.Where(fmt.Sprintf(`+"`("+strings.TrimPrefix(strings.Repeat(`, %s`, len(idArrStrArr)), `, `)+") %s (%s)`, "+strings.Join(idArrStrArr, `, `)+", operator, strings.Join(inStrArr, `, `)))")
 		dao.filterParse = append(dao.filterParse, `case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, `exc_id`)+"`, `"+internal.GetStrByFieldStyle(tpl.FieldStyle, `exc_id_arr`)+"`"+`:
 				idArr := []string{gconv.String(v)}
 				if gvar.New(v).IsSlice() {
@@ -521,20 +527,21 @@ func getDaoIdAndLabel(tpl *myGenTpl) (dao myGenDao) {
 				}
 				inStrArr := make([]string, len(idArr))
 				for index, id := range idArr {
-					inStrArr[index] = `+"`('`+gstr.Replace(id, `"+concatStr+"`, `', '`)+`')`"+`
+					inStrArr[index] = `+"`('`+strings.ReplaceAll(id, `"+concatStr+"`, `', '`)+`')`"+`
 				}
 				operator := `+"`NOT IN`"+`
 				if len(inStrArr) == 1 {
 					operator = `+"`!=`"+`
 				}
-				m = m.Where(fmt.Sprintf(`+"`("+gstr.TrimLeftStr(gstr.Repeat(`, %s`, len(idArrStrArr)), `, `, 1)+") %s (%s)`, "+gstr.Join(idArrStrArr, `, `)+", operator, gstr.Join(inStrArr, `, `)))")
+				m = m.Where(fmt.Sprintf(`+"`("+strings.TrimPrefix(strings.Repeat(`, %s`, len(idArrStrArr)), `, `)+") %s (%s)`, "+strings.Join(idArrStrArr, `, `)+", operator, strings.Join(inStrArr, `, `)))")
 		dao.groupParse = append(dao.groupParse, `case `+"`id`"+`:
-				m = m.Group(`+gstr.Join(idArrStrArr, `, `)+`)`)
+				m = m.Group(`+strings.Join(idArrStrArr, `, `)+`)`)
 		dao.orderParse = append(dao.orderParse, `case `+"`id`"+`:
-				suffix := gstr.TrimLeftStr(kArr[0], k, 1)
-				m = m.Order(`+gstr.TrimRightStr(gstr.Join(append(idArrStrArr, ``), `+suffix, `), `, `)+`)
-				remain := gstr.TrimLeftStr(gstr.TrimLeftStr(v, k+suffix, 1), `+"`,`"+`, 1)
-				if remain != `+"``"+` {
+				if suffix = strings.TrimSpace(suffix); suffix != `+"``"+` {
+					suffix = `+"` `"+` + suffix
+				}
+				m = m.Order(`+strings.TrimSuffix(strings.Join(append(idArrStrArr, ``), `+suffix, `), `, `)+`)
+				if remain = strings.TrimSpace(remain); remain != `+"``"+` {
 					m = m.Order(remain)
 				}`)
 	}
@@ -555,7 +562,7 @@ func getDaoIdAndLabel(tpl *myGenTpl) (dao myGenDao) {
 				parseFilterStr = "WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns()." + tpl.Handle.Label.List[i].FieldCaseCamel + ", `%`+gconv.String(v)+`%`)." + parseFilterStr
 			}
 		}
-		dao.labelParse = `fmt.Sprintf(` + "`" + `COALESCE( ` + gstr.TrimLeftStr(gstr.Repeat(`, NULLIF( %s, '' )`, labelListLen), `, `, 1) + ` )` + "`" + `, ` + gstr.Join(labelParseStrArr, `, `) + `)`
+		dao.labelParse = `fmt.Sprintf(` + "`" + `COALESCE( ` + strings.TrimPrefix(strings.Repeat(`, NULLIF( %s, '' )`, labelListLen), `, `) + ` )` + "`" + `, ` + strings.Join(labelParseStrArr, `, `) + `)`
 
 		filterParseStr = `case ` + "`label`" + `:
 				m = m.Where(m.Builder().` + parseFilterStr + `)`
@@ -799,20 +806,20 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 				}`)
 			}
 
-			afterInsertStrArr = append(afterInsertStrArr, `daoModel.AfterInsert[`+"`"+selfUpdateStr+"`"+`] = map[string]any{`+gstr.Join(append([]string{``}, afterInsertMapKeyArr...), `
+			afterInsertStrArr = append(afterInsertStrArr, `daoModel.AfterInsert[`+"`"+selfUpdateStr+"`"+`] = map[string]any{`+strings.Join(append([]string{``}, afterInsertMapKeyArr...), `
 						`)+`
 					}`)
-			afterInsertStrArrOfEmpty = append(afterInsertStrArrOfEmpty, `daoModel.AfterInsert[`+"`"+selfUpdateStr+"`"+`] = map[string]any{`+gstr.Join(append([]string{``}, afterInsertMapKeyArrOfEmpty...), `
+			afterInsertStrArrOfEmpty = append(afterInsertStrArrOfEmpty, `daoModel.AfterInsert[`+"`"+selfUpdateStr+"`"+`] = map[string]any{`+strings.Join(append([]string{``}, afterInsertMapKeyArrOfEmpty...), `
 						`)+`
 					}`)
 			daoField.insertHook.DataTypeName = append(daoField.insertHook.DataTypeName, `case `+"`"+selfUpdateStr+"`"+`: //更新自身的ID路径和层级。参数：map[string]any{`+"`"+pIdPathStr+"`"+": `父级ID路径`"+`, `+"`"+pNamePathStr+"`"+": `父级名称路径`"+`, `+"`name`: `当前名称`"+`, `+"`"+pLevelStr+"`"+": `父级层级`"+`}
 					val := v.(map[string]any)
-					daoModel.CloneNew().SetIdArr(id).HookUpdate(map[string]any{`+gstr.Join(append([]string{``}, insertHookMapKeyArr...), `
+					daoModel.CloneNew().SetIdArr(id).HookUpdate(map[string]any{`+strings.Join(append([]string{``}, insertHookMapKeyArr...), `
 						`)+`
 					}).Update()`)
 
 			afterUpdateStrArr4 = append(afterUpdateStrArr4, gstr.CaseCamelLower(childUpdateStr)+` := []map[string]any{} //更新所有子孙级的ID路径，名称路径和层级`)
-			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, map[string]any{`+gstr.Join(append([]string{``}, childUpdateMapKeyArr...), `
+			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, map[string]any{`+strings.Join(append([]string{``}, childUpdateMapKeyArr...), `
 							`)+`
 						})`)
 			if tpl.Handle.Pid.NamePath != `` {
@@ -862,7 +869,7 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 						daoModel.AfterUpdate[`+"`"+pIsLeafStr+"`"+`] = v
 					}`)
 				afterUpdateStrArr4 = append(afterUpdateStrArr4, pIsLeafCheckStrCaseCamelLower+` := []`+tpl.Handle.Pid.Tpl.PidType+`{} //更新原父级叶子`)
-				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if `+pIsLeafCheckStrCaseCamelLower+`Tmp := gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`s(gstr.Split(oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.IdPath)+`].String(), `+"`-`"+`)); len(`+pIsLeafCheckStrCaseCamelLower+`Tmp) > 2 {
+				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if `+pIsLeafCheckStrCaseCamelLower+`Tmp := gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`s(strings.Split(oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.IdPath)+`].String(), `+"`-`"+`)); len(`+pIsLeafCheckStrCaseCamelLower+`Tmp) > 2 {
 							`+pIsLeafCheckStrCaseCamelLower+` = append(`+pIsLeafCheckStrCaseCamelLower+`, `+pIsLeafCheckStrCaseCamelLower+`Tmp[len(`+pIsLeafCheckStrCaseCamelLower+`Tmp)-2])
 						}`)
 				afterUpdateStrArr6 = append(afterUpdateStrArr6, `if len(`+pIsLeafCheckStrCaseCamelLower+`) > 0 {
@@ -880,7 +887,7 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 				daoField.deleteHookBefore.DataTypeName = append(daoField.deleteHookBefore.DataTypeName, pIsLeafCheckStrCaseCamelLower+` := []`+tpl.Handle.Pid.Tpl.PidType+`{} //更新原父级叶子
 			idPathArr, _ := daoModel.CloneNew().FilterPri(daoModel.IdArr).ArrayStr(`+daoPath+`.Columns().IdPath)
 			for _, idPath := range idPathArr {
-				if `+pIsLeafCheckStrCaseCamelLower+`Tmp := gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`s(gstr.Split(idPath, `+"`-`"+`)); len(`+pIsLeafCheckStrCaseCamelLower+`Tmp) > 2 {
+				if `+pIsLeafCheckStrCaseCamelLower+`Tmp := gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`s(strings.Split(idPath, `+"`-`"+`)); len(`+pIsLeafCheckStrCaseCamelLower+`Tmp) > 2 {
 					`+pIsLeafCheckStrCaseCamelLower+` = append(`+pIsLeafCheckStrCaseCamelLower+`, `+pIsLeafCheckStrCaseCamelLower+`Tmp[len(`+pIsLeafCheckStrCaseCamelLower+`Tmp)-2])
 				}
 			}`)
@@ -894,31 +901,31 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			afterInsertStr := `case ` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Pid) + `:
 				daoModel.SaveData[k] = v
 				if gconv.` + tpl.Handle.Pid.Tpl.PidGconvMethod + `(v) ` + tpl.Handle.Pid.Tpl.PidJudge + ` {
-					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()` + gstr.Join(append([]string{``}, afterInsertStrArr...), `
+					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()` + strings.Join(append([]string{``}, afterInsertStrArr...), `
 					`) + `
 				}`
 			if len(afterInsertStrArrOfEmpty) > 0 {
-				afterInsertStr += ` else {` + gstr.Join(append([]string{``}, afterInsertStrArrOfEmpty...), `
+				afterInsertStr += ` else {` + strings.Join(append([]string{``}, afterInsertStrArrOfEmpty...), `
 					`) + `
 				}`
 			}
 			daoField.insertParse.DataTypeName = append(daoField.insertParse.DataTypeName, afterInsertStr)
 
 			daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, `case `+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`:
-				daoModel.SaveData[k] = v`+gstr.Join(append([]string{``}, afterUpdateStrArr1...), `
+				daoModel.SaveData[k] = v`+strings.Join(append([]string{``}, afterUpdateStrArr1...), `
 				`)+`
 				if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(v) `+tpl.Handle.Pid.Tpl.PidJudge+` {
-					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()`+gstr.Join(append([]string{``}, afterUpdateStrArr2...), `
+					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()`+strings.Join(append([]string{``}, afterUpdateStrArr2...), `
 					`)+`
-				}`+gstr.Join(append([]string{``}, afterUpdateStrArr3...), `
-				`)+gstr.Join(append([]string{``}, afterUpdateStrArr4...), `
+				}`+strings.Join(append([]string{``}, afterUpdateStrArr3...), `
+				`)+strings.Join(append([]string{``}, afterUpdateStrArr4...), `
 				`)+`
 				oldList, _ := daoModel.CloneNew().FilterPri(daoModel.IdArr).All()
 				for _, oldInfo := range oldList {
-					if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(v) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {`+gstr.Join(append([]string{``}, afterUpdateStrArr5...), `
+					if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(v) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {`+strings.Join(append([]string{``}, afterUpdateStrArr5...), `
 						`)+`
 					}`+childUpdateNamePathStr+`
-				}`+gstr.Join(append([]string{``}, afterUpdateStrArr6...), `
+				}`+strings.Join(append([]string{``}, afterUpdateStrArr6...), `
 				`))
 			if tpl.Handle.Pid.NamePath != `` {
 				daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, `case `+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`:
@@ -1080,12 +1087,12 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 		dao.importDao = append(dao.importDao, `dao`+tpl.ModuleDirCaseCamel+` "api/internal/dao/`+tpl.ModuleDirCaseKebab+`"`)
 	}
 
-	dao.fieldParse = append(dao.fieldParse, `case `+gstr.Join(tplEM.FieldColumnArr, `, `)+`:
+	dao.fieldParse = append(dao.fieldParse, `case `+strings.Join(tplEM.FieldColumnArr, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Fields(`+tplEM.daoTableVar+` + `+"`.`"+` + v)`)
 
-	dao.insertParse = append(dao.insertParse, `case `+gstr.Join(tplEM.FieldColumnArr, `, `)+`:
+	dao.insertParse = append(dao.insertParse, `case `+strings.Join(tplEM.FieldColumnArr, `, `)+`:
 				if slices.Contains([]string{`+"``, `0`, `[]`, `{}`"+`}, gconv.String(v)) { //gvar.New(v).IsEmpty()无法验证指针的值是空的数据
 					continue
 				}
@@ -1111,8 +1118,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 		}
 		dao.insertHook = append(dao.insertHook, `case `+"`"+tplEM.FieldVar+"`"+`:
 					insertData, _ := v.(map[string]any)
-					`+gstr.Join(append(insertHookIdSuffixArr, ``), `
-					`)+`if `+gstr.Join(insertHookIdSuffixIfArr, ` && `)+` { //多ID时，全部ID都不存在（都等于0已在ParseInsert解析时已过滤，故存在就肯定不等于0）不插入。可根据自己业务修改
+					`+strings.Join(append(insertHookIdSuffixArr, ``), `
+					`)+`if `+strings.Join(insertHookIdSuffixIfArr, ` && `)+` { //多ID时，全部ID都不存在（都等于0已在ParseInsert解析时已过滤，故存在就肯定不等于0）不插入。可根据自己业务修改
 						continue
 					}
 					`+insertHookStr)
@@ -1122,7 +1129,7 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 	if !(len(tplEM.tpl.Handle.Id.List) == 1 && tplEM.tpl.Handle.Id.List[0].FieldRaw == tplEM.RelId) {
 		hookFilterFormat = `Filter(` + tplEM.daoPath + `.Columns().` + gstr.CaseCamel(tplEM.RelId) + `, %s). /* SetIdArr(). */ `
 	}
-	dao.updateParse = append(dao.updateParse, `case `+gstr.Join(tplEM.FieldColumnArr, `, `)+`:
+	dao.updateParse = append(dao.updateParse, `case `+strings.Join(tplEM.FieldColumnArr, `, `)+`:
 				updateData, ok := daoModel.AfterUpdate[`+"`"+tplEM.FieldVar+"`"+`].(map[string]any)
 				if !ok {
 					updateData = map[string]any{}
@@ -1156,8 +1163,8 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 		}
 		dao.updateHookBefore = append(dao.updateHookBefore, `case `+"`"+tplEM.FieldVar+"`"+`:
 					updateData, _ := v.(map[string]any)
-					`+gstr.Join(append(updateHookBeforeIdSuffixArr, ``), `
-					`)+`if `+gstr.Join(updateHookBeforeIdSuffixIfArr, ` && `)+` { //多ID时，全部ID存在且等于0就删除。可根据自己业务修改
+					`+strings.Join(append(updateHookBeforeIdSuffixArr, ``), `
+					`)+`if `+strings.Join(updateHookBeforeIdSuffixIfArr, ` && `)+` { //多ID时，全部ID存在且等于0就删除。可根据自己业务修改
 						`+updateHookBeforeDeleteStr+`
 						continue
 					}
@@ -1328,7 +1335,7 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 	}
 
 	if len(fieldArrOfFilter) > 0 {
-		dao.filterParse = append(dao.filterParse, `case `+gstr.Join(fieldArrOfFilter, `, `)+`:
+		dao.filterParse = append(dao.filterParse, `case `+strings.Join(fieldArrOfFilter, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)`)
@@ -1393,7 +1400,7 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 					// daoIndex.SaveListRelManyWithSort(ctx, &`+tplEM.daoPath+`, `+tplEM.daoPath+`.Columns().`+gstr.CaseCamel(tplEM.RelId)+`, gconv.SliceAny(daoModel.IdArr), gconv.Maps(v)) // 有顺序要求时使用，同时注释下面代码
 					valList := gconv.Maps(v)
 					for _, id := range daoModel.IdArr {
-						daoIndex.SaveListRelMany(ctx, &`+tplEM.daoPath+`, `+tplEM.daoPath+`.Columns().`+gstr.CaseCamel(tplEM.RelId)+`, []string{`+gstr.Join(tplEM.FieldColumnArrOfIdSuffix, `, `)+`}, id, valList )
+						daoIndex.SaveListRelMany(ctx, &`+tplEM.daoPath+`, `+tplEM.daoPath+`.Columns().`+gstr.CaseCamel(tplEM.RelId)+`, []string{`+strings.Join(tplEM.FieldColumnArrOfIdSuffix, `, `)+`}, id, valList )
 					}`)
 		}
 	}
@@ -1516,7 +1523,7 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 	}
 
 	if len(fieldArrOfFilter) > 0 {
-		dao.filterParse = append(dao.filterParse, `case `+gstr.Join(fieldArrOfFilter, `, `)+`:
+		dao.filterParse = append(dao.filterParse, `case `+strings.Join(fieldArrOfFilter, `, `)+`:
 				`+tplEM.daoTableVar+` := `+tplEM.daoPath+`.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(`+tplEM.daoTableVar+`, daoModel))
 				m = m.Where(`+tplEM.daoTableVar+`+`+"`.`"+`+k, v)`)
@@ -1539,7 +1546,7 @@ func getDaoOtherRel(tplOR handleOtherRel) (dao myGenDao) {
 // 追加排序。mysql排序字段有重复值时，分页会导致同一条数据可能在不同页都出现
 func getAddOrder(v myGenField, idList []myGenField, defSortField string, defSortOrder string) (order string) {
 	orderMethod := `OrderDesc`
-	if gstr.ToLower(defSortOrder) == `asc` {
+	if strings.ToLower(defSortOrder) == `asc` {
 		orderMethod = `OrderAsc`
 	}
 	orderArr := []string{}
@@ -1549,7 +1556,7 @@ func getAddOrder(v myGenField, idList []myGenField, defSortField string, defSort
 	for _, v := range idList {
 		orderArr = append(orderArr, `m = m.`+orderMethod+`(daoModel.DbTable + `+"`.`"+` + daoThis.Columns().`+v.FieldCaseCamel+`)`)
 	}
-	order = gstr.Join(orderArr, `
+	order = strings.Join(orderArr, `
 				`)
 	return
 }

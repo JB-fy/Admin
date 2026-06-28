@@ -11,6 +11,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"reflect"
+	"strings"
 	"sync"
 
 	"github.com/gogf/gf/v2/container/gvar"
@@ -330,9 +331,9 @@ func (daoThis *privacyDao) ParseGroup(group []string, daoModel *daoIndex.DaoMode
 func (daoThis *privacyDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel) gdb.ModelHandler {
 	return func(m *gdb.Model) *gdb.Model {
 		for _, v := range order {
-			v = gstr.Trim(v)
-			kArr := gstr.Split(v, `,`)
-			k := gstr.Split(kArr[0], ` `)[0]
+			v = strings.TrimSpace(v)
+			k, _, _ := strings.Cut(v, `,`)
+			k, _, _ = strings.Cut(k, ` `)
 			switch k {
 			case `id`:
 				m = m.Order(daoModel.DbTable + `.` + gstr.Replace(v, k, daoThis.Columns().AdminId, 1))

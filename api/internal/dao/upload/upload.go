@@ -12,6 +12,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"reflect"
+	"strings"
 	"sync"
 	"time"
 
@@ -317,9 +318,9 @@ func (daoThis *uploadDao) ParseGroup(group []string, daoModel *daoIndex.DaoModel
 func (daoThis *uploadDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel) gdb.ModelHandler {
 	return func(m *gdb.Model) *gdb.Model {
 		for _, v := range order {
-			v = gstr.Trim(v)
-			kArr := gstr.Split(v, `,`)
-			k := gstr.Split(kArr[0], ` `)[0]
+			v = strings.TrimSpace(v)
+			k, _, _ := strings.Cut(v, `,`)
+			k, _, _ = strings.Cut(k, ` `)
 			switch k {
 			case `id`:
 				m = m.Order(daoModel.DbTable + `.` + gstr.Replace(v, k, daoThis.Columns().UploadId, 1))

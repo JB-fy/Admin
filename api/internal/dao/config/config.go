@@ -19,7 +19,6 @@ import (
 
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -83,13 +82,13 @@ func (daoThis *configDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 				}
 				inStrArr := make([]string, len(idArr))
 				for index, id := range idArr {
-					inStrArr[index] = `('` + gstr.Replace(id, `|`, `', '`) + `')`
+					inStrArr[index] = `('` + strings.ReplaceAll(id, `|`, `', '`) + `')`
 				}
 				operator := `IN`
 				if len(inStrArr) == 1 {
 					operator = `=`
 				}
-				m = m.Where(fmt.Sprintf(`(%s, %s, %s) %s (%s)`, daoModel.DbTable+`.`+daoThis.Columns().SceneId, daoModel.DbTable+`.`+daoThis.Columns().RelId, daoModel.DbTable+`.`+daoThis.Columns().ConfigKey, operator, gstr.Join(inStrArr, `, `)))
+				m = m.Where(fmt.Sprintf(`(%s, %s, %s) %s (%s)`, daoModel.DbTable+`.`+daoThis.Columns().SceneId, daoModel.DbTable+`.`+daoThis.Columns().RelId, daoModel.DbTable+`.`+daoThis.Columns().ConfigKey, operator, strings.Join(inStrArr, `, `)))
 			case `exc_id`, `exc_id_arr`:
 				idArr := []string{gconv.String(v)}
 				if gvar.New(v).IsSlice() {
@@ -97,13 +96,13 @@ func (daoThis *configDao) ParseFilter(filter map[string]any, daoModel *daoIndex.
 				}
 				inStrArr := make([]string, len(idArr))
 				for index, id := range idArr {
-					inStrArr[index] = `('` + gstr.Replace(id, `|`, `', '`) + `')`
+					inStrArr[index] = `('` + strings.ReplaceAll(id, `|`, `', '`) + `')`
 				}
 				operator := `NOT IN`
 				if len(inStrArr) == 1 {
 					operator = `!=`
 				}
-				m = m.Where(fmt.Sprintf(`(%s, %s, %s) %s (%s)`, daoModel.DbTable+`.`+daoThis.Columns().SceneId, daoModel.DbTable+`.`+daoThis.Columns().RelId, daoModel.DbTable+`.`+daoThis.Columns().ConfigKey, operator, gstr.Join(inStrArr, `, `)))
+				m = m.Where(fmt.Sprintf(`(%s, %s, %s) %s (%s)`, daoModel.DbTable+`.`+daoThis.Columns().SceneId, daoModel.DbTable+`.`+daoThis.Columns().RelId, daoModel.DbTable+`.`+daoThis.Columns().ConfigKey, operator, strings.Join(inStrArr, `, `)))
 			case `label`:
 				m = m.WhereLike(daoModel.DbTable+`.`+daoThis.Columns().RelId, `%`+gconv.String(v)+`%`)
 			case `time_range_start`:
@@ -333,15 +332,16 @@ func (daoThis *configDao) ParseGroup(group []string, daoModel *daoIndex.DaoModel
 func (daoThis *configDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel) gdb.ModelHandler {
 	return func(m *gdb.Model) *gdb.Model {
 		for _, v := range order {
-			v = gstr.Trim(v)
-			kArr := gstr.Split(v, `,`)
-			k := gstr.Split(kArr[0], ` `)[0]
+			v = strings.TrimSpace(v)
+			k, remain, _ := strings.Cut(v, `,`)
+			k, suffix, _ := strings.Cut(k, ` `)
 			switch k {
 			case `id`:
-				suffix := gstr.TrimLeftStr(kArr[0], k, 1)
+				if suffix = strings.TrimSpace(suffix); suffix != `` {
+					suffix = ` ` + suffix
+				}
 				m = m.Order(daoModel.DbTable+`.`+daoThis.Columns().SceneId+suffix, daoModel.DbTable+`.`+daoThis.Columns().RelId+suffix, daoModel.DbTable+`.`+daoThis.Columns().ConfigKey+suffix)
-				remain := gstr.TrimLeftStr(gstr.TrimLeftStr(v, k+suffix, 1), `,`, 1)
-				if remain != `` {
+				if remain = strings.TrimSpace(remain); remain != `` {
 					m = m.Order(remain)
 				}
 			case daoThis.Columns().UpdatedAt:

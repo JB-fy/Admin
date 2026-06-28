@@ -12,11 +12,11 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"reflect"
+	"strings"
 	"sync"
 
 	"github.com/gogf/gf/v2/container/gvar"
 	"github.com/gogf/gf/v2/database/gdb"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -340,12 +340,12 @@ func (daoThis *sceneDao) ParseGroup(group []string, daoModel *daoIndex.DaoModel)
 func (daoThis *sceneDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel) gdb.ModelHandler {
 	return func(m *gdb.Model) *gdb.Model {
 		for _, v := range order {
-			v = gstr.Trim(v)
-			kArr := gstr.Split(v, `,`)
-			k := gstr.Split(kArr[0], ` `)[0]
+			v = strings.TrimSpace(v)
+			k, _, _ := strings.Cut(v, `,`)
+			k, _, _ = strings.Cut(k, ` `)
 			switch k {
 			case `id`:
-				m = m.Order(daoModel.DbTable + `.` + gstr.Replace(v, k, daoThis.Columns().SceneId, 1))
+				m = m.Order(daoModel.DbTable + `.` + daoThis.Columns().SceneId + strings.TrimPrefix(v, k))
 			case daoThis.Columns().UpdatedAt:
 				m = m.Order(daoModel.DbTable + `.` + v)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().SceneId)
