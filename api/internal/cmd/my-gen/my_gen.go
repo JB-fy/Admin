@@ -120,7 +120,7 @@ type myGenOption struct {
 	IsAuthAction bool       `json:"isAuthAction"` //是否判断操作权限，如是，则同时会生成操作权限
 	CommonName   string     `json:"commonName"`   //公共名称，将同时在swagger文档Tag标签，权限菜单和权限操作中使用。示例：用户，权限管理/测试
 	LoginRelId   string     `json:"loginRelId"`   //登录关联ID，用于防止用户操作非自身数据
-	LoginIdStr   string     `json:"loginIdStr"`   //登录ID字符串，用于防止用户操作非自身数据
+	LoginId      string     `json:"loginId"`      //登录ID字符串，用于防止用户操作非自身数据
 	FilterIsStop bool       `json:"filterIsStop"` //是否停用过滤
 	IsView       bool       `json:"isView"`       //是否生成前端视图文件
 	SceneId      string     `json:"sceneId"`      //场景ID，必须在数据库表auth_scene已存在。示例：platform
@@ -369,29 +369,40 @@ isApiEnd:
 		if _, ok := optionMap[`loginRelId`]; !ok {
 			option.LoginRelId = gcmd.Scan(color.BlueString(`> 请输入登录关联ID，用于防止用户操作非自身数据，默认(空)：`))
 		}
-	loginRelIdEnd:
+	loginRelIdArrEnd:
 		for {
-			if option.LoginRelId == `` {
-				break
-			} else {
-				for _, v := range fieldList {
-					if option.LoginRelId == v.FieldRaw {
-						break loginRelIdEnd
+			if option.LoginRelId != `` {
+				notExistRelId := ``
+				for _, relId := range strings.Split(option.LoginRelId, `,`) {
+					notExistRelId = relId
+					for _, v := range fieldList {
+						if relId == v.FieldRaw {
+							notExistRelId = ``
+							break
+						}
+					}
+					if notExistRelId != `` {
+						option.LoginRelId = gcmd.Scan(color.RedString(`    登录关联ID(` + notExistRelId + `)不存在，请重新输入，默认(空)：`))
+						continue loginRelIdArrEnd
 					}
 				}
 			}
-			option.LoginRelId = gcmd.Scan(color.RedString(`    登录关联ID不存在，请重新输入，默认(空)：`))
+			break
 		}
-		if option.LoginRelId != `` {
+		if option.LoginRelId == `` {
+			option.LoginId = ``
+		} else {
 			// 登录ID字符串，用于防止用户操作非自身数据
 			for {
-				if option.LoginIdStr != `` {
+				if option.LoginId != `` && len(strings.Split(option.LoginId, `,`)) == len(strings.Split(option.LoginRelId, `,`)) {
 					break
 				}
-				option.LoginIdStr = gcmd.Scan(color.BlueString(`> 请输入登录ID字符串：`))
+				if option.LoginId == `` {
+					option.LoginId = gcmd.Scan(color.BlueString(`> 请输入登录ID字符串：`))
+				} else {
+					option.LoginId = gcmd.Scan(color.RedString(`    输入错误，请重新输入，登录ID字符串：`))
+				}
 			}
-		} else {
-			option.LoginIdStr = ``
 		}
 		// 是否停用过滤
 		isStopExist := false

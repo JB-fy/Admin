@@ -28,7 +28,7 @@ func genCmdLog(_ context.Context, tpl *myGenTpl) {
 			`-isAuthAction=`+gconv.String(gconv.Uint(tpl.Option.IsAuthAction)),
 			`-commonName=`+tpl.Option.CommonName,
 			`-loginRelId=`+tpl.Option.LoginRelId,
-			`-loginIdStr="`+tpl.Option.LoginIdStr+`"`,
+			`-loginId="`+tpl.Option.LoginId+`"`,
 			`-filterIsStop=`+gconv.String(gconv.Uint(tpl.Option.FilterIsStop)))
 	}
 	myGenCommandArr = append(myGenCommandArr, `-isView=`+gconv.String(gconv.Uint(tpl.Option.IsView)))

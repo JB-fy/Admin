@@ -48,18 +48,19 @@ func (controllerThis *myGenController) Unique() {
 func genController(_ context.Context, tpl *myGenTpl) {
 	controller := myGenController{}
 	controller.importDao = append(controller.importDao, `dao`+tpl.ModuleDirCaseCamel+` "api/internal/dao/`+tpl.ModuleDirCaseKebab+`"`)
-	if tpl.Option.LoginIdStr != `` {
-		loginIdStrArr := strings.Split(tpl.Option.LoginIdStr, `.`)
-		if len(loginIdStrArr) == 4 && strings.Index(loginIdStrArr[0], `dao`) == 0 {
-			moduleDirCaseKebab := gstr.CaseKebab(strings.Replace(loginIdStrArr[0], `dao`, ``, 1))
-			daoDirFormat := gfile.SelfDir() + `/internal/dao/%s`
-			// daoFileFormat := daoDirFormat + `/` + gstr.CaseKebab(loginIdStrArr[1]) + `.go`
-			if gfile.IsDir(fmt.Sprintf(daoDirFormat, moduleDirCaseKebab)) /* && gfile.IsFile(fmt.Sprintf(daoFileFormat, loginIdStrArr[0])) */ {
-				controller.importDao = append(controller.importDao, loginIdStrArr[0]+` "api/internal/dao/`+moduleDirCaseKebab+`"`)
-			} else if moduleDirCaseKebabArr := strings.Split(moduleDirCaseKebab, `_`); len(moduleDirCaseKebabArr) > 1 { //非default分组
-				moduleDirCaseKebab = moduleDirCaseKebabArr[0] + `/` + strings.Join(moduleDirCaseKebabArr[1:], `_`)
-				if gfile.IsDir(fmt.Sprintf(daoDirFormat, moduleDirCaseKebab)) /* && gfile.IsFile(fmt.Sprintf(daoFileFormat, moduleDirCaseKebab)) */ {
-					controller.importDao = append(controller.importDao, loginIdStrArr[0]+` "api/internal/dao/`+moduleDirCaseKebab+`"`)
+	if tpl.Option.LoginId != `` {
+		for _, loginId := range strings.Split(tpl.Option.LoginId, `,`) {
+			if tmpArr := strings.Split(loginId, `.`); len(tmpArr) == 4 && strings.HasPrefix(tmpArr[0], `dao`) {
+				moduleDirCaseKebab := gstr.CaseKebab(strings.Replace(tmpArr[0], `dao`, ``, 1))
+				daoDirFormat := gfile.SelfDir() + `/internal/dao/%s`
+				// daoFileFormat := daoDirFormat + `/` + gstr.CaseKebab(tmpArr[1]) + `.go`
+				if gfile.IsDir(fmt.Sprintf(daoDirFormat, moduleDirCaseKebab)) /* && gfile.IsFile(fmt.Sprintf(daoFileFormat, tmpArr[0])) */ {
+					controller.importDao = append(controller.importDao, tmpArr[0]+` "api/internal/dao/`+moduleDirCaseKebab+`"`)
+				} else if moduleDirCaseKebabArr := strings.Split(moduleDirCaseKebab, `_`); len(moduleDirCaseKebabArr) > 1 { //非default分组
+					moduleDirCaseKebab = moduleDirCaseKebabArr[0] + `/` + strings.Join(moduleDirCaseKebabArr[1:], `_`)
+					if gfile.IsDir(fmt.Sprintf(daoDirFormat, moduleDirCaseKebab)) /* && gfile.IsFile(fmt.Sprintf(daoFileFormat, moduleDirCaseKebab)) */ {
+						controller.importDao = append(controller.importDao, tmpArr[0]+` "api/internal/dao/`+moduleDirCaseKebab+`"`)
+					}
 				}
 			}
 		}
@@ -140,12 +141,17 @@ func genController(_ context.Context, tpl *myGenTpl) {
 	if tpl.Option.LoginRelId != `` {
 		loginFilterStr = `
 
-	loginInfo := jbctx.GetLoginInfo(ctx)
-	filter[dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.Columns().` + gstr.CaseCamel(tpl.Option.LoginRelId) + `] = loginInfo[` + tpl.Option.LoginIdStr + `]`
+	loginInfo := jbctx.GetLoginInfo(ctx)`
 		loginDataStr = `
 
-	loginInfo := jbctx.GetLoginInfo(ctx)
-	data[dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.Columns().` + gstr.CaseCamel(tpl.Option.LoginRelId) + `] = loginInfo[` + tpl.Option.LoginIdStr + `]`
+	loginInfo := jbctx.GetLoginInfo(ctx)`
+		loginIdArr := strings.Split(tpl.Option.LoginId, `,`)
+		for index, relId := range strings.Split(tpl.Option.LoginRelId, `,`) {
+			loginFilterStr += `
+	filter[dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.Columns().` + gstr.CaseCamel(relId) + `] = loginInfo[` + loginIdArr[index] + `]`
+			loginDataStr += `
+	data[dao` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `.Columns().` + gstr.CaseCamel(relId) + `] = loginInfo[` + loginIdArr[index] + `]`
+		}
 	}
 	if tpl.Option.FilterIsStop {
 		loginFilterStr += `
