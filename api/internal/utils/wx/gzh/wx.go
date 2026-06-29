@@ -12,11 +12,11 @@ import (
 	"encoding/xml"
 	"errors"
 	"sort"
+	"strings"
 
 	"github.com/gogf/gf/v2/encoding/gjson"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/gogf/gf/v2/util/grand"
 )
@@ -47,7 +47,7 @@ func (wxGzhThis *Wx) Sign(timestamp, nonce string) (sign string) {
 	arr := []string{wxGzhThis.Token, timestamp, nonce}
 	sort.Strings(arr)
 	sha := sha1.New()
-	sha.Write([]byte(gstr.Join(arr, ``)))
+	sha.Write([]byte(strings.Join(arr, ``)))
 	sign = hex.EncodeToString(sha.Sum(nil))
 	return
 }
@@ -57,7 +57,7 @@ func (wxGzhThis *Wx) MsgSign(timestamp, nonce, encrypt string) (sign string) {
 	arr := []string{wxGzhThis.Token, timestamp, nonce, encrypt}
 	sort.Strings(arr)
 	sha := sha1.New()
-	sha.Write([]byte(gstr.Join(arr, ``)))
+	sha.Write([]byte(strings.Join(arr, ``)))
 	sign = hex.EncodeToString(sha.Sum(nil))
 	return
 }

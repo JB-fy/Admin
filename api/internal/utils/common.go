@@ -19,7 +19,6 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/genv"
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -70,9 +69,9 @@ func GetRequestUrl(ctx context.Context, flag int) (url string) {
 	r := g.RequestFromCtx(ctx)
 	switch flag {
 	case 0: //http(s)://www.xxxx.com
-		url = gstr.Replace(r.GetUrl(), r.URL.String(), ``)
+		url = strings.ReplaceAll(r.GetUrl(), r.URL.String(), ``)
 	case 1: //http(s)://www.xxxx.com/test
-		url = gstr.Replace(r.GetUrl(), r.URL.String(), ``) + r.URL.Path
+		url = strings.ReplaceAll(r.GetUrl(), r.URL.String(), ``) + r.URL.Path
 	case 2: //http(s)://www.xxxx.com/test?a=1&b=2
 		url = r.GetUrl()
 	case 10, 20: //http(s)://外网IP:端口	//http(s)://内网IP:端口
@@ -82,14 +81,14 @@ func GetRequestUrl(ctx context.Context, flag int) (url string) {
 			ip = genv.Get(consts.ENV_SERVER_LOCAL_IP).String()
 		}
 		addr := ctx.Value(http.ServerContextKey).(*http.Server).Addr
-		if gstr.Pos(url, `https`) == 0 {
+		if strings.HasPrefix(url, `https`) {
 			if portOfHttps := r.Server.GetListenedHTTPSPort(); portOfHttps != -1 {
 				addr = `:` + gconv.String(portOfHttps)
 			} else {
-				url = gstr.Replace(url, `https`, `http`, 1)
+				url = strings.Replace(url, `https`, `http`, 1)
 			}
 		}
-		url = gstr.Replace(url, r.Host+r.URL.String(), ip+addr)
+		url = strings.ReplaceAll(url, r.Host+r.URL.String(), ip+addr)
 	}
 	return
 }
@@ -128,7 +127,7 @@ func SaveFileBytes(ctx context.Context, savePath string, fileBytes []byte, isHtt
 // 获取文件内容（通用）
 func GetFileBytes(ctx context.Context, fileUrl string) (fileBytes []byte, err error) {
 	for _, ip := range []string{genv.Get(consts.ENV_SERVER_NETWORK_IP).String(), genv.Get(consts.ENV_SERVER_LOCAL_IP).String()} {
-		if ip != `` && gstr.Pos(fileUrl, ip) != -1 {
+		if ip != `` && strings.Contains(fileUrl, ip) {
 			return GetFileBytesByLocal(ctx, fileUrl)
 		}
 	}

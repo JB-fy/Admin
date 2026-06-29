@@ -11,11 +11,11 @@ import (
 	"api/internal/utils/token"
 	"context"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/crypto/gmd5"
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/gogf/gf/v2/util/grand"
 )
@@ -147,7 +147,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 			return
 		}
 		data[daoUsers.Users.Columns().Phone] = req.Phone
-		data[daoUsers.Users.Columns().Nickname] = req.Phone[:3] + gstr.Repeat(`*`, len(req.Phone)-7) + req.Phone[len(req.Phone)-4:]
+		data[daoUsers.Users.Columns().Nickname] = req.Phone[:3] + strings.Repeat(`*`, len(req.Phone)-7) + req.Phone[len(req.Phone)-4:]
 	}
 	if req.Email != `` {
 		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), req.Email, 0, 11) //场景：11注册(邮箱)
@@ -161,7 +161,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 			return
 		}
 		data[daoUsers.Users.Columns().Email] = req.Email
-		data[daoUsers.Users.Columns().Nickname] = gstr.Split(req.Email, `@`)[0]
+		data[daoUsers.Users.Columns().Nickname], _, _ = strings.Cut(req.Email, `@`)
 	}
 	if req.Account != `` {
 		info, _ := daoUsers.Users.CtxDaoModel(ctx).Filter(daoUsers.Users.Columns().Account, req.Account).One()
@@ -172,7 +172,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 		data[daoUsers.Users.Columns().Account] = req.Account
 		accountRune := []rune(req.Account)
 		accountRuneLen := len(accountRune)
-		data[daoUsers.Users.Columns().Nickname] = string(accountRune[:1]) + gstr.Repeat(`*`, accountRuneLen-2) + string(accountRune[accountRuneLen-1:])
+		data[daoUsers.Users.Columns().Nickname] = string(accountRune[:1]) + strings.Repeat(`*`, accountRuneLen-2) + string(accountRune[accountRuneLen-1:])
 	}
 	if req.Password != `` {
 		data[daoUsers.Privacy.Columns().Password] = req.Password

@@ -6,8 +6,8 @@ import (
 	"api/internal/utils/email/model"
 	"context"
 	"errors"
+	"strings"
 
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -49,7 +49,7 @@ func (handlerThis *Handler) SendCode(toEmail string, code string) (err error) {
 		`From: ` + handlerThis.email.GetFromEmail(),
 		`To: ` + toEmail,
 		`Subject: ` + subject,
-		gstr.Replace(template, `{code}`, code),
+		strings.ReplaceAll(template, `{code}`, code),
 	}
-	return handlerThis.SendEmail(gstr.Join(messageArr, "\r\n"), toEmail)
+	return handlerThis.SendEmail(strings.Join(messageArr, "\r\n"), toEmail)
 }

@@ -17,13 +17,13 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	openapi "github.com/alibabacloud-go/darabonba-openapi/v2/client"
 	sts20150401 "github.com/alibabacloud-go/sts-20150401/v2/client"
 	"github.com/alibabacloud-go/tea/tea"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -206,7 +206,7 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 		urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
 	} */
 	if len(urlQueryArr) > 0 {
-		notifyInfo.Url += `?` + gstr.Join(urlQueryArr, `&`)
+		notifyInfo.Url += `?` + strings.Join(urlQueryArr, `&`)
 	}
 	return
 }
@@ -237,10 +237,10 @@ func (uploadThis *Upload) createPolicyBase64(param model.UploadParam) (policyBas
 // 获取bucketHost
 func (uploadThis *Upload) getBucketHost() string {
 	scheme := `https://`
-	if gstr.Pos(uploadThis.Host, `https://`) == -1 {
+	if !strings.HasPrefix(uploadThis.Host, scheme) {
 		scheme = `http://`
 	}
-	return gstr.Replace(uploadThis.Host, scheme, scheme+uploadThis.Bucket+`.`, 1)
+	return strings.Replace(uploadThis.Host, scheme, scheme+uploadThis.Bucket+`.`, 1)
 }
 
 func (uploadThis *Upload) getGmtIso8601(expireEnd int64) string {

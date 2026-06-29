@@ -13,6 +13,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/gogf/gf/v2/container/gvar"
@@ -21,7 +22,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/genv"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/gogf/gf/v2/util/grand"
 )
@@ -90,7 +90,7 @@ func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyI
 
 	isRand := key == ``
 	if !isRand {
-		file.Filename = gstr.Replace(key, dir, ``)
+		file.Filename = strings.ReplaceAll(key, dir, ``)
 	}
 	filename, err := file.Save(filepath.Join(uploadThis.FileSaveDir, dir), isRand)
 	if err != nil {
@@ -131,7 +131,7 @@ func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyI
 		urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
 	} */
 	if len(urlQueryArr) > 0 {
-		notifyInfo.Url += `?` + gstr.Join(urlQueryArr, `&`)
+		notifyInfo.Url += `?` + strings.Join(urlQueryArr, `&`)
 	}
 	return
 }

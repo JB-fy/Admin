@@ -18,7 +18,6 @@ import (
 	"sync"
 
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gstr"
 	"golang.org/x/tools/imports"
 )
 
@@ -198,9 +197,8 @@ func BaseToDecimal(numStr string, base int) (decimal int /* , err error */) {
 	}
 	chars := `0123456789abcdefghijklmnopqrstuvwxyz`
 	chars = chars[:base]
-	for i := range len(numStr) {
-		// remainder := strings.IndexByte(chars, numStr[i])
-		remainder := gstr.PosI(chars, string(numStr[i]))
+	for i := range len(strings.ToLower(numStr)) {
+		remainder := strings.IndexByte(chars, numStr[i])
 		if remainder == -1 {
 			/* err = errors.New(`numStr不是符合base对应进制的字符串`)
 			return */

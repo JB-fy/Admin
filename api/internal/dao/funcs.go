@@ -3,11 +3,11 @@ package dao
 import (
 	"context"
 	"maps"
+	"strings"
 
 	"github.com/gogf/gf/v2/container/gset"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
-	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -71,9 +71,9 @@ func SaveListRelMany(ctx context.Context, relDao DaoInterface, idField string, i
 		for _, idSuffixField := range idSuffixFieldArr {
 			idArr = append(idArr, gconv.String(v[idSuffixField]))
 		}
-		inStrArr[i] = `('` + gstr.Join(idArr, `', '`) + `')`
+		inStrArr[i] = `('` + strings.Join(idArr, `', '`) + `')`
 	}
-	relDao.CtxDaoModel(ctx).Where(`(` + gstr.Join(idFieldArr, `, `) + `) NOT IN (` + gstr.Join(inStrArr, `, `) + `)`).Delete()
+	relDao.CtxDaoModel(ctx).Where(`(` + strings.Join(idFieldArr, `, `) + `) NOT IN (` + strings.Join(inStrArr, `, `) + `)`).Delete()
 }
 
 // 保存关联表（一对多），有顺序要求时使用。关联表除主表关联id外，至少还剩2个有用字段
@@ -157,7 +157,7 @@ func DbTablePartition(ctx context.Context, dbGroup string, dbTable string, parti
 
 	}
 	if len(partitionAddSqlList) > 0 {
-		partitionAddSql := gstr.Join(partitionAddSqlList, `,`)
+		partitionAddSql := strings.Join(partitionAddSqlList, `,`)
 		partitionAddSql = "ALTER TABLE `" + dbTable + "` ADD PARTITION ( " + partitionAddSql + " )"
 		_, err = g.DB(dbGroup).Exec(ctx, partitionAddSql)
 		if err != nil {

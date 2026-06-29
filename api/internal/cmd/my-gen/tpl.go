@@ -285,8 +285,8 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 				if strings.ToUpper(gstr.SubStr(handleRelIdObj.FieldName, -2)) == `ID` {
 					handleRelIdObj.FieldName = gstr.SubStr(handleRelIdObj.FieldName, 0, -2)
 				}
-				if pos := gstr.Pos(fieldTmp.FieldCaseSnake, `_of_`); pos != -1 {
-					handleRelIdObj.SuffixCaseSnake = gstr.SubStr(fieldTmp.FieldCaseSnake, pos)
+				if _, suffix, found := strings.Cut(fieldTmp.FieldCaseSnake, `_of_`); found {
+					handleRelIdObj.SuffixCaseSnake = `_of_` + suffix
 					handleRelIdObj.SuffixCaseCamel = gstr.CaseCamel(handleRelIdObj.SuffixCaseSnake)
 					handleRelIdObj.Suffix = handleRelIdObj.SuffixCaseSnake
 					if fieldTmp.FieldRaw != fieldTmp.FieldCaseSnake {
@@ -776,11 +776,10 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 			if strings.HasPrefix(table, myGenTplThis.RemovePrefix) {
 				removePrefixAlone = myGenTplThis.RemovePrefixAlone
 			}
-			if removePrefixAlone == `` {
-				// 当去掉公共前缀后，还存在分隔符`_`时，第一个分隔符之前的部分设置为removePrefixAlone
+			if removePrefixAlone == `` { // 当去掉公共前缀后，还存在分隔符`_`时，第一个分隔符之前的部分设置为removePrefixAlone
 				tableRemove := strings.TrimPrefix(table, removePrefixCommon)
-				if pos := gstr.Pos(tableRemove, `_`); pos != -1 {
-					removePrefixAlone = gstr.SubStr(tableRemove, 0, pos+1)
+				if prefix, _, found := strings.Cut(tableRemove, `_`); found {
+					removePrefixAlone = prefix + `_`
 				}
 			}
 
@@ -813,7 +812,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 				mayBeObj.table1 = v
 				break
 			}
-		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && len(v) == gstr.PosR(v, `_`+tableSuffix)+len(`_`+tableSuffix) { //关联表在同模块目录下，但表后缀一致
+		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && strings.HasSuffix(v, `_`+tableSuffix) { //关联表在同模块目录下，但表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObj.table2 = append(mayBeObj.table2, v)
 			}
@@ -825,7 +824,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 			if isSamePrimaryFunc(v) {
 				mayBeObj.table4 = v
 			}
-		} else if len(v) == gstr.PosR(v, `_`+tableSuffix)+len(`_`+tableSuffix) { //表后缀一致
+		} else if strings.HasSuffix(v, `_`+tableSuffix) { //表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObj.table5 = append(mayBeObj.table5, v)
 			}
@@ -836,7 +835,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table1 = v
 			}
-		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && len(v) == gstr.PosR(v, `_`+tableSuffixS)+len(`_`+tableSuffixS) { //关联表在同模块目录下，但表后缀一致
+		} else if strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon+removePrefixAloneTmp) && strings.HasSuffix(v, `_`+tableSuffixS) { //关联表在同模块目录下，但表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table2 = append(mayBeObjS.table2, v)
 			}
@@ -848,7 +847,7 @@ func (myGenTplThis *myGenTpl) getRelIdTpl(ctx context.Context, field myGenField)
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table4 = v
 			}
-		} else if len(v) == gstr.PosR(v, `_`+tableSuffixS)+len(`_`+tableSuffixS) { //表后缀一致
+		} else if strings.HasSuffix(v, `_`+tableSuffixS) { //表后缀一致
 			if isSamePrimaryFunc(v) {
 				mayBeObjS.table5 = append(mayBeObjS.table5, v)
 			}
@@ -1140,9 +1139,10 @@ func (myGenTplThis *myGenTpl) getMiddleTable(ctx context.Context) {
 				if !strings.HasPrefix(v, myGenTplThis.RemovePrefixCommon) {
 					removePrefixCommon = ``
 				}
-				// 第一个分隔符之前的部分设置为removePrefixAlone
 				tableRemove := strings.TrimPrefix(v, removePrefixCommon)
-				removePrefixAlone = gstr.SubStr(tableRemove, 0, gstr.Pos(tableRemove, `_`)+1)
+				if prefix, _, found := strings.Cut(tableRemove, `_`); found { // 第一个分隔符之前的部分设置为removePrefixAlone
+					removePrefixAlone = prefix + `_`
+				}
 			}
 		}
 
@@ -1261,9 +1261,11 @@ func (myGenTplThis *myGenTpl) getOtherRel(ctx context.Context) {
 			// continue //不是相同公共前缀跳过
 			removePrefixCommon = ``
 		}
-		// 第一个分隔符之前的部分设置为removePrefixAlone
 		tableRemove := strings.TrimPrefix(v, removePrefixCommon)
-		removePrefixAlone := gstr.SubStr(tableRemove, 0, gstr.Pos(tableRemove, `_`)+1)
+		removePrefixAlone := ``
+		if prefix, _, found := strings.Cut(tableRemove, `_`); found { // 第一个分隔符之前的部分设置为removePrefixAlone
+			removePrefixAlone = prefix + `_`
+		}
 		/* if removePrefixAlone != tpl.RemovePrefixAlone { //不是相同模块跳过
 			continue
 		} */

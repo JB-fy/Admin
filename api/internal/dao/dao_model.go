@@ -106,7 +106,7 @@ func NewDaoModel(ctx context.Context, dao DaoInterface, dbOpt ...any) *DaoModel 
 //		keyArr := cache.MustKeyStrings(daoModelThis.ctx)
 //		keyArrOfRemove := []any{}
 //		for _, key := range keyArr {
-//			if gstr.Pos(key, "SelectCache:#`"+daoModelThis.DbTable+"`#") == 0 {
+//			if strings.HasPrefix(key, "SelectCache:#`"+daoModelThis.DbTable+"`#") {
 //				keyArrOfRemove = append(keyArrOfRemove, key)
 //			}
 //		}

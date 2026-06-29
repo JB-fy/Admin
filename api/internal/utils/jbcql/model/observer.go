@@ -3,10 +3,10 @@ package model
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/gocql/gocql"
 	"github.com/gogf/gf/v2/os/glog"
-	"github.com/gogf/gf/v2/text/gstr"
 )
 
 type Observer struct {
@@ -20,7 +20,7 @@ func (obThis *Observer) ObserveQuery(ctx context.Context, observedQuery gocql.Ob
 		obThis.Config.Group,
 		observedQuery.Keyspace,
 		observedQuery.Rows,
-		fmt.Sprintf(gstr.Replace(observedQuery.Statement, `?`, `%v`), observedQuery.Values...),
+		fmt.Sprintf(strings.ReplaceAll(observedQuery.Statement, `?`, `%v`), observedQuery.Values...),
 	))
 	if observedQuery.Err != nil {
 		obThis.Log.Error(ctx, observedQuery.Err.Error())
@@ -37,7 +37,7 @@ func (obThis *Observer) ObserveBatch(ctx context.Context, observedBatch gocql.Ob
 		obThis.Log.Debug(ctx, fmt.Sprintf(`[CQL] [BATCH] [%s] [%s] %s`,
 			obThis.Config.Group,
 			observedBatch.Keyspace,
-			fmt.Sprintf(gstr.Replace(statement, `?`, `%v`), observedBatch.Values[index]...),
+			fmt.Sprintf(strings.ReplaceAll(statement, `?`, `%v`), observedBatch.Values[index]...),
 		))
 	}
 	obThis.Log.Debug(ctx, fmt.Sprintf(`[CQL] [BATCH] [%f ms] [%s] [%s] %s`,
