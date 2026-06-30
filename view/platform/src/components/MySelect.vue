@@ -207,6 +207,7 @@ defineExpose({
         :collapse-tags="true"
         :collapse-tags-tooltip="true"
         :remote="true"
+        :remote-show-suffix="true"
         :remote-method="select.remoteMethod"
         @focus="select.focus"
         v-bind="$attrs"
