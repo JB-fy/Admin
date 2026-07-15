@@ -5,7 +5,6 @@ import (
 	"api/internal/utils"
 	"context"
 	"fmt"
-	"regexp"
 	"slices"
 	"strings"
 
@@ -402,7 +401,7 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 			tplDbDataLocal := gfile.GetContents(saveFileOfDbDataLocal)
 			dbDataLocalTableStr := "`" + tpl.Option.DbGroup + `:` + tpl.Option.DbTable + "`: "
 			if strings.Contains(tplDbDataLocal, dbDataLocalTableStr) {
-				tplDbDataLocal = regexp.MustCompile(dbDataLocalTableStr+`[^,]+`).ReplaceAllString(tplDbDataLocal, dbDataLocalTableStr+tpl.Option.CacheTime)
+				tplDbDataLocal = utils.NewRegexp(dbDataLocalTableStr+`[^,]+`).ReplaceAllString(tplDbDataLocal, dbDataLocalTableStr+tpl.Option.CacheTime)
 			} else {
 				dbDataLocalPoint := `
 	},
