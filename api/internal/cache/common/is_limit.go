@@ -8,8 +8,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/os/genv"
 	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/redis/go-redis/v9"
 )
@@ -21,7 +19,7 @@ type isLimit struct {
 	decrScripty string
 }
 
-func InitIsLimit(ctx context.Context) {
+func InitIsLimitScriptLoad(ctx context.Context) {
 	var err error
 	IsLimit.incrScripty, err = IsLimit.cache().ScriptLoad(ctx, `local count = redis.call('INCR', KEYS[1])
 if tonumber(ARGV[2]) > 0 and (count == 1 or tonumber(ARGV[3]) == 1) then
@@ -43,34 +41,35 @@ end`).Result()
 	if err != nil {
 		panic(`redis加载脚本错误：` + err.Error())
 	}
+}
 
-	if utils.IsDev(ctx) || g.Cfg().MustGet(ctx, `masterServerNetworkIpArr.0`).String() == genv.Get(consts.ENV_SERVER_NETWORK_IP).String() {
-		match := IsLimit.key(`*`)
-		var keyArr []string
-		var cursor uint64
-		for {
-			keyArr, cursor, err = IsLimit.cache().Scan(ctx, cursor, match, 5000).Result()
+func InitIsLimitAllKeyDel(ctx context.Context) {
+	match := IsLimit.key(`*`)
+	var keyArr []string
+	var cursor uint64
+	var err error
+	for {
+		keyArr, cursor, err = IsLimit.cache().Scan(ctx, cursor, match, 5000).Result()
+		if err != nil {
+			panic(`redis批量查询（` + match + `）错误：` + err.Error())
+		}
+		if len(keyArr) > 0 {
+			/* // 主要删除无过期时间的key（系统重启会被影响）。而一般情况下都会允许短时间内超出限制，故直接全部删除
+			var keyArrOfDel []string
+			for _, key := range keyArr {
+				ttl, _ := IsLimit.cache().PTTL(ctx, key).Result()
+				if ttl > 0 {
+					keyArrOfDel = append(keyArrOfDel, key)
+				}
+			}
+			err = IsLimit.cache().Del(ctx, keyArrOfDel...).Err() */
+			err = IsLimit.cache().Del(ctx, keyArr...).Err()
 			if err != nil {
-				panic(`redis批量查询（` + match + `）错误：` + err.Error())
+				panic(`redis批量删除（` + match + `）错误：` + err.Error())
 			}
-			if len(keyArr) > 0 {
-				/* // 主要删除无过期时间的key（系统重启会被影响）。而一般情况下都会允许短时间内超出限制，故直接全部删除
-				var keyArrOfDel []string
-				for _, key := range keyArr {
-					ttl, _ := IsLimit.cache().PTTL(ctx, key).Result()
-					if ttl > 0 {
-						keyArrOfDel = append(keyArrOfDel, key)
-					}
-				}
-				err = IsLimit.cache().Del(ctx, keyArrOfDel...).Err() */
-				err = IsLimit.cache().Del(ctx, keyArr...).Err()
-				if err != nil {
-					panic(`redis批量删除（` + match + `）错误：` + err.Error())
-				}
-			}
-			if cursor == 0 {
-				break
-			}
+		}
+		if cursor == 0 {
+			break
 		}
 	}
 }
