@@ -8,7 +8,6 @@ import (
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
-	"github.com/gogf/gf/v2/text/gregex"
 )
 
 func HandlerResponse(r *ghttp.Request) {
@@ -48,8 +47,8 @@ func HandlerResponse(r *ghttp.Request) {
 		case gcode.CodeValidationFailed:
 			code = utils.NewCode(r.GetCtx(), 89999999, err.Error(), r.GetHandlerResponse())
 		case gcode.CodeDbOperationError:
-			match, _ := gregex.MatchString(`Error 1062.*: Duplicate.*for key '(?:[^\.]*\.)?([^']*)'$`, err.Error()) //mysql
-			// match, _ := gregex.MatchString(`pq: duplicate key.*constraint "([^"]*)"$`, err.Error()) //pgsql
+			match := utils.NewRegexp(`Error 1062.*: Duplicate.*for key '(?:[^\.]*\.)?([^']*)'$`).FindStringSubmatch(err.Error()) //mysql
+			// match := utils.NewRegexp(`pq: duplicate key.*constraint "([^"]*)"$`).FindStringSubmatch(err.Error())                 //pgsql
 			if len(match) > 0 {
 				code = utils.NewCode(r.GetCtx(), 29991062, ``, g.Map{`i18nValues`: []any{match[1]}})
 			} else {

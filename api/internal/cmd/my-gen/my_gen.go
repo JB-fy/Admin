@@ -83,8 +83,10 @@ import (
 	"api/internal/cmd/my-gen/internal"
 	"api/internal/consts"
 	daoAuth "api/internal/dao/auth"
+	"api/internal/utils"
 	"context"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -94,7 +96,6 @@ import (
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcmd"
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gregex"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
@@ -592,8 +593,7 @@ isViewEnd:
 			`-dbGroup=` + option.DbGroup,
 			`-dbTable=` + option.DbTable,
 		}
-		match, _ := gregex.MatchString(`(`+gregex.Quote(strings.Join(myGenCommandArr, ` `)+` `)+`[\s\S]*?)(((\r|\n)\./main)|$)`, option.CmdLog.Content)
-		if len(match) > 0 {
+		if match := utils.NewRegexp(`(` + regexp.QuoteMeta(strings.Join(myGenCommandArr, ` `)+` `) + `[\s\S]*?)(((\r|\n)\./main)|$)`).FindStringSubmatch(option.CmdLog.Content); len(match) > 0 {
 			option.CmdLog.Last = match[1]
 		}
 	}

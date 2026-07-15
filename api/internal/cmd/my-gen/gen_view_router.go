@@ -1,11 +1,11 @@
 package my_gen
 
 import (
+	"api/internal/utils"
 	"context"
 	"strings"
 
 	"github.com/gogf/gf/v2/os/gfile"
-	"github.com/gogf/gf/v2/text/gregex"
 )
 
 // 前端路由生成
@@ -28,9 +28,9 @@ func genViewRouter(_ context.Context, tpl *myGenTpl) {
 		tplViewRouter = strings.Replace(tplViewRouter, `/*--------前端路由自动代码生成锚点（不允许修改和删除，否则将不能自动生成路由）--------*/`, replaceStr+`
             /*--------前端路由自动代码生成锚点（不允许修改和删除，否则将不能自动生成路由）--------*/`, 1)
 	} else { //路由已存在则替换
-		tplViewRouter, _ = gregex.ReplaceString(`\{
+		tplViewRouter = utils.NewRegexp(`\{
                 path: '`+path+`',[\s\S]*'`+path+`' \}
-            \},`, replaceStr, tplViewRouter)
+            \},`).ReplaceAllString(replaceStr, tplViewRouter)
 	}
 	gfile.PutContents(saveFile, tplViewRouter)
 }

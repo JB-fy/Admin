@@ -25,7 +25,7 @@ func (c *Test) Test(ctx context.Context, req *api.TestReq) (res *api.TestRes, er
 	fmt.Println(token) */
 
 	/*--------数据库使用示例 开始--------*/
-	// gregex.IsMatchString(`1062.*Duplicate.*`, err.Error()) // 判断错误是不是唯一索引已存在
+	// utils.NewRegexp(`1062.*Duplicate.*`).MatchString(err.Error()) // 判断错误是不是唯一索引已存在
 	// m = m.Where(m.Builder().Where(`xxxx`).WhereOr(`xxxx`)) // 复杂条件
 	/* // 数据库事务
 	xxxxTxxxDaoModel := daoXxxx.Txxx.CtxDaoModel(ctx)

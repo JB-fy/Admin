@@ -1,12 +1,12 @@
 package internal
 
 import (
+	"api/internal/utils"
 	"context"
 	"slices"
 	"strings"
 
 	"github.com/gogf/gf/v2/frame/g"
-	"github.com/gogf/gf/v2/text/gregex"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -116,8 +116,7 @@ func (dbHandler mysql) GetFieldType(ctx context.Context, field MyGenField, group
 }
 
 func (dbHandler mysql) GetFieldLimitStr(ctx context.Context, field MyGenField, group, table string) (fieldLimitStr string) {
-	fieldLimitStrTmp, _ := gregex.MatchString(`.*\((\d*)\)`, field.FieldTypeRaw)
-	if len(fieldLimitStrTmp) > 1 {
+	if fieldLimitStrTmp := utils.NewRegexp(`.*\((\d*)\)`).FindStringSubmatch(field.FieldTypeRaw); len(fieldLimitStrTmp) > 1 {
 		fieldLimitStr = fieldLimitStrTmp[1]
 	}
 	return
@@ -176,7 +175,7 @@ func (dbHandler mysql) GetFieldLimitInt(ctx context.Context, field MyGenField, g
 }
 
 func (dbHandler mysql) GetFieldLimitFloat(ctx context.Context, field MyGenField, group, table string) (fieldLimitFloat MyGenFieldLimitFloat) {
-	fieldLimitFloatTmp, _ := gregex.MatchString(`.*\((\d*),(\d*)\)`, field.FieldTypeRaw)
+	fieldLimitFloatTmp := utils.NewRegexp(`.*\((\d*),(\d*)\)`).FindStringSubmatch(field.FieldTypeRaw)
 	if len(fieldLimitFloatTmp) < 3 {
 		fieldLimitFloatTmp = []string{``, `10`, `2`}
 	}

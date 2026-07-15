@@ -1,13 +1,13 @@
 package internal
 
 import (
+	"api/internal/utils"
 	"fmt"
 	"math"
 	"os/exec"
 	"strings"
 
 	"github.com/fatih/color"
-	"github.com/gogf/gf/v2/text/gregex"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
@@ -51,14 +51,11 @@ func GetHandlePasswordMapKey(passwordOrsalt string) (passwordMapKey string) {
 
 // status字段注释解析
 func GetStatusList(comment string, isStr bool) (statusList [][2]string) {
-	var tmp [][]string
+	reg := utils.NewRegexp(`(-?\d+)[-=:：]?([^\s,，.。;；]+)`) //utils.NewRegexp(`(-?\d+)[-=:：]?([^\d\s,，.。;；]+)`)
 	if isStr {
-		tmp, _ = gregex.MatchAllString(`([A-Za-z0-9]+)[-=:：]?([^\s,，.。;；]+)`, comment)
-	} else {
-		// tmp, _ = gregex.MatchAllString(`(-?\d+)[-=:：]?([^\d\s,，.。;；]+)`, comment)
-		tmp, _ = gregex.MatchAllString(`(-?\d+)[-=:：]?([^\s,，.。;；]+)`, comment)
+		reg = utils.NewRegexp(`([A-Za-z0-9]+)[-=:：]?([^\s,，.。;；]+)`)
 	}
-
+	tmp := reg.FindAllStringSubmatch(comment, -1)
 	if len(tmp) == 0 {
 		statusList = [][2]string{{`0`, `请设置表字段注释后，再生成代码`}}
 		return

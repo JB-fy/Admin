@@ -2,15 +2,16 @@ package my_gen
 
 import (
 	"api/internal/cmd/my-gen/internal"
+	"api/internal/utils"
 	"context"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 
 	"github.com/fatih/color"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gcmd"
-	"github.com/gogf/gf/v2/text/gregex"
 	"github.com/gogf/gf/v2/text/gstr"
 	"github.com/gogf/gf/v2/util/gconv"
 )
@@ -198,7 +199,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 		fieldTmp.FieldCaseSnakeRemove, _, _ = strings.Cut(fieldTmp.FieldCaseSnake, `_of_`)
 		fieldTmp.FieldCaseCamelRemove = gstr.CaseCamel(fieldTmp.FieldCaseSnakeRemove)
 
-		tmpFieldName, _ := gregex.MatchString(`[^\n\r\.。:：\(（]*`, fieldTmp.Comment)
+		tmpFieldName := utils.NewRegexp(`[^\n\r\.。:：\(（]*`).FindStringSubmatch(fieldTmp.Comment)
 		fieldTmp.FieldName = strings.TrimSpace(tmpFieldName[0])
 		fieldTmp.FieldDesc = strings.TrimSpace(gstr.ReplaceByMap(fieldTmp.Comment, map[string]string{"\n": ` `, "\r": ` `, `"`: `\"`}))
 		tmpFieldTip := strings.Trim(strings.Replace(fieldTmp.FieldDesc, fieldTmp.FieldName, ``, 1), `.。:： ,，;；`)
@@ -742,7 +743,7 @@ func (myGenTplThis *myGenTpl) IsSamePrimary(isAutoInc bool, fieldTypeRaw, field 
 // 获取上次cmd输入值
 func (myGenTplThis *myGenTpl) getCmdLogLast(prefix string) (last string) {
 	if myGenTplThis.Option.CmdLog.Last != `` {
-		if match, _ := gregex.MatchString(gregex.Quote(prefix)+`([\S]+)`, myGenTplThis.Option.CmdLog.Last); len(match) > 0 {
+		if match := utils.NewRegexp(regexp.QuoteMeta(prefix) + `([\S]+)`).FindStringSubmatch(myGenTplThis.Option.CmdLog.Last); len(match) > 0 {
 			last = match[1]
 		}
 	}
