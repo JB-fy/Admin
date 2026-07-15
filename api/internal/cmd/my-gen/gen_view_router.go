@@ -30,7 +30,7 @@ func genViewRouter(_ context.Context, tpl *myGenTpl) {
 	} else { //路由已存在则替换
 		tplViewRouter = utils.NewRegexp(`\{
                 path: '`+path+`',[\s\S]*'`+path+`' \}
-            \},`).ReplaceAllString(replaceStr, tplViewRouter)
+            \},`).ReplaceAllString(tplViewRouter, replaceStr)
 	}
 	gfile.PutContents(saveFile, tplViewRouter)
 }
