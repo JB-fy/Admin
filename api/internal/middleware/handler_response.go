@@ -2,6 +2,8 @@ package middleware
 
 import (
 	"api/internal/utils"
+	"context"
+	"errors"
 	"net/http"
 
 	"github.com/gogf/gf/v2/errors/gcode"
@@ -52,13 +54,14 @@ func HandlerResponse(r *ghttp.Request) {
 			if len(match) > 0 {
 				code = utils.NewCode(r.GetCtx(), 29991062, ``, g.Map{`i18nValues`: []any{match[1]}})
 			} else {
-				msg := ``
 				if utils.IsDev(r.GetCtx()) { //开发环境抛出sql错误语句
-					msg = err.Error()
+					code = utils.NewCode(r.GetCtx(), 29999999, err.Error(), r.GetHandlerResponse())
 				} else {
-					g.Log().File(`debug.log`).Debug(r.GetCtx(), err)
+					code = utils.NewCode(r.GetCtx(), 29999999, ``, r.GetHandlerResponse())
+					if !(errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
+						g.Log().Debug(r.GetCtx(), err)
+					}
 				}
-				code = utils.NewCode(r.GetCtx(), 29999999, msg, r.GetHandlerResponse())
 			}
 		case gcode.CodeInternalPanic:
 			r.Response.WriteHeader(http.StatusOK)
