@@ -145,8 +145,7 @@ func DbTablePartition(ctx context.Context, dbGroup string, dbTable string, parti
 	nowTime := gtime.Now().Unix()
 	maxPartitionTimeTmp, _ := gtime.StrToTimeFormat(maxPartitionName, `Ymd`)
 	maxPartitionTime := maxPartitionTimeTmp.Unix()
-	var i int64
-	for i = 0; i < partitionNumber; i++ {
+	for i := range partitionNumber {
 		//时间超过最大的分区后才开始新增分区，且以最大分区的时间开始往后计算
 		if gtime.New(nowTime+(i+1)*partitionTime-24*60*60).Format(`Ymd`) > maxPartitionName {
 			ltTime := maxPartitionTime + (i+1)*partitionTime
@@ -154,7 +153,6 @@ func DbTablePartition(ctx context.Context, dbGroup string, dbTable string, parti
 			partitionName := gtime.New(ltTime - 24*60*60).Format(`Ymd`) //该分区的最大日期作为分区名
 			partitionAddSqlList = append(partitionAddSqlList, "PARTITION `"+partitionName+"` VALUES LESS THAN (TO_DAYS( '"+ltDate+"' )) ENGINE = InnoDB MAX_ROWS = 0 MIN_ROWS = 0")
 		}
-
 	}
 	if len(partitionAddSqlList) > 0 {
 		partitionAddSql := strings.Join(partitionAddSqlList, `,`)
