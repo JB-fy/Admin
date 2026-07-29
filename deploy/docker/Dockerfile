@@ -19,8 +19,8 @@ FROM alpine:latest
 # RUN apk --no-cache add ffmpeg
 
 ENV WORKDIR=/server/app/admin
-# ADD public  $WORKDIR/public
-ADD api/main_new  $WORKDIR/api/admin
+# COPY public $WORKDIR/public
+COPY api/main_new $WORKDIR/api/admin
 RUN chmod +x $WORKDIR/api/admin
 
 ###############################################################################
