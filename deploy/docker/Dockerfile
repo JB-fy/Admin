@@ -16,6 +16,7 @@ FROM alpine:latest
 #                                INSTALLATION
 ###############################################################################
 
+# RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
 # RUN apk --no-cache add ffmpeg
 
 ENV WORKDIR=/server/app/admin
