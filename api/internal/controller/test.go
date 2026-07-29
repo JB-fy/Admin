@@ -74,7 +74,7 @@ func (c *Test) Test(ctx context.Context, req *api.TestReq) (res *api.TestRes, er
 
 	err = qb.Insert(`goods_detail`).Columns(`key`, `value`).Query(*jbcql.DB()).WithContext(ctx).BindMap(g.Map{`key`: `1`, `value`: `2`}).ExecRelease()
 
-	err = qb.Update(`goods_detail`).SetLit(`value`, `textAsBlob('2222')`).Where(qb.EqLit(`key`, `'1'`)).Query(*jbcql.DB()).WithContext(ctx).ExecRelease()
+	err = qb.Update(`goods_detail`).Where(qb.EqLit(`key`, `'1'`)).Set(`value`).SetLit(`value_ext`, `textAsBlob('3')`).Query(*jbcql.DB()).BindMap(g.Map{`value`: `2`}).WithContext(ctx).ExecRelease()
 
 	err = qb.Delete(`goods_detail`).Where(qb.EqLit(`key`, `'1'`)).Query(*jbcql.DB()).WithContext(ctx).ExecRelease()
 
