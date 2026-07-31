@@ -1,6 +1,6 @@
-/* common.go与funcs.go的区别：
-common.go：基于当前框架封装的常用函数（与框架耦合）
-funcs.go：基于golang封装的常用函数（不与框架耦合） */
+/* common.go与funcs.go的区别:
+common.go:基于当前框架封装的常用函数（与框架耦合）
+funcs.go:基于golang封装的常用函数（不与框架耦合） */
 
 package utils
 
@@ -8,14 +8,17 @@ import (
 	"api/internal/consts"
 	"context"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/net/gclient"
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/genv"
 	"github.com/gogf/gf/v2/os/gfile"
@@ -124,18 +127,18 @@ func SaveFileBytes(ctx context.Context, savePath string, fileBytes []byte, isHtt
 	return
 }
 
-// 获取文件内容（通用）
-func GetFileBytes(ctx context.Context, fileUrl string) (fileBytes []byte, err error) {
+// 获取文件（通用）
+func GetFile(ctx context.Context, fileUrl string) (file io.ReadCloser, err error) {
 	for _, ip := range []string{genv.Get(consts.ENV_SERVER_NETWORK_IP).String(), genv.Get(consts.ENV_SERVER_LOCAL_IP).String()} {
 		if ip != `` && strings.Contains(fileUrl, ip) {
-			return GetFileBytesByLocal(ctx, fileUrl)
+			return GetFileByLocal(ctx, fileUrl)
 		}
 	}
-	return GetFileBytesByRemote(ctx, fileUrl)
+	return GetFileByRemote(ctx, fileUrl)
 }
 
-// 获取文件内容（本地文件）
-func GetFileBytesByLocal(ctx context.Context, fileUrl string, serverNameOpt ...string) (fileBytes []byte, err error) {
+// 获取文件（本地文件）
+func GetFileByLocal(ctx context.Context, fileUrl string, serverNameOpt ...string) (file io.ReadCloser, err error) {
 	serverRoot := `server.serverRoot`
 	if len(serverNameOpt) > 0 && serverNameOpt[0] != `` {
 		serverRoot = `server.` + serverNameOpt[0] + `.serverRoot`
@@ -145,31 +148,40 @@ func GetFileBytesByLocal(ctx context.Context, fileUrl string, serverNameOpt ...s
 		}
 	}
 	urlObj, err := url.Parse(fileUrl)
-	file := g.Cfg().MustGet(ctx, serverRoot).String() + urlObj.Path
-	fileBytes = gfile.GetBytes(file)
+	file, err = os.Open(g.Cfg().MustGet(ctx, serverRoot).String() + urlObj.Path)
 	return
 }
 
-// 获取文件内容（远程文件）
-func GetFileBytesByRemote(ctx context.Context, fileUrl string) (fileBytes []byte, err error) {
-	res, err := NewHttpClient(ctx).Get(ctx, fileUrl)
-	if err != nil {
-		return
+// 获取文件（远程文件）
+func GetFileByRemote(ctx context.Context, fileUrl string, retryNumOpt ...uint8) (file io.ReadCloser, err error) {
+	retryNum := uint8(1)
+	if len(retryNumOpt) > 0 && retryNumOpt[0] > 0 {
+		retryNum = retryNumOpt[0]
 	}
-	defer res.Close()
+	var res *gclient.Response
+	for i := range retryNum {
+		res, err = NewHttpClient(ctx).Get(ctx, fileUrl)
+		if err == nil {
+			break
+		}
+		if i+1 == retryNum {
+			return
+		}
+	}
+	// defer res.Close()	//不能关闭，会影响后续file使用
 	if location := res.Request.URL.String(); fileUrl != location {
-		return GetFileBytesByRemote(ctx, location)
+		return GetFileByRemote(ctx, location, retryNumOpt...)
 	}
 	if res.StatusCode != http.StatusOK {
-		err = fmt.Errorf(`文件地址已失效：%s`, fileUrl)
+		err = fmt.Errorf(`文件地址已失效:%s`, fileUrl)
 		return
 	}
-	fileBytes = res.ReadAll()
+	file = res.Body
 	return
 }
 
 // 列表转树状
-func Tree(list g.List, id any, priKey string, pidKey string) (tree g.List) {
+func Tree(list []map[string]any, id any, priKey string, pidKey string) (tree []map[string]any) {
 	idStr := gconv.String(id)
 	/* for index, info := range list {
 		if gconv.String(info[pidKey]) == idStr {
@@ -179,7 +191,7 @@ func Tree(list g.List, id any, priKey string, pidKey string) (tree g.List) {
 	} */
 	var priKeyIndexMap = make(map[string]int, len(list))
 	for index, info := range list {
-		// info[`children`] = g.List{}
+		// info[`children`] = []map[string]any{}
 		priKeyIndexMap[gconv.String(info[priKey])] = index
 	}
 	for _, info := range list {
@@ -187,10 +199,10 @@ func Tree(list g.List, id any, priKey string, pidKey string) (tree g.List) {
 		if pidStr == idStr {
 			tree = append(tree, info)
 		} else if pIndex, ok := priKeyIndexMap[pidStr]; ok {
-			if _, ok = list[pIndex][`children`].(g.List); !ok {
-				list[pIndex][`children`] = g.List{}
+			if _, ok = list[pIndex][`children`].([]map[string]any); !ok {
+				list[pIndex][`children`] = []map[string]any{}
 			}
-			list[pIndex][`children`] = append(list[pIndex][`children`].(g.List), info)
+			list[pIndex][`children`] = append(list[pIndex][`children`].([]map[string]any), info)
 		}
 	}
 	return
