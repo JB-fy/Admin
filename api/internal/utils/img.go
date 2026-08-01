@@ -4,6 +4,7 @@ package utils
 	"bytes"
 	"fmt"
 	"image"
+	"image/color"
 	_ "image/gif"
 	_ "image/jpeg"
 	_ "image/png"
@@ -29,24 +30,94 @@ func ImgDecode(imgBytes []byte, opts ...imaging.DecodeOption) (img image.Image, 
 }
 
 func ImgResize(img image.Image, width, height int, filter imaging.ResampleFilter) image.Image {
-	newWidth := width
-	newHeight := height
+	widthOfNew := width
+	heightOfNew := height
 	ratioOfRaw := float64(img.Bounds().Dx()) / float64(img.Bounds().Dy())
 	ratioOfResize := float64(width) / float64(height)
 	if ratioOfRaw > ratioOfResize {
-		newHeight = int(float64(newWidth) / ratioOfRaw)
+		heightOfNew = int(math.Round(float64(widthOfNew) / ratioOfRaw))
 	} else {
-		newWidth = int(float64(newHeight) * ratioOfRaw)
+		widthOfNew = int(math.Round(float64(heightOfNew) * ratioOfRaw))
 	}
-	return imaging.Resize(img, newWidth, newHeight, imaging.NearestNeighbor)
+	return imaging.Resize(img, widthOfNew, heightOfNew, filter)
+}
+
+func ImgResizePaste(img image.Image, widthOfMax, heightOfMax, widthOfMin, heightOfMin int, filter imaging.ResampleFilter, fillColor color.Color, isError bool) (imgObj image.Image, isHandle bool, err error) {
+	widthOfRaw := img.Bounds().Dx()
+	heightOfRaw := img.Bounds().Dy()
+	scale := 1.0
+	if widthOfMax > 0 && widthOfRaw > widthOfMax {
+		if isError {
+			err = fmt.Errorf(`图片宽度不能大于:%d`, widthOfMax)
+			return
+		}
+		scale = math.Min(scale, float64(widthOfMax)/float64(widthOfRaw))
+	}
+	if heightOfMax > 0 && heightOfRaw > heightOfMax {
+		if isError {
+			err = fmt.Errorf(`图片高度不能大于:%d`, heightOfMax)
+			return
+		}
+		scale = math.Min(scale, float64(heightOfMax)/float64(heightOfRaw))
+	}
+	// 缩小:不做放大处理，直接补黑边
+	// 未缩小:继续判断是否做放大处理
+	if scale == 1.0 {
+		if widthOfMin > 0 && widthOfRaw < widthOfMin {
+			if isError {
+				err = fmt.Errorf(`图片宽度不能小于:%d`, widthOfMin)
+				return
+			}
+			scale = math.Max(scale, float64(widthOfMin)/float64(widthOfRaw))
+		}
+		if heightOfMin > 0 && heightOfRaw < heightOfMin {
+			if isError {
+				err = fmt.Errorf(`图片高度不能小于:%d`, heightOfMin)
+				return
+			}
+			scale = math.Max(scale, float64(heightOfMin)/float64(heightOfRaw))
+		}
+		if scale > 1.0 { //放大时，还得考虑最大宽高限制
+			if widthOfMax > 0 {
+				scale = math.Min(scale, float64(widthOfMax)/float64(widthOfRaw))
+			}
+			if heightOfMax > 0 {
+				scale = math.Min(scale, float64(heightOfMax)/float64(heightOfRaw))
+			}
+		}
+	}
+	imgObj = img
+	if scale != 1.0 {
+		isHandle = true
+		widthOfNew := int(math.Round(float64(widthOfRaw) * scale))
+		heightOfNew := int(math.Round(float64(heightOfRaw) * scale))
+		imgObj = imaging.Resize(imgObj, widthOfNew, heightOfNew, filter)
+		isPaste := false
+		widthOfCanvas := widthOfNew
+		heightOfCanvas := heightOfNew
+		if widthOfMin > 0 && widthOfCanvas < widthOfMin {
+			widthOfCanvas = widthOfMin
+			isPaste = true
+		}
+		if heightOfMin > 0 && heightOfCanvas < heightOfMin {
+			heightOfCanvas = heightOfMin
+			isPaste = true
+		}
+		if isPaste {
+			imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
+		}
+	}
+	return
 }
 
 type ImgOption struct {
 	Width           int            `json:"width"`
 	Height          int            `json:"height"`
-	MaxWidth        int            `json:"max_width"`
-	MaxHeight       int            `json:"max_height"`
-	MaxSize         int            `json:"max_size"`          //最大字节数
+	WidthOfMin      int            `json:"width_of_min"`
+	HeightOfMin     int            `json:"height_of_min"`
+	WidthOfMax      int            `json:"width_of_max"`
+	HeightOfMax     int            `json:"height_of_max"`
+	SizeOfMax       int            `json:"size_of_max"`       //最大字节数
 	Quality         int            `json:"quality"`           //JPEG压缩数值。范围1~100，大于0生效
 	Sigma           float64        `json:"sigma"`             //非JPEG压缩数值。高斯模糊，大于0生效
 	RatioArr        []string       `json:"ratio_arr"`         //宽高比:1:1, 3:4。比例正确时，不修改宽高
@@ -61,24 +132,24 @@ var (
 	ImgQualityLimit = 50
 	ImgSigmaInit    = 0.0
 	ImgSigmaStep    = 0.5
-	ImgSigmaLimit   = 2.0
+	ImgSigmaLimit   = 2.5
 )
 
-func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, err error) {
+func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHandle bool, err error) {
 	imgBytes = imgBytesOfRaw
 	imgType := http.DetectContentType(imgBytes[:min(512, len(imgBytes))])
 	format, errTmp := imaging.FormatFromExtension(strings.Replace(imgType, `image/`, ``, 1))
 	if errTmp != nil { //errors.Is(errTmp, imaging.ErrUnsupportedFormat)
 		format = imaging.JPEG //imaging不支持的格式如（webp格式），默认转jpeg格式
 	}
-	isHandle := len(imgOption.EncodeFormatArr) > 0 && slices.Contains(imgOption.EncodeFormatArr, imgType)
+	isHandle = len(imgOption.EncodeFormatArr) > 0 && slices.Contains(imgOption.EncodeFormatArr, imgType)
 	if isHandle {
 		if imgOption.IsError {
 			err = fmt.Errorf(`图片格式不支持:%s`, imgType)
 			return
 		}
 		format = imgOption.TargetFormat
-	} else if (imgOption.Width == 0 || imgOption.Height == 0) && imgOption.MaxWidth == 0 && imgOption.MaxHeight == 0 && imgOption.MaxSize == 0 && ((format == imaging.JPEG && imgOption.Quality == 0) || (format != imaging.JPEG && imgOption.Sigma == 0)) {
+	} else if (imgOption.Width == 0 || imgOption.Height == 0) && imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0 && imgOption.SizeOfMax == 0 && ((format == imaging.JPEG && imgOption.Quality == 0) || (format != imaging.JPEG && imgOption.Sigma == 0)) {
 		return
 	}
 	imgObj, err := ImgDecode(imgBytes)
@@ -106,34 +177,16 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, err 
 			// imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, color.Transparent), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor)) //填充方式
 		}
 	}
-	isFit := false
-	maxWidth := imgOption.MaxWidth
-	if imgOption.MaxWidth > 0 {
-		if imgObj.Bounds().Dx() > imgOption.MaxWidth {
-			if imgOption.IsError {
-				err = fmt.Errorf(`图片宽度超过最大限制:%d`, imgOption.MaxWidth)
-				return
-			}
-			isFit = true
+	if imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0 {
+		imgObjTmp, isHandleTmp, errTmp := ImgResizePaste(imgObj, imgOption.WidthOfMax, imgOption.HeightOfMax, imgOption.WidthOfMin, imgOption.HeightOfMin, imaging.NearestNeighbor, color.Transparent, imgOption.IsError)
+		if errTmp != nil {
+			err = errTmp
+			return
 		}
-	} else {
-		maxWidth = math.MaxInt
-	}
-	maxHeight := imgOption.MaxHeight
-	if imgOption.MaxHeight > 0 {
-		if imgObj.Bounds().Dy() > imgOption.MaxHeight {
-			if imgOption.IsError {
-				err = fmt.Errorf(`图片宽度超过最大限制:%d`, imgOption.MaxHeight)
-				return
-			}
-			isFit = true
+		if isHandleTmp {
+			imgObj = imgObjTmp
+			isHandle = true
 		}
-	} else {
-		maxHeight = math.MaxInt
-	}
-	if isFit {
-		imgObj = imaging.Fit(imgObj, maxWidth, maxHeight, imaging.NearestNeighbor)
-		isHandle = true
 	}
 	quality := ImgQualityInit
 	sigma := ImgSigmaInit
@@ -168,18 +221,20 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, err 
 		}
 		imgBytes = buf.Bytes()
 	}
-	if imgOption.MaxSize > 0 && len(imgBytes) > imgOption.MaxSize {
+	if imgOption.SizeOfMax > 0 && len(imgBytes) > imgOption.SizeOfMax {
 		if imgOption.IsError {
-			err = fmt.Errorf(`图片大小不符合要求:最大%d`, imgOption.MaxSize)
+			err = fmt.Errorf(`图片大小不符合要求:最大%d`, imgOption.SizeOfMax)
 			return
 		}
+		isHandle = true
+		imgObjRaw := imgObj
 		buf := bytes.NewBuffer(nil)
-		for len(imgBytes) > imgOption.MaxSize {
+		for len(imgBytes) > imgOption.SizeOfMax {
 			switch format {
 			case imaging.JPEG:
 				quality -= ImgQualityStep
 				if quality < ImgQualityLimit {
-					err = fmt.Errorf(`图片压缩后大小不符合要求:最大%d,图片质量%d。继续压缩无意义，会变得模糊`, imgOption.MaxSize, quality)
+					err = fmt.Errorf(`图片压缩后大小不符合要求:最大%d,图片质量%d。继续压缩无意义，会变得模糊`, imgOption.SizeOfMax, quality)
 					return
 				}
 				opts = []imaging.EncodeOption{imaging.JPEGQuality(quality)}
@@ -191,10 +246,10 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, err 
 			default: //统一使用:高斯模糊
 				sigma += ImgSigmaStep
 				if sigma > ImgSigmaLimit {
-					err = fmt.Errorf(`图片压缩后大小不符合要求:最大%d,高斯模糊%f。继续压缩无意义，会变得模糊`, imgOption.MaxSize, sigma)
+					err = fmt.Errorf(`图片压缩后大小不符合要求:最大%d,高斯模糊%f。继续压缩无意义，会变得模糊`, imgOption.SizeOfMax, sigma)
 					return
 				}
-				imgObj = imaging.Blur(imgObj, sigma)
+				imgObj = imaging.Blur(imgObjRaw, sigma)
 			}
 			buf.Reset()
 			err = imaging.Encode(buf, imgObj, format, opts...)
