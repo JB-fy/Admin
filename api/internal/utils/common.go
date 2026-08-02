@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"github.com/gogf/gf/v2/errors/gcode"
 	"github.com/gogf/gf/v2/errors/gerror"
@@ -159,24 +160,28 @@ func GetFileByRemote(ctx context.Context, fileUrl string, retryNumOpt ...uint8) 
 		retryNum = retryNumOpt[0]
 	}
 	var res *gclient.Response
-	for i := range retryNum {
+	for range retryNum {
 		res, err = NewHttpClient(ctx).Get(ctx, fileUrl)
-		if err == nil {
-			break
+		if err != nil {
+			time.Sleep(time.Second)
+			continue
 		}
-		if i+1 == retryNum {
+		if location := res.Request.URL.String(); fileUrl != location {
+			res.Close()
+			return GetFileByRemote(ctx, location, retryNumOpt...)
+		}
+		if res.StatusCode == http.StatusOK {
+			file = res.Body
 			return
 		}
-	}
-	// defer res.Close()	//不能关闭，会影响后续file使用
-	if location := res.Request.URL.String(); fileUrl != location {
-		return GetFileByRemote(ctx, location, retryNumOpt...)
-	}
-	if res.StatusCode != http.StatusOK {
-		err = fmt.Errorf(`文件地址已失效:%s`, fileUrl)
+		res.Close()
+		err = fmt.Errorf(`文件地址已失效(http_status:%d):%s`, res.StatusCode, fileUrl)
+		if res.StatusCode >= 500 {
+			time.Sleep(time.Second)
+			continue
+		}
 		return
 	}
-	file = res.Body
 	return
 }
 
