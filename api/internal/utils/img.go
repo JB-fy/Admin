@@ -15,6 +15,7 @@ package utils
 
 	"github.com/disintegration/imaging"
 	"github.com/gogf/gf/v2/util/gconv"
+	"github.com/gogf/gf/v2/util/gutil"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/webp"
@@ -42,7 +43,8 @@ func ImgResize(img image.Image, width, height int, filter imaging.ResampleFilter
 	return imaging.Resize(img, widthOfNew, heightOfNew, filter)
 }
 
-func ImgResizePaste(img image.Image, widthOfMax, heightOfMax, widthOfMin, heightOfMin int, filter imaging.ResampleFilter, fillColor color.Color, isError bool) (imgObj image.Image, isHandle bool, err error) {
+func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightOfMax int, filter imaging.ResampleFilter, fillColor color.Color, isError bool) (imgObj image.Image, isHandle bool, err error) {
+	gutil.Dump(widthOfMin, heightOfMin, widthOfMax, heightOfMax)
 	widthOfRaw := img.Bounds().Dx()
 	heightOfRaw := img.Bounds().Dy()
 	scale := 1.0
@@ -62,6 +64,7 @@ func ImgResizePaste(img image.Image, widthOfMax, heightOfMax, widthOfMin, height
 	}
 	// 缩小:不做放大处理，直接补黑边
 	// 未缩小:继续判断是否做放大处理
+	gutil.Dump(scale)
 	if scale == 1.0 {
 		if widthOfMin > 0 && widthOfRaw < widthOfMin {
 			if isError {
@@ -86,6 +89,7 @@ func ImgResizePaste(img image.Image, widthOfMax, heightOfMax, widthOfMin, height
 			}
 		}
 	}
+	gutil.Dump(scale)
 	imgObj = img
 	if scale != 1.0 {
 		isHandle = true
@@ -177,8 +181,8 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 			// imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, color.Transparent), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor)) //填充方式
 		}
 	}
-	if imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0 {
-		imgObjTmp, isHandleTmp, errTmp := ImgResizePaste(imgObj, imgOption.WidthOfMax, imgOption.HeightOfMax, imgOption.WidthOfMin, imgOption.HeightOfMin, imaging.NearestNeighbor, color.Transparent, imgOption.IsError)
+	if !(imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0) {
+		imgObjTmp, isHandleTmp, errTmp := ImgResizeFill(imgObj, imgOption.WidthOfMin, imgOption.HeightOfMin, imgOption.WidthOfMax, imgOption.HeightOfMax, imaging.NearestNeighbor, color.Transparent, imgOption.IsError)
 		if errTmp != nil {
 			err = errTmp
 			return
