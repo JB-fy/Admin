@@ -44,7 +44,6 @@ func ImgResize(img image.Image, width, height int, filter imaging.ResampleFilter
 }
 
 func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightOfMax int, filter imaging.ResampleFilter, fillColor color.Color, isError bool) (imgObj image.Image, isHandle bool, err error) {
-	gutil.Dump(widthOfMin, heightOfMin, widthOfMax, heightOfMax)
 	widthOfRaw := img.Bounds().Dx()
 	heightOfRaw := img.Bounds().Dy()
 	scale := 1.0
@@ -64,7 +63,6 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 	}
 	// 缩小:不做放大处理，直接补黑边
 	// 未缩小:继续判断是否做放大处理
-	gutil.Dump(scale)
 	if scale == 1.0 {
 		if widthOfMin > 0 && widthOfRaw < widthOfMin {
 			if isError {
@@ -89,7 +87,6 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 			}
 		}
 	}
-	gutil.Dump(scale)
 	imgObj = img
 	if scale != 1.0 {
 		isHandle = true
