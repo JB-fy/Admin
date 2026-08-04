@@ -176,7 +176,7 @@ func GetFileByRemote(ctx context.Context, fileUrl string, retryNumOpt ...uint8) 
 		}
 		res.Close()
 		err = fmt.Errorf(`文件地址已失效(http_status:%d):%s`, res.StatusCode, fileUrl)
-		if res.StatusCode >= 500 {
+		if res.StatusCode >= 400 {
 			time.Sleep(time.Second)
 			continue
 		}
