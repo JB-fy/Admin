@@ -90,7 +90,7 @@ type VidOption struct {
 	IsError         bool     `json:"is_error"`          //报错：0否 1是
 }
 
-func VidHandle(vidBytesOfRaw []byte, vidOption VidOption) (vidBytes []byte, err error) {
+func VidHandle(vidBytesOfRaw []byte, vidOption VidOption) (vidBytes []byte, isHandle bool, err error) {
 	vidBytes = vidBytesOfRaw
 	var vidType string
 	if (vidOption.Width == 0 || vidOption.Height == 0) && vidOption.MinDuration == 0 && vidOption.MaxDuration == 0 {
@@ -119,7 +119,6 @@ func VidHandle(vidBytesOfRaw []byte, vidOption VidOption) (vidBytes []byte, err 
 	if err != nil {
 		return
 	}
-	isHandle := false
 	var argsOfVf []string
 	var argsOfAf []string
 	var argsOfT []string
@@ -199,7 +198,6 @@ func VidHandle(vidBytesOfRaw []byte, vidOption VidOption) (vidBytes []byte, err 
 	default:
 		args = append(args, `-c:v`, `libx264`, `-crf`, `23`, `-preset`, `fast`, `-c:a`, `aac`, `-b:a`, `128k`, `-f`, targetFormat, `-movflags`, `frag_keyframe+empty_moov`, `pipe:1`)
 	}
-
 	cmd := exec.Command(`ffmpeg`, args...)
 	reader := BytesReaderPoolGet(vidBytes)
 	defer BytesReaderPoolPut(reader)
