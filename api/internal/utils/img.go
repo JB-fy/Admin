@@ -15,7 +15,6 @@ package utils
 
 	"github.com/disintegration/imaging"
 	"github.com/gogf/gf/v2/util/gconv"
-	"github.com/gogf/gf/v2/util/gutil"
 	_ "golang.org/x/image/bmp"
 	_ "golang.org/x/image/tiff"
 	_ "golang.org/x/image/webp"
@@ -157,6 +156,10 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 	if err != nil {
 		return
 	}
+	var fillColor color.Color = color.White
+	if format == imaging.PNG {
+		fillColor = color.Transparent
+	}
 	if imgOption.Width > 0 && imgOption.Height > 0 && !(imgObj.Bounds().Dx() == imgOption.Width && imgObj.Bounds().Dy() == imgOption.Height) {
 		if len(imgOption.RatioArr) == 0 {
 			if !(imgObj.Bounds().Dx() == imgOption.Width && imgObj.Bounds().Dy() == imgOption.Height) {
@@ -174,12 +177,12 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 			isHandle = true
 		}
 		if isHandle {
-			imgObj = imaging.Fill(imgObj, imgOption.Width, imgOption.Height, imaging.Center, imaging.NearestNeighbor) //裁剪方式
-			// imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, color.Transparent), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor)) //填充方式
+			// imgObj = imaging.Fill(imgObj, imgOption.Width, imgOption.Height, imaging.Center, imaging.NearestNeighbor)                                                              //裁剪方式
+			imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, fillColor), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor)) //填充方式
 		}
 	}
 	if !(imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0) {
-		imgObjTmp, isHandleTmp, errTmp := ImgResizeFill(imgObj, imgOption.WidthOfMin, imgOption.HeightOfMin, imgOption.WidthOfMax, imgOption.HeightOfMax, imaging.NearestNeighbor, color.Transparent, imgOption.IsError)
+		imgObjTmp, isHandleTmp, errTmp := ImgResizeFill(imgObj, imgOption.WidthOfMin, imgOption.HeightOfMin, imgOption.WidthOfMax, imgOption.HeightOfMax, imaging.NearestNeighbor, fillColor, imgOption.IsError)
 		if errTmp != nil {
 			err = errTmp
 			return
