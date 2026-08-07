@@ -259,11 +259,7 @@ func GetMatchOfSet(set1, set2 map[rune]int, countSoure bool) float64 {
 	countOfIn := 0
 	for k, count1 := range set1 {
 		if count2, ok := set2[k]; ok {
-			if count2 > count1 {
-				countOfIn += count1
-			} else {
-				countOfIn += count2
-			}
+			countOfIn += min(count1, count2)
 		}
 	}
 	return float64(countOfIn) / float64(count)
