@@ -249,6 +249,9 @@ func GetMatchOfSet(set1, set2 map[rune]int, countSoure bool) float64 {
 	if countSoure {
 		set = set2
 	}
+	if len(set) == 0 {
+		return 0
+	}
 	count := 0
 	for _, v := range set {
 		count += v
