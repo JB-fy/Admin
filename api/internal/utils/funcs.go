@@ -16,10 +16,28 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"unicode"
 
 	"github.com/gogf/gf/v2/os/gfile"
 	"golang.org/x/tools/imports"
 )
+
+var stringsBuilderPool = sync.Pool{
+	New: func() any {
+		return new(strings.Builder)
+	},
+}
+
+// 返回值必须在使用完成后，才可以放回对象池
+func StringsBuilderPoolGet() *strings.Builder {
+	builder := stringsBuilderPool.Get().(*strings.Builder)
+	return builder
+}
+
+func StringsBuilderPoolPut(builder *strings.Builder) {
+	builder.Reset()
+	stringsBuilderPool.Put(builder)
+}
 
 var bytesBufferPool = sync.Pool{
 	New: func() any {
@@ -54,23 +72,6 @@ func BytesReaderPoolGet(b []byte) *bytes.Reader {
 func BytesReaderPoolPut(reader *bytes.Reader) {
 	reader.Reset(nil)
 	bytesReaderPool.Put(reader)
-}
-
-var stringsBuilderPool = sync.Pool{
-	New: func() any {
-		return new(strings.Builder)
-	},
-}
-
-// 返回值必须在使用完成后，才可以放回对象池
-func StringsBuilderPoolGet() *strings.Builder {
-	builder := stringsBuilderPool.Get().(*strings.Builder)
-	return builder
-}
-
-func StringsBuilderPoolPut(builder *strings.Builder) {
-	builder.Reset()
-	stringsBuilderPool.Put(builder)
 }
 
 // 获取服务器外网ip
@@ -263,6 +264,19 @@ func GetMatchOfSet(set1, set2 map[rune]int, countSoure bool) float64 {
 		}
 	}
 	return float64(countOfIn) / float64(count)
+}
+
+// 获取字符串长度。汉字只算2个长度
+func LenOfZh(str string) int {
+	count := 0
+	for _, r := range str {
+		if unicode.Is(unicode.Han, r) {
+			count += 2 // 命中汉字范围，加 2
+		} else {
+			count += 1 // 英文、数字、标点、Emoji 等，统统加 1
+		}
+	}
+	return count
 }
 
 // 从结构体中获取对应字段的值
