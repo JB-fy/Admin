@@ -218,7 +218,7 @@ const upload = reactive({
         if (!upload.api.isSignApi) {
             upload.action = getHttpBaseUrl() + upload.api.code
             upload.headers[import.meta.env.VITE_LANGUAGE_NAME] = getLanguage()
-            upload.headers[import.meta.env.VITE_ACCESS_TOKEN_NAME] = getAccessToken()
+            upload.headers[import.meta.env.VITE_ACCESS_TOKEN_HTTP_NAME] = getAccessToken()
             upload.autoUpload = false
             return
         }

@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const option = {
     languageName: import.meta.env.VITE_LANGUAGE_NAME,
-    accessTokenName: import.meta.env.VITE_ACCESS_TOKEN_NAME,
+    accessTokenName: import.meta.env.VITE_ACCESS_TOKEN_HTTP_NAME,
     baseURL: (function () {
         if (import.meta.env.DEV && import.meta.env.VITE_HTTP_HOST.indexOf('http') != 0) {
             return import.meta.env.VITE_DEV_API_PREFIX + import.meta.env.VITE_HTTP_HOST

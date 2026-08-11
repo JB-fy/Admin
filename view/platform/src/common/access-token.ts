@@ -1,5 +1,5 @@
 const storage = import.meta.env.VITE_ACCESS_TOKEN_STORAGE === 'localStorage' ? localStorage : sessionStorage
-const accessTokenName = import.meta.env.VITE_ACCESS_TOKEN_NAME
+const accessTokenName = import.meta.env.VITE_ACCESS_TOKEN_LOCAL_NAME
 const activeTimeName = import.meta.env.VITE_ACCESS_TOKEN_ACTIVE_TIME_NAME
 const activeTimeout = Number(import.meta.env.VITE_ACCESS_TOKEN_ACTIVE_TIMEOUT)
 
