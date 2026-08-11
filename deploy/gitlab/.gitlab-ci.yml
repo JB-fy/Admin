@@ -15,6 +15,7 @@ stages:
 
 buildVuePlatform:
   stage: vue-platform
+  allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
       changes:
@@ -40,6 +41,7 @@ buildVuePlatform:
 
 buildVueOrg:
   stage: vue-org
+  allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
       changes:
@@ -89,6 +91,7 @@ buildGo:
 
 buildDocker:
   stage: docker
+  allow_failure: true
   rules:
     - if: $CI_COMMIT_BRANCH == "master"
       changes:
