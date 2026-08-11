@@ -199,8 +199,9 @@ func BaseToDecimal(numStr string, base int) (decimal int /* , err error */) {
 	}
 	chars := `0123456789abcdefghijklmnopqrstuvwxyz`
 	chars = chars[:base]
-	for i := range len(strings.ToLower(numStr)) {
-		remainder := strings.IndexByte(chars, numStr[i])
+	numStr = strings.ToLower(numStr)
+	for _, v := range numStr {
+		remainder := strings.IndexRune(chars, v)
 		if remainder == -1 {
 			/* err = errors.New(`numStr不是符合base对应进制的字符串`)
 			return */
@@ -268,13 +269,13 @@ func GetMatchOfSet(set1, set2 map[rune]int, countSoure bool) float64 {
 }
 
 // 获取字符串长度。汉字只算2个长度
-func ZhLen(str string) int {
+func ZhStrLen(str string) int {
 	count := 0
 	for _, v := range str {
 		if unicode.Is(unicode.Han, v) {
-			count += 2 // 命中汉字范围，加 2
+			count += 2
 		} else {
-			count += 1 // 英文、数字、标点、Emoji 等，统统加 1
+			count += 1
 		}
 	}
 	return count
@@ -282,7 +283,7 @@ func ZhLen(str string) int {
 
 // 字符串只保留多少长度。汉字只算2个长度
 func ZhStrSub(str string, length int) string {
-	if length <= 0 || ZhLen(str) <= length {
+	if length <= 0 || ZhStrLen(str) <= length {
 		return str
 	}
 	index := 0
@@ -298,6 +299,18 @@ func ZhStrSub(str string, length int) string {
 		index += utf8.RuneLen(v)
 	}
 	return str[:index]
+}
+
+// 删除特殊字符
+func ZhStrTrim(str string) string {
+	return NewRegexp(`[^\p{P}\p{L}\p{N} ']+`).ReplaceAllString(strings.TrimSpace(str), ``)
+	// str = strings.TrimSpace(str)
+	// return strings.Map(func(r rune) rune {
+	// 	if unicode.IsLetter(r) || unicode.IsNumber(r) || unicode.IsPunct(r) || r == ' ' || r == '\'' {
+	// 		return r
+	// 	}
+	// 	return -1
+	// }, str)
 }
 
 // 从结构体中获取对应字段的值
