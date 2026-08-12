@@ -16,7 +16,6 @@ import (
 	"runtime"
 	"strings"
 	"sync"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/gogf/gf/v2/os/gfile"
@@ -270,15 +269,16 @@ func GetMatchOfSet(set1, set2 map[rune]int, countSoure bool) float64 {
 
 // 获取字符串长度。汉字只算2个长度
 func ZhStrLen(str string) int {
-	count := 0
+	length := 0
 	for _, v := range str {
-		if unicode.Is(unicode.Han, v) {
-			count += 2
+		/* if unicode.Is(unicode.Han, v) {	//【】这些符号不能识别成中文
+			length += 2
 		} else {
-			count += 1
-		}
+			length += 1
+		} */
+		length += min(utf8.RuneLen(v), 2)
 	}
-	return count
+	return length
 }
 
 // 字符串只保留多少长度。汉字只算2个长度
@@ -288,15 +288,11 @@ func ZhStrSub(str string, length int) string {
 	}
 	index := 0
 	for _, v := range str {
-		if unicode.Is(unicode.Han, v) {
-			length = length - 2
-		} else {
-			length = length - 1
-		}
-		if length < 0 {
+		runeLen := utf8.RuneLen(v)
+		if length -= min(runeLen, 2); length < 0 {
 			break
 		}
-		index += utf8.RuneLen(v)
+		index += runeLen
 	}
 	return str[:index]
 }
