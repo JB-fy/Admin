@@ -114,8 +114,7 @@ func (cacheThis *dbData) getOrSet(ctx context.Context, daoModel *dao.DaoModel, m
 			value = gvar.New(value)
 		} else {
 			value = gvar.New(nil)
-			notExist = err == redis.Nil
-			if notExist {
+			if notExist = err == redis.Nil; notExist {
 				err = nil
 			}
 		}
