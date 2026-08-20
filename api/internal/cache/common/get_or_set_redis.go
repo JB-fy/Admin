@@ -96,8 +96,12 @@ func (cacheThis *getOrSetRedis) GetOrSetArrRand(ctx context.Context, key string,
 	return
 }
 
-func (cacheThis *getOrSetRedis) Del(ctx context.Context, key string) (int64, error) {
-	return cacheThis.cache().Del(ctx, key).Result()
+func (cacheThis *getOrSetRedis) Del(ctx context.Context, key string, oneTime time.Duration) (row int64, err error) {
+	GetOrSet.Del(ctx, key, func() bool {
+		row, err = cacheThis.cache().Del(ctx, key).Result()
+		return row > 0
+	}, oneTime)
+	return
 }
 
 func (cacheThis *getOrSetRedis) DelArr(ctx context.Context, key string, valueArr ...any) (int64, error) {
