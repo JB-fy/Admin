@@ -5,14 +5,12 @@
 
 #   # 服务器执行以下命令
 #     # nginx需要
-#       mkdir -p /server/tool/nginx/1.31.4/config/web
-#       mv /server/app/项目名/deploy/nginx/nginx.conf /server/tool/nginx/1.31.4/config/nginx.conf
-#       mv /server/app/项目名/deploy/nginx/项目名.conf /server/tool/nginx/1.31.4/config/web/项目名.conf
+#       mkdir -p /server/tool/nginx/1.31.4/config/web && mv /server/app/项目名/deploy/nginx/nginx.conf /server/tool/nginx/1.31.4/config/nginx.conf && mv /server/app/项目名/deploy/nginx/项目名.conf /server/tool/nginx/1.31.4/config/web/项目名.conf
 #     # postgresql需要
 #       mkdir -p /server/tool/postgresql/17.5.0 && chmod -R 777 /server/tool/postgresql/17.5.0
 #     # scylladb需要（注意：数据中心名称 和 物理机标识）
 #       mkdir -p /server/tool/scylladb/2026.2.5/data /server/tool/scylladb/2026.2.5/conf && chmod -R 777 /server/tool/scylladb/2026.2.5/data
-#       echo -e "dc=DC_YJF\nrack=YJF_4" > /server/tool/scylladb/2026.2.5/conf/cassandra-rackdc.properties
+#       echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/2026.2.5/conf/cassandra-rackdc.properties
 #     # kafka需要
 #       mkdir -p /server/tool/kafka/4.0.0 && chmod -R 777 /server/tool/kafka/4.0.0
 #       vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
