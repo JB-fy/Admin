@@ -48,7 +48,11 @@ func (cacheThis *isRun) IsRunAndRefreshTTL(ctx context.Context, key string, ttl 
 	}
 	isRunKey := cacheThis.key(key)
 	if len(checkRunResultFuncOpt) > 0 && checkRunResultFuncOpt[0] != nil {
-		row, _ := cacheThis.cache().Exists(ctx, isRunKey).Result()
+		row, errTmp := cacheThis.cache().Exists(ctx, isRunKey).Result()
+		if errTmp != nil {
+			err = errTmp
+			return
+		}
 		if row > 0 {
 			return
 		}
@@ -112,9 +116,9 @@ func (cacheThis *isRun) IsRunAndRefreshTTLWithRunFunc(ctx context.Context, key s
 	return
 }
 
-func (cacheThis *isRun) Exist(ctx context.Context, key string) bool {
-	row, _ := cacheThis.cache().Exists(ctx, cacheThis.key(key)).Result()
-	return row > 0
+func (cacheThis *isRun) Exist(ctx context.Context, key string) (bool, error) {
+	row, err := cacheThis.cache().Exists(ctx, cacheThis.key(key)).Result()
+	return row > 0, err
 }
 
 func (cacheThis *isRun) Del(ctx context.Context, key string) (int64, error) {
