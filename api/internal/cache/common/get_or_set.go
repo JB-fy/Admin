@@ -2,6 +2,7 @@ package common
 
 import (
 	"api/internal/consts"
+	"api/internal/utils"
 	"api/internal/utils/jbredis"
 	"context"
 	"errors"
@@ -112,7 +113,7 @@ func (cacheThis *getOrSet) GetOrSet(ctx context.Context, key string, setFunc fun
 		   	1：所有服务器执行方法时都报错了。一般不大可能出现这种情况，概率极低
 		   	2：redis服务负载过高，需要及时做优化了。解决方案：扩容或分库
 		*/
-		err = errors.New(`尝试多次查询缓存失败：` + key)
+		err = utils.NewErrorCode(ctx, 99999998, fmt.Sprintf(`尝试多次查询缓存失败:%s`, key))
 		return
 	})
 	if shared {
