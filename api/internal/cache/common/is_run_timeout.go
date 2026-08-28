@@ -30,7 +30,7 @@ func (cacheThis *isRunTimeout) IsRunTimeout(ctx context.Context, waitTime time.D
 		err = runResult.err
 	case <-timer.C:
 		isRunTimeout = true
-		err = utils.NewErrorCode(ctx, 99999997, ``)
+		err = utils.NewErrorCode(ctx, 99999010, ``)
 	case <-ctx.Done():
 		err = ctx.Err()
 	}
