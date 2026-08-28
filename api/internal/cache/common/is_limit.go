@@ -89,12 +89,12 @@ func (cacheThis *isLimit) Acquire(ctx context.Context, key string, limitNum uint
 	}
 	countTmp, err := jbredis.DB().EvalSha(ctx, cacheThis.incrScripty, []string{cacheThis.key(key)}, []any{limitNum, ttl.Milliseconds(), isRefreshTTL}).Result()
 	if err != nil {
-		err = utils.NewErrorCode(ctx, 99999000, err.Error())
+		err = utils.NewErrorCode(ctx, 99999998, err.Error())
 		return
 	}
 	count = gconv.Int64(countTmp)
 	if count == 0 {
-		err = utils.NewErrorCode(ctx, 99999000, ``)
+		err = utils.NewErrorCode(ctx, 99999998, ``)
 	}
 	return
 }

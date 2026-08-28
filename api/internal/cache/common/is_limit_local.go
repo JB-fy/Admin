@@ -38,7 +38,7 @@ func (cacheThis *isLimitLocal) Acquire(ctx context.Context, ch chan struct{}, wa
 		select {
 		case ch <- struct{}{}:
 		case <-timer.C:
-			err = utils.NewErrorCode(ctx, 99999000, ``)
+			err = utils.NewErrorCode(ctx, 99999998, ``)
 		case <-ctx.Done():
 			err = ctx.Err()
 		}
@@ -49,7 +49,7 @@ func (cacheThis *isLimitLocal) Acquire(ctx context.Context, ch chan struct{}, wa
 	case <-ctx.Done():
 		err = ctx.Err()
 	default:
-		err = utils.NewErrorCode(ctx, 99999000, ``)
+		err = utils.NewErrorCode(ctx, 99999998, ``)
 	}
 	return
 }
