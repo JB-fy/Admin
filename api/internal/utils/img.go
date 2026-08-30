@@ -118,8 +118,7 @@ type ImgOption struct {
 	WidthOfMax      int            `json:"width_of_max"`
 	HeightOfMax     int            `json:"height_of_max"`
 	SizeOfMax       int            `json:"size_of_max"`       //最大字节数
-	Quality         int            `json:"quality"`           //JPEG压缩数值。范围1~100，大于0生效
-	Sigma           float64        `json:"sigma"`             //非JPEG压缩数值。高斯模糊，大于0生效
+	Compress        int            `json:"compress"`          //压缩数值。范围0~5，大于0生效
 	RatioArr        []string       `json:"ratio_arr"`         //宽高比:1:1, 3:4。比例正确时，不修改宽高
 	EncodeFormatArr []string       `json:"encode_format_arr"` //需要转换的格式:video/jpeg, image/webp
 	TargetFormat    imaging.Format `json:"target_format"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认:imaging.JPEG
@@ -149,7 +148,7 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 			return
 		}
 		format = imgOption.TargetFormat
-	} else if (imgOption.Width == 0 || imgOption.Height == 0) && imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0 && imgOption.SizeOfMax == 0 && ((format == imaging.JPEG && imgOption.Quality == 0) || (format != imaging.JPEG && imgOption.Sigma == 0)) {
+	} else if (imgOption.Width == 0 || imgOption.Height == 0) && imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0 && imgOption.SizeOfMax == 0 && imgOption.Compress == 0 {
 		return
 	}
 	imgObj, err := ImgDecode(imgBytes)
@@ -197,8 +196,8 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 	var opts []imaging.EncodeOption
 	switch format {
 	case imaging.JPEG:
-		if imgOption.Quality > 0 {
-			quality = imgOption.Quality
+		if imgOption.Compress > 0 {
+			quality -= ImgQualityStep * imgOption.Compress
 			opts = []imaging.EncodeOption{imaging.JPEGQuality(quality)}
 			isHandle = true
 		}
@@ -208,8 +207,8 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 	// case imaging.TIFF:
 	// case imaging.BMP:
 	default: //统一使用:高斯模糊
-		if imgOption.Sigma > 0 {
-			sigma = imgOption.Sigma
+		if imgOption.Compress > 0 {
+			sigma += ImgSigmaStep * gconv.Float64(imgOption.Compress)
 			imgObj = imaging.Blur(imgObj, sigma)
 			isHandle = true
 		}
