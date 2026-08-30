@@ -116,19 +116,19 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 }
 
 type ImgOption struct {
-	Width           int            `json:"width"`
-	Height          int            `json:"height"`
-	WidthOfMin      int            `json:"width_of_min"`
-	HeightOfMin     int            `json:"height_of_min"`
-	WidthOfMax      int            `json:"width_of_max"`
-	HeightOfMax     int            `json:"height_of_max"`
-	SizeOfMax       int            `json:"size_of_max"`       //最大字节数
-	RatioArr        []string       `json:"ratio_arr"`         //宽高比:1:1, 3:4。比例正确时，不修改宽高
-	EncodeFormatArr []string       `json:"encode_format_arr"` //需要转换的格式:video/jpeg, image/webp
-	TargetFormat    imaging.Format `json:"target_format"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认:imaging.JPEG
-	Compress        uint8          `json:"compress"`          //压缩数值。范围0~5，大于0生效
-	Crop            uint8          `json:"crop"`              //裁剪方式:0边缘填充 10居中裁剪
-	IsError         bool           `json:"is_error"`          //报错:0否 1是
+	Width           int            `json:"width,omitempty"`
+	Height          int            `json:"height,omitempty"`
+	WidthOfMin      int            `json:"width_of_min,omitempty"`
+	HeightOfMin     int            `json:"height_of_min,omitempty"`
+	WidthOfMax      int            `json:"width_of_max,omitempty"`
+	HeightOfMax     int            `json:"height_of_max,omitempty"`
+	SizeOfMax       int            `json:"size_of_max,omitempty"`       //最大字节数
+	RatioArr        []string       `json:"ratio_arr,omitempty"`         //宽高比:1:1, 3:4。比例正确时，不修改宽高
+	EncodeFormatArr []string       `json:"encode_format_arr,omitempty"` //需要转换的格式:video/jpeg, image/webp
+	TargetFormat    imaging.Format `json:"target_format,omitempty"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认:imaging.JPEG
+	Crop            uint8          `json:"crop,omitempty"`              //裁剪方式:0边缘填充 10居中裁剪
+	Compress        uint8          `json:"compress,omitempty"`          //压缩数值。范围0~5，大于0生效
+	IsError         bool           `json:"is_error,omitempty"`          //报错:0否 1是
 }
 
 var (

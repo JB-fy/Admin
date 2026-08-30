@@ -80,14 +80,14 @@ var mimeToFFmpeg = map[string]string{
 }
 
 type VidOption struct {
-	Width           int      `json:"width"`
-	Height          int      `json:"height"`
-	RatioArr        []string `json:"ratio_arr"`    //宽高比：1:1, 3:4。比例正确时，不修改宽高
-	MinDuration     float64  `json:"min_duration"` //注意：转换目标格式是webm时，不支持填充时长
-	MaxDuration     float64  `json:"max_duration"`
-	EncodeFormatArr []string `json:"encode_format_arr"` //需要转换的格式：video/mp4, video/web
-	TargetFormat    string   `json:"target_format"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认：mp4
-	IsError         bool     `json:"is_error"`          //报错：0否 1是
+	Width           int      `json:"width,omitempty"`
+	Height          int      `json:"height,omitempty"`
+	RatioArr        []string `json:"ratio_arr,omitempty"`    //宽高比：1:1, 3:4。比例正确时，不修改宽高
+	MinDuration     float64  `json:"min_duration,omitempty"` //注意：转换目标格式是webm时，不支持填充时长
+	MaxDuration     float64  `json:"max_duration,omitempty"`
+	EncodeFormatArr []string `json:"encode_format_arr,omitempty"` //需要转换的格式：video/mp4, video/web
+	TargetFormat    string   `json:"target_format,omitempty"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认：mp4
+	IsError         bool     `json:"is_error,omitempty"`          //报错：0否 1是
 }
 
 func VidHandle(vidBytesOfRaw []byte, vidOption VidOption) (vidBytes []byte, isHandle bool, err error) {
