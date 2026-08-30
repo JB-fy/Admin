@@ -107,7 +107,7 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 			switch crop {
 			case 0: //边缘填充
 				imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
-			case 1: //居中裁剪
+			case 10: //居中裁剪
 				imgObj = imaging.Fill(imgObj, widthOfCanvas, heightOfCanvas, imaging.Center, imaging.NearestNeighbor)
 			}
 		}
@@ -185,7 +185,7 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 			switch imgOption.Crop {
 			case 0: //边缘填充
 				imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, fillColor), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor))
-			case 1: //居中裁剪
+			case 10: //居中裁剪
 				imgObj = imaging.Fill(imgObj, imgOption.Width, imgOption.Height, imaging.Center, imaging.NearestNeighbor)
 			}
 		}
