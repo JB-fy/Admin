@@ -194,20 +194,18 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 	quality := ImgQualityInit
 	sigma := ImgSigmaInit
 	var opts []imaging.EncodeOption
-	switch format {
-	case imaging.JPEG:
-		if imgOption.Compress > 0 {
+	if imgOption.Compress > 0 {
+		switch format {
+		case imaging.JPEG:
 			quality -= ImgQualityStep * imgOption.Compress
 			opts = []imaging.EncodeOption{imaging.JPEGQuality(quality)}
 			isHandle = true
-		}
-	// case imaging.PNG:
-	// 	opts = []imaging.EncodeOption{imaging.PNGCompressionLevel(png.BestCompression)} //实测大小没变化
-	// case imaging.GIF:
-	// case imaging.TIFF:
-	// case imaging.BMP:
-	default: //统一使用:高斯模糊
-		if imgOption.Compress > 0 {
+		// case imaging.PNG:
+		// 	opts = []imaging.EncodeOption{imaging.PNGCompressionLevel(png.BestCompression)} //实测大小没变化
+		// case imaging.GIF:
+		// case imaging.TIFF:
+		// case imaging.BMP:
+		default: //统一使用:高斯模糊
 			sigma += ImgSigmaStep * gconv.Float64(imgOption.Compress)
 			imgObj = imaging.Blur(imgObj, sigma)
 			isHandle = true
