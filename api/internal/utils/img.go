@@ -42,7 +42,7 @@ func ImgResize(img image.Image, width, height int, filter imaging.ResampleFilter
 	return imaging.Resize(img, widthOfNew, heightOfNew, filter)
 }
 
-func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightOfMax int, filter imaging.ResampleFilter, fillColor color.Color, isError bool) (imgObj image.Image, isHandle bool, err error) {
+func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightOfMax int, filter imaging.ResampleFilter, fillColor color.Color, crop uint8, isError bool) (imgObj image.Image, isHandle bool, err error) {
 	widthOfRaw := img.Bounds().Dx()
 	heightOfRaw := img.Bounds().Dy()
 	scale := 1.0
@@ -104,7 +104,12 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 			isPaste = true
 		}
 		if isPaste {
-			imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
+			switch crop {
+			case 0: //边缘填充
+				imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
+			case 1: //居中裁剪
+				imgObj = imaging.Fill(imgObj, widthOfCanvas, heightOfCanvas, imaging.Center, imaging.NearestNeighbor)
+			}
 		}
 	}
 	return
@@ -118,10 +123,11 @@ type ImgOption struct {
 	WidthOfMax      int            `json:"width_of_max"`
 	HeightOfMax     int            `json:"height_of_max"`
 	SizeOfMax       int            `json:"size_of_max"`       //最大字节数
-	Compress        int            `json:"compress"`          //压缩数值。范围0~5，大于0生效
 	RatioArr        []string       `json:"ratio_arr"`         //宽高比:1:1, 3:4。比例正确时，不修改宽高
 	EncodeFormatArr []string       `json:"encode_format_arr"` //需要转换的格式:video/jpeg, image/webp
 	TargetFormat    imaging.Format `json:"target_format"`     //当EncodeFormatArr不为空，且需要格式转换时才有用，用于指定转换后的目标格式，默认:imaging.JPEG
+	Compress        uint8          `json:"compress"`          //压缩数值。范围0~5，大于0生效
+	Crop            uint8          `json:"crop"`              //裁剪方式:0边缘填充 10居中裁剪
 	IsError         bool           `json:"is_error"`          //报错:0否 1是
 }
 
@@ -176,12 +182,16 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 			isHandle = true
 		}
 		if isHandle {
-			// imgObj = imaging.Fill(imgObj, imgOption.Width, imgOption.Height, imaging.Center, imaging.NearestNeighbor)                                                              //裁剪方式
-			imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, fillColor), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor)) //填充方式
+			switch imgOption.Crop {
+			case 0: //边缘填充
+				imgObj = imaging.PasteCenter(imaging.New(imgOption.Width, imgOption.Height, fillColor), ImgResize(imgObj, imgOption.Width, imgOption.Height, imaging.NearestNeighbor))
+			case 1: //居中裁剪
+				imgObj = imaging.Fill(imgObj, imgOption.Width, imgOption.Height, imaging.Center, imaging.NearestNeighbor)
+			}
 		}
 	}
 	if !(imgOption.WidthOfMin == 0 && imgOption.HeightOfMin == 0 && imgOption.WidthOfMax == 0 && imgOption.HeightOfMax == 0) {
-		imgObjTmp, isHandleTmp, errTmp := ImgResizeFill(imgObj, imgOption.WidthOfMin, imgOption.HeightOfMin, imgOption.WidthOfMax, imgOption.HeightOfMax, imaging.NearestNeighbor, fillColor, imgOption.IsError)
+		imgObjTmp, isHandleTmp, errTmp := ImgResizeFill(imgObj, imgOption.WidthOfMin, imgOption.HeightOfMin, imgOption.WidthOfMax, imgOption.HeightOfMax, imaging.NearestNeighbor, fillColor, imgOption.Crop, imgOption.IsError)
 		if errTmp != nil {
 			err = errTmp
 			return
@@ -197,7 +207,7 @@ func ImgHandle(imgBytesOfRaw []byte, imgOption ImgOption) (imgBytes []byte, isHa
 	if imgOption.Compress > 0 {
 		switch format {
 		case imaging.JPEG:
-			quality -= ImgQualityStep * imgOption.Compress
+			quality -= ImgQualityStep * gconv.Int(imgOption.Compress)
 			opts = []imaging.EncodeOption{imaging.JPEGQuality(quality)}
 			isHandle = true
 		// case imaging.PNG:
