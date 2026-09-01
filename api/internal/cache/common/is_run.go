@@ -91,17 +91,6 @@ func (cacheThis *isRun) IsRunAndRefreshTTLWithRunFunc(ctx context.Context, key s
 		err = runFunc(ctx)
 		return
 	}
-	if waitTimeGo <= 0 {
-		go func() {
-			defer func() {
-				runEndFunc(isDel)
-			}()
-			runFunc(ctx)
-		}()
-		return
-	}
-	timer := time.NewTimer(waitTimeGo)
-	defer timer.Stop()
 	ch := make(chan error, 1)
 	go func() {
 		defer func() {
@@ -109,9 +98,13 @@ func (cacheThis *isRun) IsRunAndRefreshTTLWithRunFunc(ctx context.Context, key s
 		}()
 		ch <- runFunc(ctx)
 	}()
-	select {
-	case err = <-ch:
-	case <-timer.C:
+	if waitTimeGo > 0 {
+		timer := time.NewTimer(waitTimeGo)
+		defer timer.Stop()
+		select {
+		case err = <-ch:
+		case <-timer.C:
+		}
 	}
 	return
 }
