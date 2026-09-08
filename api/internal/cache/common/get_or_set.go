@@ -5,12 +5,10 @@ import (
 	"api/internal/utils"
 	"api/internal/utils/jbredis"
 	"context"
-	"errors"
 	"fmt"
 	"runtime/debug"
 	"time"
 
-	"github.com/gogf/gf/v2/util/gconv"
 	"github.com/patrickmn/go-cache"
 	"github.com/redis/go-redis/v9"
 	"golang.org/x/sync/singleflight"
@@ -74,7 +72,7 @@ func (cacheThis *getOrSet) GetOrSet(ctx context.Context, key string, setFunc fun
 			if isSet {
 				defer func() {
 					if rec := recover(); rec != nil { //防止panic导致redis锁长时间没释放，造成频繁执行getFunc()方法
-						err = errors.New(`设置缓存panic错误：` + gconv.String(rec) + `。栈信息：` + string(debug.Stack()))
+						err = fmt.Errorf(`设置缓存panic错误:%v.栈信息:%s`, rec, debug.Stack())
 						cacheThis.cache().Del(ctx, isSetKey) //报错时，删除redis锁缓存Key，允许其它服务器重新尝试设置缓存
 						// g.Log().Error(ctx, err)
 					} else if ctxErr := ctx.Err(); ctxErr != nil { //上下文取消或超时，删除redis锁缓存Key，允许其它服务器重新尝试设置缓存
