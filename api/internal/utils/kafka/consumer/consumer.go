@@ -1,6 +1,7 @@
 package consumer
 
 import (
+	"api/internal/consts"
 	"api/internal/utils/kafka/internal"
 	"api/internal/utils/kafka/model"
 	"context"
@@ -8,6 +9,7 @@ import (
 
 	"github.com/IBM/sarama"
 	"github.com/gogf/gf/v2/frame/g"
+	"github.com/gogf/gf/v2/os/genv"
 )
 
 var (
@@ -43,7 +45,11 @@ func Add(ctx context.Context, config *model.Config) {
 			if !ok {
 				panic(fmt.Sprintf(`消费者(分组:%s,组ID:%s)缺少处理器，请实现！`, consumerConfig.Group, consumerConfig.GroupId))
 			}
-			for range consumerConfig.Number {
+			for i := range consumerConfig.Number {
+				// 解决代码更新后重新部署，导致多服务器消费组重启产生的频繁Rebalance
+				saramaConfig := *consumerConfig.SaramaConfig
+				saramaConfig.Consumer.Group.InstanceId = fmt.Sprintf(`%s_%s_%s_%d`, consumerConfig.Group, consumerConfig.GroupId, genv.Get(consts.ENV_SERVER_NETWORK_IP).String(), i)
+				consumerConfig.SaramaConfig = &saramaConfig
 				if _, err := internal.InitConsumerGroup(ctx, &consumerConfig, handler(ctx, &consumerConfig)); err != nil {
 					panic(err)
 				}
