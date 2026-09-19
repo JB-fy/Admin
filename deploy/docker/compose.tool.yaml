@@ -9,8 +9,11 @@
 #     # postgresql需要
 #       mkdir -p /server/tool/postgresql/17.5.0 && chmod -R 777 /server/tool/postgresql/17.5.0
 #     # scylladb需要（注意：数据中心名称 和 物理机标识）
-#       mkdir -p /server/tool/scylladb/2026.2.5/data /server/tool/scylladb/2026.2.5/conf && chmod -R 777 /server/tool/scylladb/2026.2.5/data
-#       echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/2026.2.5/conf/cassandra-rackdc.properties
+#       mkdir -p /server/tool/scylladb/2026.3.1/data /server/tool/scylladb/2026.3.1/conf && chmod -R 777 /server/tool/scylladb/2026.3.1/data
+#       echo -e "dc=DC_YJF\nrack=YJF_1" > /server/tool/scylladb/2026.3.1/conf/cassandra-rackdc.properties
+#       vi /server/tool/scylladb/2026.3.1/conf/scylla.yaml
+#       auth_superuser_name: 账号
+#       auth_superuser_salted_password: "密码（SHA-512加密。123456加密后:$6$PBOfPjalcWyIAbP8$1dsYhTJcbu1cyRUZf20ugWjk9cRb7gJYOPBaeKXMLjwwTUN0GTL3Wci2WE56TbHSbIyfyZsoVhVM8IKUzP/T8/）"
 #     # kafka需要
 #       mkdir -p /server/tool/kafka/4.0.0 && chmod -R 777 /server/tool/kafka/4.0.0
 #       vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
@@ -18,10 +21,6 @@
 #       docker compose -f /server/app/项目名/deploy/docker/compose.tool.yaml up -d
 #     # redis任意容器执行以下命令
 #       docker exec -it redis-node redis-cli --cluster create -a 密码 服务器IP:6379 服务器IP:6379 服务器IP:6379 --cluster-replicas 0
-#     # 修改scylladb默认密码
-#       docker exec -it scylladb-node bash
-#       cqlsh 0.0.0.0 9042 -u cassandra -p cassandra
-#       ALTER USER 'cassandra' WITH PASSWORD '密码';
 
 services:
   nginx-alone:
@@ -101,7 +100,7 @@ services:
       - /server/tool/redis/8.10.1/data:/data
 
   # scylladb-node:
-  #   image: bitnami/scylladb:6.2.3
+  #   image: scylladb/scylla:2026.3.1
   #   container_name: scylladb-node
   #   restart: unless-stopped
   #   network_mode: host
@@ -115,22 +114,11 @@ services:
   #     nofile:
   #       soft: 100000
   #       hard: 100000
-  #   # command: ["/opt/bitnami/scripts/scylladb/run.sh", "--memory=6G", "--reserve-memory=1G", "--smp", "4"]
+  #   command: --cluster-name 集群名称 --listen-address 节点IP --rpc-address 0.0.0.0 --broadcast-rpc-address 节点IP --native-transport-port 9042 --storage-port 7000 --seeds 节点IP,节点IP,节点IP --authenticator PasswordAuthenticator --authorizer CassandraAuthorizer --endpoint-snitch GossipingPropertyFileSnitch --developer-mode 0 --overprovisioned 1 # 注意修改
   #   volumes:
   #     - /etc/localtime:/etc/localtime:ro
-  #     - /server/tool/scylladb/6.2.3/conf:/conf # 宿主机需先创建配置目录：mkdir -p /server/tool/scylladb/6.2.3/conf && echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/6.2.3/conf/cassandra-rackdc.properties
-  #     - /server/tool/scylladb/6.2.3/data:/bitnami/scylladb/data # 宿主机需先创建数据目录，并赋予写入权限：mkdir -p /server/tool/scylladb/6.2.3/data && chmod -R 777 /server/tool/scylladb/6.2.3/data
-  #   environment:
-  #     # SCYLLADB_DEVELOPER_MODE: "no"
-  #     # SCYLLADB_CQL_PORT_NUMBER: 9042
-  #     SCYLLADB_CLUSTER_NAME: 集群名称
-  #     SCYLLADB_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
-  #     SCYLLADB_SEEDS: 服务器IP,服务器IP,服务器IP # 注意修改。集群第一个主节点启动时只能设置自身IP
-  #     SCYLLADB_HOST: 服务器IP # 注意修改
-  #   # 启动成功后修改数据库密码
-  #   # docker exec -it scylladb-node bash
-  #   # cqlsh -u cassandra -p cassandra
-  #   # ALTER USER 'cassandra' WITH PASSWORD '密码';
+  #     - /server/tool/scylladb/2026.3.1/conf:/etc/scylla # 宿主机需先创建配置目录：mkdir -p /server/tool/scylladb/2026.3.1/conf && echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/6.2.3/conf/cassandra-rackdc.properties  # 通过配置文件初始化超级管理员账号auth_superuser_name和密码auth_superuser_salted_password：vi /home/jb/dev/tool/scylladb/latest/conf/scylla.yaml
+  #     - /server/tool/scylladb/2026.3.1/data:/var/lib/scylla # 宿主机需先创建数据目录，并赋予写入权限：mkdir -p /server/tool/scylladb/2026.3.1/data && chmod -R 777 /server/tool/scylladb/2026.3.1/data
 
   # kafka-node: # 云服务器可能需要执行：vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
   #   image: bitnami/kafka:4.0.0
