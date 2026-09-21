@@ -155,18 +155,16 @@ rack=物理机标识
         # scylladb长时间运行会产生大量快照占用硬盘空间，可用以下命令清理
             docker exec 容器名 nodetool clearsnapshot 键空间
 
-# kafka（当节点必须设置-e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3）
-docker run -d -p 9092:9092 -p 9093:9093 -v 数据:/tmp/kafka-logs -e KAFKA_NODE_ID=节点标识 -e KAFKA_PROCESS_ROLES=controller,broker -e KAFKA_CONTROLLER_QUORUM_VOTERS=节点标识@节点IP:9093,节点标识@节点IP:9093（集群所有节点设置都必须一样，控制器节点需依次顺序启动） -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT -e KAFKA_CLIENT_LISTENER_NAME=PLAINTEXT -e KAFKA_LISTENERS=CONTROLLER://:9093,PLAINTEXT://:9092,EXTERNAL://:39092 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://节点IP:9092,EXTERNAL://外网IP:39092(增加一个监听器支持外网访问，需同时在KAFKA_LISTENER_SECURITY_PROTOCOL_MAP和KAFKA_LISTENERS增加) -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3 apache/kafka:latest
-    # 示例：docker run -d --name kafka-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/kafka/latest:/tmp/kafka-logs -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=controller,broker -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@192.168.0.200:9093 -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT -e KAFKA_CLIENT_LISTENER_NAME=PLAINTEXT -e KAFKA_LISTENERS=CONTROLLER://:9093,PLAINTEXT://:9092 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://192.168.0.200:9092 -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3 apache/kafka:latest
-    # bitnami/kafka镜像已经从hub.docker.com上移除，不再建议使用
-    # 集群示例（可用uuidgen生成集群UUID。不设置密码时，将SASL_PLAINTEXT改成PLAINTEXT。当只作为broker节点时，只需修改以下设置：-e KAFKA_CFG_PROCESS_ROLES=broker -e KAFKA_CFG_LISTENERS=SASL_PLAINTEXT://:9092）
-    docker run -d -p 9092:9092 -p 9093:9093 -v 配置:/opt/bitnami/kafka/config/server.properties -v 数据:/bitnami/kafka -e KAFKA_CLUSTER_ID=集群UUID -e KAFKA_CFG_NODE_ID=节点标识 -e KAFKA_CFG_PROCESS_ROLES=controller,broker -e KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=节点标识@节点IP:9093,节点标识@节点IP:9093（集群所有节点设置都必须一样，控制器节点需依次顺序启动） -e KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:SASL_PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT -e KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_CFG_INTER_BROKER_LISTENER_NAME=SASL_PLAINTEXT -e KAFKA_CLIENT_LISTENER_NAME=SASL_PLAINTEXT -e KAFKA_CFG_LISTENERS=CONTROLLER://:9093,SASL_PLAINTEXT://:9092,EXTERNAL://:39092 -e KAFKA_CFG_ADVERTISED_LISTENERS=SASL_PLAINTEXT://节点IP:9092,EXTERNAL://外网IP:39092(增加一个监听器支持外网访问，需同时在KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP和KAFKA_CFG_LISTENERS增加) -e KAFKA_CFG_SASL_MECHANISM_CONTROLLER_PROTOCOL=PLAIN -e KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL=PLAIN -e KAFKA_INTER_BROKER_USER=账号 -e KAFKA_INTER_BROKER_PASSWORD=密码 -e KAFKA_CONTROLLER_USER=账号 -e KAFKA_CONTROLLER_PASSWORD=密码 -e KAFKA_CLIENT_USERS=账号 -e KAFKA_CLIENT_PASSWORDS=密码 bitnami/kafka
-        # 示例：docker run -d --name kafka-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/kafka/latest:/bitnami/kafka -e KAFKA_CFG_NODE_ID=1 -e KAFKA_CFG_PROCESS_ROLES=controller,broker -e KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@192.168.0.200:9093 -e KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT -e KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT -e KAFKA_CLIENT_LISTENER_NAME=PLAINTEXT -e KAFKA_CFG_LISTENERS=CONTROLLER://:9093,PLAINTEXT://:9092 -e KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://192.168.0.200:9092 -e KAFKA_CFG_SASL_MECHANISM_CONTROLLER_PROTOCOL=PLAIN -e KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL=PLAIN bitnami/kafka:latest
-            # 注意事项
-                # 宿主机需先创建数据目录，并赋予写入权限
-                    mkdir -p /home/jb/dev/tool/kafka/latest && chmod -R 777 /home/jb/dev/tool/kafka/latest
-                # 云服务器设置--network host，且主机名不是IP时，会无法识别主机名，需修改/etc/hosts文件追加
-                    当前服务器IP 服务器主机名(hostname查看)
+# kafka（单节点必须设置-e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1）
+docker run -d -p 9092:9092 -p 9093:9093 -v 配置/kafka_server_jaas.conf:/opt/kafka/config/kafka_server_jaas.conf -v 数据:/tmp/kafka-logs -e CLUSTER_ID 集群标识（可用uuidgen生成集群UUID） -e KAFKA_NODE_ID=节点标识 -e KAFKA_PROCESS_ROLES=controller,broker -e KAFKA_CONTROLLER_QUORUM_VOTERS=节点标识@节点IP:9093,节点标识@节点IP:9093 -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:SASL_PLAINTEXT,INTERNAL:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL -e KAFKA_LISTENERS=CONTROLLER://:9093,INTERNAL://:9092,EXTERNAL://:39092 -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://节点IP:9092,EXTERNAL://外网IP:39092(增加一个监听器支持外网访问，需同时在KAFKA_LISTENER_SECURITY_PROTOCOL_MAP和KAFKA_LISTENERS增加) -e KAFKA_SASL_ENABLED_MECHANISMS=PLAIN,SCRAM-SHA-512（SCRAM-SHA-512账号密码必须通过kafka-configs.sh命令写入集群元数据中，可先将INTERNAL:SASL_PLAINTEXT设置成INTERNAL:PLAINTEXT启动集群，再在任意节点执行以下命令:docker exec -it kafka-node /opt/kafka/bin/kafka-configs.sh --bootstrap-server 0.0.0.0:9092 --alter --add-config 'SCRAM-SHA-512=[iterations=8192,password=密码]' --entity-type users --entity-name 账号） -e KAFKA_OPTS="-Djava.security.auth.login.config=/opt/kafka/config/kafka_server_jaas.conf" -e KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL=PLAIN -e KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG="org.apache.kafka.common.security.plain.PlainLoginModule required username=\"账号\" password=\"密码\" user_账号=\"密码\";"（优先级高于kafka_server_jaas.conf文件） -e KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL=SCRAM-SHA-512 -e KAFKA_LISTENER_NAME_INTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG="org.apache.kafka.common.security.scram.ScramLoginModule required;" -e KAFKA_LISTENER_NAME_EXTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG="org.apache.kafka.common.security.scram.ScramLoginModule required;" -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=3（主题副本数） -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=3（offset副本数） -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=2（分区副本数） apache/kafka:latest
+    # 示例：docker run -d --name kafka-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/kafka/latest/data:/tmp/kafka-logs -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=controller,broker -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@192.168.0.200:9093 -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_INTER_BROKER_LISTENER_NAME=INTERNAL -e KAFKA_LISTENERS=CONTROLLER://:9093,INTERNAL://:9092 -e KAFKA_ADVERTISED_LISTENERS=INTERNAL://192.168.0.200:9092 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 apache/kafka:latest
+        # 注意事项
+            # controller开启账号密码验证时必须先有该文件。宿主机需先执行:
+                mkdir -p /home/jb/dev/tool/kafka/latest/config && echo 'KafkaServer { org.apache.kafka.common.security.plain.PlainLoginModule required username="账号" password="密码" user_账号="密码"; };' > /home/jb/dev/tool/kafka/latest/config/kafka_server_jaas.conf
+            # 宿主机需先创建数据目录，并赋予写入权限
+                mkdir -p /home/jb/dev/tool/kafka/latest/data && chmod -R 777 /home/jb/dev/tool/kafka/latest/data
+            # 云服务器设置--network host，且主机名不是IP时，会无法识别主机名，需修改/etc/hosts文件追加
+                当前服务器IP 服务器主机名(hostname查看)
 
 # minio
 docker run -d -p 9000:9000 -p 9001:9001 -v 数据:/data -e MINIO_ROOT_USER=账号 -e MINIO_ROOT_PASSWORD=密码 minio/minio server --address 节点IP:9000 --console-address 节点IP:9001 /data（集群时列举所有节点：域名1/data 域名2/data ...）
@@ -350,31 +348,33 @@ services:
       - /server/tool/scylladb/2026.3.1/conf:/etc/scylla # 宿主机需先创建配置目录:mkdir -p /server/tool/scylladb/2026.3.1/conf && echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/6.2.3/conf/cassandra-rackdc.properties  # 通过配置文件初始化超级管理员账号auth_superuser_name和密码auth_superuser_salted_password:vi /home/jb/dev/tool/scylladb/latest/conf/scylla.yaml
       - /server/tool/scylladb/2026.3.1/data:/var/lib/scylla # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/scylladb/2026.3.1/data && chmod -R 777 /server/tool/scylladb/2026.3.1/data
 
-  kafka-node: # 云服务器可能需要执行：vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
-    image: bitnami/kafka:latest
+  kafka-node:
+    image: apache/kafka:4.3.1
     container_name: kafka-node
     restart: unless-stopped
     network_mode: host
     volumes:
       - /etc/localtime:/etc/localtime:ro
-      - /server/tool/kafka/latest:/bitnami/kafka # 宿主机需先创建数据目录，并赋予写入权限：mkdir -p /server/tool/kafka/latest && chmod -R 777 /server/tool/kafka/latest
+      - /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf:/opt/kafka/config/kafka_server_jaas.conf # controller开启账号密码验证时必须先有该文件。宿主机需先执行:mkdir -p /server/tool/kafka/4.3.1/config && echo 'KafkaServer { org.apache.kafka.common.security.plain.PlainLoginModule required username="账号" password="密码" user_账号="密码"; };' > /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf
+      - /server/tool/kafka/4.3.1/data:/tmp/kafka-logs # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/kafka/4.3.1/data && chmod -R 777 /server/tool/kafka/4.3.1/data
     environment:
-      KAFKA_CLUSTER_ID: 集群标识
-      KAFKA_CFG_NODE_ID: 1 # 注意修改
-      KAFKA_CFG_PROCESS_ROLES: controller,broker
-      KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@服务器IP:9093,2@服务器IP:9093,3@服务器IP:9093 # 注意修改
-      KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SASL_PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT
-      KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_CFG_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
-      KAFKA_CLIENT_LISTENER_NAME: SASL_PLAINTEXT
-      KAFKA_CFG_LISTENERS: CONTROLLER://:9093,SASL_PLAINTEXT://:9092,EXTERNAL://:30003
-      KAFKA_CFG_ADVERTISED_LISTENERS: SASL_PLAINTEXT://服务器IP:9092,EXTERNAL://服务器IP(增加额外端口时使用):30003 # 注意修改
-      KAFKA_CFG_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN
-      KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
-      KAFKA_INTER_BROKER_USER: 账号_broker
-      KAFKA_INTER_BROKER_PASSWORD: 密码
-      KAFKA_CONTROLLER_USER: 账号_controller
-      KAFKA_CONTROLLER_PASSWORD: 密码
-      KAFKA_CLIENT_USERS: 账号
-      KAFKA_CLIENT_PASSWORDS: 密码
+      CLUSTER_ID: 集群标识
+      KAFKA_NODE_ID: 1 # 注意修改
+      KAFKA_PROCESS_ROLES: controller,broker # 只作为broker节点时，删除controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@节点IP:9093,2@节点IP:9093,3@节点IP:9093 # 注意修改
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SASL_PLAINTEXT,INTERNAL:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:9092,EXTERNAL://:30003 # 只作为broker节点时，删除CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://节点IP:9092,EXTERNAL://节点外网IP:30003 # 注意修改
+      KAFKA_SASL_ENABLED_MECHANISMS: PLAIN,SCRAM-SHA-512 # SCRAM-SHA-512账号密码必须通过kafka-configs.sh命令写入集群元数据中，可先将INTERNAL:SASL_PLAINTEXT设置成INTERNAL:PLAINTEXT启动集群，再在任意节点执行以下命令:docker exec -it kafka-node /opt/kafka/bin/kafka-configs.sh --bootstrap-server 0.0.0.0:9092 --alter --add-config 'SCRAM-SHA-512=[iterations=8192,password=密码]' --entity-type users --entity-name 账号
+      KAFKA_OPTS: "-Djava.security.auth.login.config=/opt/kafka/config/kafka_server_jaas.conf"
+      KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN
+      KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"账号\" password=\"密码\" user_账号=\"密码\";" # 优先级高于kafka_server_jaas.conf文件
+      KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: SCRAM-SHA-512
+      KAFKA_LISTENER_NAME_INTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.scram.ScramLoginModule required;"
+      KAFKA_LISTENER_NAME_EXTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.scram.ScramLoginModule required;"
+      # KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      # KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      # KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
 /**----------------compose.yaml示例 结束----------------**/

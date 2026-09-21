@@ -15,8 +15,7 @@
 #       auth_superuser_name: 账号
 #       auth_superuser_salted_password: "密码（SHA-512加密。123456加密后:$6$PBOfPjalcWyIAbP8$1dsYhTJcbu1cyRUZf20ugWjk9cRb7gJYOPBaeKXMLjwwTUN0GTL3Wci2WE56TbHSbIyfyZsoVhVM8IKUzP/T8/）"
 #     # kafka需要
-#       mkdir -p /server/tool/kafka/4.0.0 && chmod -R 777 /server/tool/kafka/4.0.0
-#       vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
+#       mkdir -p /server/tool/kafka/4.3.1/config && echo 'KafkaServer { org.apache.kafka.common.security.plain.PlainLoginModule required username="账号" password="密码" user_账号="密码"; };' > /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf && mkdir -p /server/tool/kafka/:4.3.1/data && chmod -R 777 /server/tool/kafka/:4.3.1/data
 #     # 部署
 #       docker compose -f /server/app/项目名/deploy/docker/compose.tool.yaml up -d
 #     # redis任意容器执行以下命令
@@ -113,45 +112,47 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /server/tool/redis/8.10.1/data:/data
 
-  scylladb-node:
-    image: scylladb/scylla:2026.3.1
-    container_name: scylladb-node
-    restart: unless-stopped
-    network_mode: host
-    cpuset: 4-7 # 使用该配置，command可不用设置:--smp 4
-    # cpus: 4
-    mem_limit: 12g
-    memswap_limit: 12g
-    command: --cluster-name 集群名称 --listen-address 节点IP --rpc-address 0.0.0.0 --broadcast-rpc-address 节点IP --native-transport-port 9042 --storage-port 7000 --seeds 节点IP,节点IP,节点IP --authenticator PasswordAuthenticator --authorizer CassandraAuthorizer --endpoint-snitch GossipingPropertyFileSnitch --developer-mode 0 --overprovisioned 1
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /server/tool/scylladb/2026.3.1/conf:/etc/scylla # 宿主机需先创建配置目录:mkdir -p /server/tool/scylladb/2026.3.1/conf && echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/6.2.3/conf/cassandra-rackdc.properties  # 通过配置文件初始化超级管理员账号auth_superuser_name和密码auth_superuser_salted_password:vi /home/jb/dev/tool/scylladb/latest/conf/scylla.yaml
-      - /server/tool/scylladb/2026.3.1/data:/var/lib/scylla # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/scylladb/2026.3.1/data && chmod -R 777 /server/tool/scylladb/2026.3.1/data
+  # scylladb-node:
+  #   image: scylladb/scylla:2026.3.1
+  #   container_name: scylladb-node
+  #   restart: unless-stopped
+  #   network_mode: host
+  #   cpuset: 4-7 # 使用该配置，command可不用设置:--smp 4
+  #   # cpus: 4
+  #   mem_limit: 12g
+  #   memswap_limit: 12g
+  #   command: --cluster-name 集群名称 --listen-address 节点IP --rpc-address 0.0.0.0 --broadcast-rpc-address 节点IP --native-transport-port 9042 --storage-port 7000 --seeds 节点IP,节点IP,节点IP --authenticator PasswordAuthenticator --authorizer CassandraAuthorizer --endpoint-snitch GossipingPropertyFileSnitch --developer-mode 0 --overprovisioned 1
+  #   volumes:
+  #     - /etc/localtime:/etc/localtime:ro
+  #     - /server/tool/scylladb/2026.3.1/conf:/etc/scylla # 宿主机需先创建配置目录:mkdir -p /server/tool/scylladb/2026.3.1/conf && echo -e "dc=DC_Xx\nrack=Xx_1" > /server/tool/scylladb/6.2.3/conf/cassandra-rackdc.properties  # 通过配置文件初始化超级管理员账号auth_superuser_name和密码auth_superuser_salted_password:vi /home/jb/dev/tool/scylladb/latest/conf/scylla.yaml
+  #     - /server/tool/scylladb/2026.3.1/data:/var/lib/scylla # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/scylladb/2026.3.1/data && chmod -R 777 /server/tool/scylladb/2026.3.1/data
 
-  # kafka-node: # 云服务器可能需要执行:vi /etc/hosts追加: 服务器IP 主机名(hostname查看)
-  #   image: bitnami/kafka:4.0.0
+  # kafka-node:
+  #   image: apache/kafka:4.3.1
   #   container_name: kafka-node
   #   restart: unless-stopped
   #   network_mode: host
   #   volumes:
   #     - /etc/localtime:/etc/localtime:ro
-  #     - /server/tool/kafka/4.0.0:/bitnami/kafka # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/kafka/4.0.0 && chmod -R 777 /server/tool/kafka/4.0.0
+  #     - /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf:/opt/kafka/config/kafka_server_jaas.conf # controller开启账号密码验证时必须先有该文件。宿主机需先执行:mkdir -p /server/tool/kafka/4.3.1/config && echo 'KafkaServer { org.apache.kafka.common.security.plain.PlainLoginModule required username="账号" password="密码" user_账号="密码"; };' > /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf
+  #     - /server/tool/kafka/4.3.1/data:/tmp/kafka-logs # 宿主机需先创建数据目录，并赋予写入权限:mkdir -p /server/tool/kafka/4.3.1/data && chmod -R 777 /server/tool/kafka/4.3.1/data
   #   environment:
-  #     KAFKA_CLUSTER_ID: 集群标识
-  #     KAFKA_CFG_NODE_ID: 1 # 注意修改
-  #     KAFKA_CFG_PROCESS_ROLES: controller,broker # 只作为broker节点时，删除controller
-  #     KAFKA_CFG_CONTROLLER_QUORUM_VOTERS: 1@服务器IP:9093,2@服务器IP:9093,3@服务器IP:9093 # 注意修改
-  #     KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SASL_PLAINTEXT,SASL_PLAINTEXT:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT
-  #     KAFKA_CFG_CONTROLLER_LISTENER_NAMES: CONTROLLER
-  #     KAFKA_CFG_INTER_BROKER_LISTENER_NAME: SASL_PLAINTEXT
-  #     KAFKA_CLIENT_LISTENER_NAME: SASL_PLAINTEXT
-  #     KAFKA_CFG_LISTENERS: CONTROLLER://:9093,SASL_PLAINTEXT://:9092,EXTERNAL://:30003 # 只作为broker节点时，删除CONTROLLER://:9093
-  #     KAFKA_CFG_ADVERTISED_LISTENERS: SASL_PLAINTEXT://服务器IP:9092,EXTERNAL://服务器IP(增加额外端口时使用):30003 # 注意修改
-  #     KAFKA_CFG_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN
-  #     KAFKA_CFG_SASL_MECHANISM_INTER_BROKER_PROTOCOL: PLAIN
-  #     KAFKA_INTER_BROKER_USER: 账号_broker
-  #     KAFKA_INTER_BROKER_PASSWORD: 密码
-  #     KAFKA_CONTROLLER_USER: 账号_controller
-  #     KAFKA_CONTROLLER_PASSWORD: 密码
-  #     KAFKA_CLIENT_USERS: 账号
-  #     KAFKA_CLIENT_PASSWORDS: 密码
+  #     CLUSTER_ID: 集群标识
+  #     KAFKA_NODE_ID: 1 # 注意修改
+  #     KAFKA_PROCESS_ROLES: controller,broker # 只作为broker节点时，删除controller
+  #     KAFKA_CONTROLLER_QUORUM_VOTERS: 1@节点IP:9093,2@节点IP:9093,3@节点IP:9093 # 注意修改
+  #     KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:SASL_PLAINTEXT,INTERNAL:SASL_PLAINTEXT,EXTERNAL:SASL_PLAINTEXT
+  #     KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  #     KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+  #     KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:9092,EXTERNAL://:30003 # 只作为broker节点时，删除CONTROLLER://:9093
+  #     KAFKA_ADVERTISED_LISTENERS: INTERNAL://节点IP:9092,EXTERNAL://节点外网IP:30003 # 注意修改
+  #     KAFKA_SASL_ENABLED_MECHANISMS: PLAIN,SCRAM-SHA-512 # SCRAM-SHA-512账号密码必须通过kafka-configs.sh命令写入集群元数据中，可先将INTERNAL:SASL_PLAINTEXT设置成INTERNAL:PLAINTEXT启动集群，再在任意节点执行以下命令:docker exec -it kafka-node /opt/kafka/bin/kafka-configs.sh --bootstrap-server 0.0.0.0:9092 --alter --add-config 'SCRAM-SHA-512=[iterations=8192,password=密码]' --entity-type users --entity-name 账号
+  #     KAFKA_OPTS: "-Djava.security.auth.login.config=/opt/kafka/config/kafka_server_jaas.conf"
+  #     KAFKA_SASL_MECHANISM_CONTROLLER_PROTOCOL: PLAIN
+  #     KAFKA_LISTENER_NAME_CONTROLLER_PLAIN_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.plain.PlainLoginModule required username=\"账号\" password=\"密码\" user_账号=\"密码\";" # 优先级高于kafka_server_jaas.conf文件
+  #     KAFKA_SASL_MECHANISM_INTER_BROKER_PROTOCOL: SCRAM-SHA-512
+  #     KAFKA_LISTENER_NAME_INTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.scram.ScramLoginModule required;"
+  #     KAFKA_LISTENER_NAME_EXTERNAL_SCRAM___SHA___512_SASL_JAAS_CONFIG: "org.apache.kafka.common.security.scram.ScramLoginModule required;"
+  #     # KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+  #     # KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  #     # KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
