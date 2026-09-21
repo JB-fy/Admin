@@ -1,0 +1,32 @@
+location ~ ^/admin/([^/]*) {
+    try_files $uri /admin/$1/index.html @backend;
+}
+
+location /upload/ { #该目录下的文件被访问时，执行下载
+    if (-f $request_filename) {
+        add_header Content-Disposition attachment;
+    }
+    try_files $uri @backend;
+}
+
+location / {
+    try_files $uri @backend;
+}
+
+location @backend {
+    proxy_pass http://admin_http;
+    proxy_redirect off;
+    proxy_http_version 1.1;
+    proxy_set_header Host $http_host; #$http_host有端口 $host没有端口
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header Connection $connection_upgrade; #代理给后端时不建议用$http_connection
+    proxy_set_header Upgrade $http_upgrade; #websocket设置
+    proxy_connect_timeout 5s; #默认60s
+    # proxy_read_timeout 60s; #默认60s
+    # proxy_send_timeout 60s; #默认60s
+    proxy_next_upstream error timeout; #invalid_header http_502 http_503 http_504
+    proxy_next_upstream_tries 3;
+    proxy_next_upstream_timeout 30s;
+}
