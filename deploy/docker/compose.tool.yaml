@@ -132,6 +132,11 @@ services:
   #   container_name: kafka-node
   #   restart: unless-stopped
   #   network_mode: host
+  #   # cpuset: 0-7
+  #   cpus: 8
+  #   mem_limit: 12g
+  #   mem_reservation: 8g
+  #   memswap_limit: 12g
   #   volumes:
   #     - /etc/localtime:/etc/localtime:ro
   #     - /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf:/opt/kafka/config/kafka_server_jaas.conf # controller开启账号密码验证时必须先有该文件。宿主机需先执行:mkdir -p /server/tool/kafka/4.3.1/config && echo 'KafkaServer { org.apache.kafka.common.security.plain.PlainLoginModule required username="账号" password="密码" user_账号="密码"; };' > /server/tool/kafka/4.3.1/config/kafka_server_jaas.conf
