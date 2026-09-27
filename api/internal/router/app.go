@@ -3,8 +3,8 @@ package router
 import (
 	"api/internal/controller"
 	controllerIndex "api/internal/controller/app"
+	"api/internal/controller/app/config"
 	"api/internal/controller/app/my"
-	"api/internal/controller/app/platform"
 	"api/internal/middleware"
 	"context"
 
@@ -30,8 +30,8 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 				group.Bind(controllerIndex.NewCode())
 			})
 
-			group.Group(`/platform`, func(group *ghttp.RouterGroup) {
-				group.Bind(platform.NewConfig())
+			group.Group(`/config`, func(group *ghttp.RouterGroup) {
+				group.Bind(config.NewConfig())
 			})
 		})
 
