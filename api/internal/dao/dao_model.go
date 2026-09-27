@@ -164,40 +164,38 @@ func (daoModelThis *DaoModel) ResetNew() *DaoModel {
 // 新增需要后置处理且主键非自增时，不使用此方法，直接在dao做了处理
 // 该方法只在 更新|删除需要后置处理 时，才使用
 func (daoModelThis *DaoModel) SetIdArr(idOrFilterOpt ...any) *DaoModel {
-	if len(idOrFilterOpt) == 0 {
-		daoModelThis.IdArr, _ = daoModelThis.cloneModel().Master().Distinct().Array(daoModelThis.dao.ParseId(daoModelThis))
-		return daoModelThis
-	}
-	daoModelThis.IdArr = nil
-	if filter, ok := idOrFilterOpt[0].(map[string]any); ok {
-		daoModelThis.Filters(filter)
-		if len(filter) == 1 {
-			idField := daoModelThis.dao.ParseId(daoModelThis)
-			for _, field := range []string{`id`, `id_arr`, `idArr`, idField, strings.TrimPrefix(idField, daoModelThis.DbTable+`.`)} {
-				if id, ok := filter[field]; ok {
-					if idVar := gvar.New(id); idVar.IsSlice() {
-						for _, id := range idVar.Slice() {
-							daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
+	if len(idOrFilterOpt) > 0 {
+		switch idOrFilter := idOrFilterOpt[0].(type) {
+		case map[string]any:
+			daoModelThis.Filters(idOrFilter)
+			if len(idOrFilter) == 1 {
+				idField := daoModelThis.dao.ParseId(daoModelThis)
+				for _, field := range []string{`id`, `id_arr`, `idArr`, idField, strings.TrimPrefix(idField, daoModelThis.DbTable+`.`)} {
+					if id, ok := idOrFilter[field]; ok {
+						if idVar := gvar.New(id); idVar.IsSlice() {
+							for _, id := range idVar.Slice() {
+								daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
+							}
+						} else {
+							daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
 						}
-					} else {
-						daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
+						break
 					}
-					break
 				}
 			}
+		default:
+			daoModelThis.FilterPri(idOrFilter)
+			if idVar := gvar.New(idOrFilter); idVar.IsSlice() {
+				for _, id := range idVar.Slice() {
+					daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
+				}
+			} else {
+				daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
+			}
 		}
-		if len(daoModelThis.IdArr) == 0 {
-			daoModelThis.IdArr, _ = daoModelThis.cloneModel().Master().Distinct().Array(daoModelThis.dao.ParseId(daoModelThis))
-		}
-		return daoModelThis
 	}
-	daoModelThis.FilterPri(idOrFilterOpt[0])
-	if idVar := gvar.New(idOrFilterOpt[0]); idVar.IsSlice() {
-		for _, id := range idVar.Slice() {
-			daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
-		}
-	} else {
-		daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
+	if len(daoModelThis.IdArr) == 0 {
+		daoModelThis.IdArr, _ = daoModelThis.cloneModel().Master().Distinct().Array(daoModelThis.dao.ParseId(daoModelThis))
 	}
 	return daoModelThis
 }
