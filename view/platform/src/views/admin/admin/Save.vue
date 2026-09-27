@@ -75,7 +75,8 @@ const saveForm = reactive({
             param.rel_id === undefined && (param.rel_id = 0)
             param.password ? (param.password = md5(param.password)) : delete param.password
             try {
-                if (param?.id) {
+                if (param.id) {
+                    param.filter = { id: param.id }
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/admin/admin/update', param, true)
                 } else {
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/admin/admin/create', param, true)

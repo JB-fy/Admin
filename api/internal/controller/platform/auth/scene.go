@@ -129,9 +129,9 @@ func (controllerThis *Scene) Create(ctx context.Context, req *apiAuth.SceneCreat
 // 修改
 func (controllerThis *Scene) Update(ctx context.Context, req *apiAuth.SceneUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.SceneUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.SceneUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -151,7 +151,11 @@ func (controllerThis *Scene) Update(ctx context.Context, req *apiAuth.SceneUpdat
 // 删除
 func (controllerThis *Scene) Delete(ctx context.Context, req *apiAuth.SceneDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.SceneUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/

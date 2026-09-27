@@ -24,7 +24,7 @@ type RoleInfo struct {
 	RelName     *string     `json:"rel_name,omitempty" dc:"关联"`
 }
 
-type RoleListFilter struct {
+type RoleFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -41,17 +41,12 @@ type RoleListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type RoleUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type RoleListReq struct {
 	g.Meta `path:"/role/list" method:"post" tags:"平台后台/权限管理/角色" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter RoleListFilter `json:"filter" dc:"过滤条件"`
+	Filter RoleFilter `json:"filter" dc:"过滤条件"`
 }
 
 type RoleListRes struct {
@@ -106,7 +101,7 @@ type RoleUpdateData struct {
 type RoleUpdateReq struct {
 	g.Meta `path:"/role/update" method:"post" tags:"平台后台/权限管理/角色" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	RoleUpdateDeleteFilter
+	Filter RoleFilter `json:"filter" dc:"过滤条件"`
 	RoleUpdateData
 }
 
@@ -116,7 +111,7 @@ type RoleUpdateReq struct {
 type RoleDeleteReq struct {
 	g.Meta `path:"/role/del" method:"post" tags:"平台后台/权限管理/角色" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	RoleUpdateDeleteFilter
+	Filter RoleFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

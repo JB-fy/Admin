@@ -129,9 +129,9 @@ func (controllerThis *Role) Create(ctx context.Context, req *apiAuth.RoleCreateR
 // 修改
 func (controllerThis *Role) Update(ctx context.Context, req *apiAuth.RoleUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.RoleUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.RoleUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -151,7 +151,11 @@ func (controllerThis *Role) Update(ctx context.Context, req *apiAuth.RoleUpdateR
 // 删除
 func (controllerThis *Role) Delete(ctx context.Context, req *apiAuth.RoleDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.RoleUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/

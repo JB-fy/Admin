@@ -93,7 +93,8 @@ const saveForm = reactive({
             extraConfig = { ...extraConfig, ...param['extra_config_' + param.pkg_type] }
             param.extra_config = Object.keys(extraConfig).length > 0 ? JSON.stringify(extraConfig) : ''
             try {
-                if (param?.id) {
+                if (param.id) {
+                    param.filter = { id: param.id }
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/app/pkg/update', param, true)
                 } else {
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/app/pkg/create', param, true)

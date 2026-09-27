@@ -19,7 +19,7 @@ type OrgInfo struct {
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type OrgListFilter struct {
+type OrgFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -32,17 +32,12 @@ type OrgListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type OrgUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type OrgListReq struct {
 	g.Meta `path:"/org/list" method:"post" tags:"平台后台/机构管理/机构" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter OrgListFilter `json:"filter" dc:"过滤条件"`
+	Filter OrgFilter `json:"filter" dc:"过滤条件"`
 }
 
 type OrgListRes struct {
@@ -91,7 +86,7 @@ type OrgUpdateData struct {
 type OrgUpdateReq struct {
 	g.Meta `path:"/org/update" method:"post" tags:"平台后台/机构管理/机构" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	OrgUpdateDeleteFilter
+	Filter OrgFilter `json:"filter" dc:"过滤条件"`
 	OrgUpdateData
 }
 
@@ -101,7 +96,7 @@ type OrgUpdateReq struct {
 type OrgDeleteReq struct {
 	g.Meta `path:"/org/del" method:"post" tags:"平台后台/机构管理/机构" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	OrgUpdateDeleteFilter
+	Filter OrgFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

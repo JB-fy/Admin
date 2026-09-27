@@ -129,9 +129,9 @@ func (controllerThis *Upload) Create(ctx context.Context, req *apiUpload.UploadC
 // 修改
 func (controllerThis *Upload) Update(ctx context.Context, req *apiUpload.UploadUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.UploadUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.UploadUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -151,7 +151,11 @@ func (controllerThis *Upload) Update(ctx context.Context, req *apiUpload.UploadU
 // 删除
 func (controllerThis *Upload) Delete(ctx context.Context, req *apiUpload.UploadDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.UploadUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/

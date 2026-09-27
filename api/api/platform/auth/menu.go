@@ -31,7 +31,7 @@ type MenuInfo struct {
 	Children  []MenuInfo  `json:"children" dc:"子级列表"`
 }
 
-type MenuListFilter struct {
+type MenuFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -48,17 +48,12 @@ type MenuListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type MenuUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type MenuListReq struct {
 	g.Meta `path:"/menu/list" method:"post" tags:"平台后台/权限管理/菜单" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter MenuListFilter `json:"filter" dc:"过滤条件"`
+	Filter MenuFilter `json:"filter" dc:"过滤条件"`
 }
 
 type MenuListRes struct {
@@ -117,7 +112,7 @@ type MenuUpdateData struct {
 type MenuUpdateReq struct {
 	g.Meta `path:"/menu/update" method:"post" tags:"平台后台/权限管理/菜单" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	MenuUpdateDeleteFilter
+	Filter MenuFilter `json:"filter" dc:"过滤条件"`
 	MenuUpdateData
 }
 
@@ -127,7 +122,7 @@ type MenuUpdateReq struct {
 type MenuDeleteReq struct {
 	g.Meta `path:"/menu/del" method:"post" tags:"平台后台/权限管理/菜单" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	MenuUpdateDeleteFilter
+	Filter MenuFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/
@@ -137,7 +132,7 @@ type MenuTreeReq struct {
 	g.Meta `path:"/menu/tree" method:"post" tags:"平台后台/权限管理/菜单" sm:"列表（树状）"`
 	api.CommonPlatformHeaderReq
 	api.CommonInfoReq
-	Filter MenuListFilter `json:"filter" dc:"过滤条件"`
+	Filter MenuFilter `json:"filter" dc:"过滤条件"`
 }
 
 type MenuTreeRes struct {

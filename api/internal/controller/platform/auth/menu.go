@@ -132,9 +132,9 @@ func (controllerThis *Menu) Create(ctx context.Context, req *apiAuth.MenuCreateR
 // 修改
 func (controllerThis *Menu) Update(ctx context.Context, req *apiAuth.MenuUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.MenuUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.MenuUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -154,7 +154,11 @@ func (controllerThis *Menu) Update(ctx context.Context, req *apiAuth.MenuUpdateR
 // 删除
 func (controllerThis *Menu) Delete(ctx context.Context, req *apiAuth.MenuDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.MenuUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/

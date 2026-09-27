@@ -155,9 +155,9 @@ func (controllerThis *Admin) Create(ctx context.Context, req *apiAdmin.AdminCrea
 // 修改
 func (controllerThis *Admin) Update(ctx context.Context, req *apiAdmin.AdminUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.AdminUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.AdminUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -191,7 +191,11 @@ func (controllerThis *Admin) Update(ctx context.Context, req *apiAdmin.AdminUpda
 // 删除
 func (controllerThis *Admin) Delete(ctx context.Context, req *apiAdmin.AdminDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.AdminUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	filter[`platform_update_delete`] = `` //不允许删除平台超级管理员 或 只允许删除机构超级管理员
 	/**--------参数处理 结束--------**/
 

@@ -28,7 +28,7 @@ type AdminInfo struct {
 	SceneName *string     `json:"scene_name,omitempty" dc:"场景"`
 }
 
-type AdminListFilter struct {
+type AdminFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -49,17 +49,12 @@ type AdminListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type AdminUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type AdminListReq struct {
 	g.Meta `path:"/admin/list" method:"post" tags:"机构后台/权限管理/管理员" sm:"列表"`
 	api.CommonOrgHeaderReq
 	api.CommonListReq
-	Filter AdminListFilter `json:"filter" dc:"过滤条件"`
+	Filter AdminFilter `json:"filter" dc:"过滤条件"`
 }
 
 type AdminListRes struct {
@@ -126,7 +121,7 @@ type AdminUpdateData struct {
 type AdminUpdateReq struct {
 	g.Meta `path:"/admin/update" method:"post" tags:"机构后台/权限管理/管理员" sm:"修改"`
 	api.CommonOrgHeaderReq
-	AdminUpdateDeleteFilter
+	Filter AdminFilter `json:"filter" dc:"过滤条件"`
 	AdminUpdateData
 }
 
@@ -136,7 +131,7 @@ type AdminUpdateReq struct {
 type AdminDeleteReq struct {
 	g.Meta `path:"/admin/del" method:"post" tags:"机构后台/权限管理/管理员" sm:"删除"`
 	api.CommonOrgHeaderReq
-	AdminUpdateDeleteFilter
+	Filter AdminFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

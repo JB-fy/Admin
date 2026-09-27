@@ -28,7 +28,7 @@ type PkgInfo struct {
 	AppName     *string     `json:"app_name,omitempty" dc:"APP"`
 }
 
-type PkgListFilter struct {
+type PkgFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -44,17 +44,12 @@ type PkgListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type PkgUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type PkgListReq struct {
 	g.Meta `path:"/pkg/list" method:"post" tags:"平台后台/系统管理/APP管理/安装包" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter PkgListFilter `json:"filter" dc:"过滤条件"`
+	Filter PkgFilter `json:"filter" dc:"过滤条件"`
 }
 
 type PkgListRes struct {
@@ -119,7 +114,7 @@ type PkgUpdateData struct {
 type PkgUpdateReq struct {
 	g.Meta `path:"/pkg/update" method:"post" tags:"平台后台/系统管理/APP管理/安装包" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	PkgUpdateDeleteFilter
+	Filter PkgFilter `json:"filter" dc:"过滤条件"`
 	PkgUpdateData
 }
 
@@ -129,7 +124,7 @@ type PkgUpdateReq struct {
 type PkgDeleteReq struct {
 	g.Meta `path:"/pkg/del" method:"post" tags:"平台后台/系统管理/APP管理/安装包" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	PkgUpdateDeleteFilter
+	Filter PkgFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

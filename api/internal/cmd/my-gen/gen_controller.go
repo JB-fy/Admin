@@ -326,10 +326,10 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Create(ctx context.Context, re
 // 修改
 func (controllerThis *` + tpl.TableCaseCamel + `) Update(ctx context.Context, req *api` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `UpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.` + tpl.TableCaseCamel + `UpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.` + tpl.TableCaseCamel + `UpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
 	` + strings.Join(append(controller.update, ``), `
-	`) + `if len(data) == 0 {
+	`) + `if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ` + "``" + `)
 		return
 	}` + loginFilterStr + `
@@ -357,7 +357,11 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Update(ctx context.Context, re
 // 删除
 func (controllerThis *` + tpl.TableCaseCamel + `) Delete(ctx context.Context, req *api` + tpl.ModuleDirCaseCamel + `.` + tpl.TableCaseCamel + `DeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.` + tpl.TableCaseCamel + `UpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})` + loginFilterStr + `
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ` + "``" + `)
+		return
+	}` + loginFilterStr + `
 	/**--------参数处理 结束--------**/
 `
 		if tpl.Option.IsAuthAction {

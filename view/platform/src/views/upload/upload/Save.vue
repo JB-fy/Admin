@@ -134,7 +134,8 @@ const saveForm = reactive({
             uploadConfig = { ...uploadConfig, ...param['upload_config_' + param.upload_type] }
             param.upload_config = Object.keys(uploadConfig).length > 0 ? JSON.stringify(uploadConfig) : ''
             try {
-                if (param?.id) {
+                if (param.id) {
+                    param.filter = { id: param.id }
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/upload/upload/update', param, true)
                 } else {
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/upload/upload/create', param, true)

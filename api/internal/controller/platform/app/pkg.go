@@ -129,9 +129,9 @@ func (controllerThis *Pkg) Create(ctx context.Context, req *apiApp.PkgCreateReq)
 // 修改
 func (controllerThis *Pkg) Update(ctx context.Context, req *apiApp.PkgUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.PkgUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
 	data := gconv.Map(req.PkgUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
-	if len(data) == 0 {
+	if len(filter) == 0 || len(data) == 0 {
 		err = utils.NewErrorCode(ctx, 89999999, ``)
 		return
 	}
@@ -151,7 +151,11 @@ func (controllerThis *Pkg) Update(ctx context.Context, req *apiApp.PkgUpdateReq)
 // 删除
 func (controllerThis *Pkg) Delete(ctx context.Context, req *apiApp.PkgDeleteReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
-	filter := gconv.Map(req.PkgUpdateDeleteFilter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	filter := gconv.Map(req.Filter, gconv.MapOption{Deep: true, OmitEmpty: true})
+	if len(filter) == 0 {
+		err = utils.NewErrorCode(ctx, 89999999, ``)
+		return
+	}
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/

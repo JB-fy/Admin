@@ -287,7 +287,7 @@ const handleEditCopy = (id: number, type: string = 'edit') => {
 } */
 //更新
 const handleUpdate = async (id: number | number[], param: { [propName: string]: any }) => {
-    param[Array.isArray(id) ? 'id_arr' : 'id'] = id
+    param.filter = { [Array.isArray(id) ? 'id_arr' : 'id']: id }
     await request(t('config.VITE_HTTP_API_PREFIX') + '/users/users/update', param, true)
 }
 

@@ -210,7 +210,7 @@ const handleDelete = (id: string | string[]) => {
         beforeClose: (action: Action, instance: MessageBoxState, done: Function) => {
             if (action == 'confirm') {
                 instance.confirmButtonLoading = true
-                request(t('config.VITE_HTTP_API_PREFIX') + '/app/app/del', { [Array.isArray(id) ? 'id_arr' : 'id']: id }, true)
+                request(t('config.VITE_HTTP_API_PREFIX') + '/app/app/del', { filter: { [Array.isArray(id) ? 'id_arr' : 'id']: id } }, true)
                     .then(() => (table.data = table.data.filter((rowData: any) => (Array.isArray(id) ? !id.includes(rowData.id) : rowData.id != id))) /* getList() */, done())
                     .finally(() => (instance.confirmButtonLoading = false))
             } else {
@@ -221,7 +221,7 @@ const handleDelete = (id: string | string[]) => {
 }
 //更新
 const handleUpdate = async (id: string | string[], param: { [propName: string]: any }) => {
-    param[Array.isArray(id) ? 'id_arr' : 'id'] = id
+    param.filter = { [Array.isArray(id) ? 'id_arr' : 'id']: id }
     await request(t('config.VITE_HTTP_API_PREFIX') + '/app/app/update', param, true)
 }
 

@@ -202,7 +202,8 @@ const saveForm = reactive({
             const param = removeEmptyOfObj(saveForm.data)` + strings.Join(append([]string{``}, viewSave.paramHandle...), `
             `) + `
             try {
-                if (param?.id) {
+                if (param.id) {
+                    param.filter = { id: param.id }
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/` + tpl.ModuleDirCaseKebab + `/` + tpl.TableCaseKebab + `/update', param, true)
                 } else {
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/` + tpl.ModuleDirCaseKebab + `/` + tpl.TableCaseKebab + `/create', param, true)

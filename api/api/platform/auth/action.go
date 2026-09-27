@@ -20,7 +20,7 @@ type ActionInfo struct {
 	CreatedAt  *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type ActionListFilter struct {
+type ActionFilter struct {
 	Id             string      `json:"id,omitempty" v:"max-length:30" dc:"ID"`
 	IdArr          []string    `json:"id_arr,omitempty" v:"distinct|foreach|length:1,30" dc:"ID数组"`
 	ExcId          string      `json:"exc_id,omitempty" v:"max-length:30" dc:"排除ID"`
@@ -34,18 +34,13 @@ type ActionListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type ActionUpdateDeleteFilter struct {
-	Id    string   `json:"id,omitempty" v:"required-without:IdArr|length:1,30" dc:"ID"`
-	IdArr []string `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|length:1,30" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type ActionListReq struct {
 	g.Meta `path:"/action/list" method:"post" tags:"平台后台/权限管理/操作" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Sort   string           `json:"sort" default:"created_at DESC" dc:"排序"`
-	Filter ActionListFilter `json:"filter" dc:"过滤条件"`
+	Sort   string       `json:"sort" default:"created_at DESC" dc:"排序"`
+	Filter ActionFilter `json:"filter" dc:"过滤条件"`
 }
 
 type ActionListRes struct {
@@ -97,7 +92,7 @@ type ActionUpdateData struct {
 type ActionUpdateReq struct {
 	g.Meta `path:"/action/update" method:"post" tags:"平台后台/权限管理/操作" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	ActionUpdateDeleteFilter
+	Filter ActionFilter `json:"filter" dc:"过滤条件"`
 	ActionUpdateData
 }
 
@@ -107,7 +102,7 @@ type ActionUpdateReq struct {
 type ActionDeleteReq struct {
 	g.Meta `path:"/action/del" method:"post" tags:"平台后台/权限管理/操作" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	ActionUpdateDeleteFilter
+	Filter ActionFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

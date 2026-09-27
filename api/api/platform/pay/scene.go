@@ -19,7 +19,7 @@ type SceneInfo struct {
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type SceneListFilter struct {
+type SceneFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -32,17 +32,12 @@ type SceneListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type SceneUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type SceneListReq struct {
 	g.Meta `path:"/scene/list" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付场景" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter SceneListFilter `json:"filter" dc:"过滤条件"`
+	Filter SceneFilter `json:"filter" dc:"过滤条件"`
 }
 
 type SceneListRes struct {
@@ -91,7 +86,7 @@ type SceneUpdateData struct {
 type SceneUpdateReq struct {
 	g.Meta `path:"/scene/update" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付场景" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	SceneUpdateDeleteFilter
+	Filter SceneFilter `json:"filter" dc:"过滤条件"`
 	SceneUpdateData
 }
 
@@ -101,7 +96,7 @@ type SceneUpdateReq struct {
 type SceneDeleteReq struct {
 	g.Meta `path:"/scene/del" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付场景" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	SceneUpdateDeleteFilter
+	Filter SceneFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

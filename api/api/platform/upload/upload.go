@@ -20,7 +20,7 @@ type UploadInfo struct {
 	CreatedAt    *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type UploadListFilter struct {
+type UploadFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -33,17 +33,12 @@ type UploadListFilter struct {
 	IsDefault      *uint       `json:"is_default,omitempty" v:"in:0,1" dc:"默认：0否 1是"`
 }
 
-type UploadUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type UploadListReq struct {
 	g.Meta `path:"/upload/list" method:"post" tags:"平台后台/系统管理/配置中心/上传配置" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter UploadListFilter `json:"filter" dc:"过滤条件"`
+	Filter UploadFilter `json:"filter" dc:"过滤条件"`
 }
 
 type UploadListRes struct {
@@ -94,7 +89,7 @@ type UploadUpdateData struct {
 type UploadUpdateReq struct {
 	g.Meta `path:"/upload/update" method:"post" tags:"平台后台/系统管理/配置中心/上传配置" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	UploadUpdateDeleteFilter
+	Filter UploadFilter `json:"filter" dc:"过滤条件"`
 	UploadUpdateData
 }
 
@@ -104,7 +99,7 @@ type UploadUpdateReq struct {
 type UploadDeleteReq struct {
 	g.Meta `path:"/upload/del" method:"post" tags:"平台后台/系统管理/配置中心/上传配置" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	UploadUpdateDeleteFilter
+	Filter UploadFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

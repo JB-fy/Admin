@@ -20,7 +20,7 @@ type AppInfo struct {
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type AppListFilter struct {
+type AppFilter struct {
 	Id             string      `json:"id,omitempty" v:"max-length:15" dc:"ID"`
 	IdArr          []string    `json:"id_arr,omitempty" v:"distinct|foreach|length:1,15" dc:"ID数组"`
 	ExcId          string      `json:"exc_id,omitempty" v:"max-length:15" dc:"排除ID"`
@@ -33,17 +33,12 @@ type AppListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type AppUpdateDeleteFilter struct {
-	Id    string   `json:"id,omitempty" v:"required-without:IdArr|length:1,15" dc:"ID"`
-	IdArr []string `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|length:1,15" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type AppListReq struct {
 	g.Meta `path:"/app/list" method:"post" tags:"平台后台/系统管理/APP管理/APP" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter AppListFilter `json:"filter" dc:"过滤条件"`
+	Filter AppFilter `json:"filter" dc:"过滤条件"`
 }
 
 type AppListRes struct {
@@ -95,7 +90,7 @@ type AppUpdateData struct {
 type AppUpdateReq struct {
 	g.Meta `path:"/app/update" method:"post" tags:"平台后台/系统管理/APP管理/APP" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	AppUpdateDeleteFilter
+	Filter AppFilter `json:"filter" dc:"过滤条件"`
 	AppUpdateData
 }
 
@@ -105,7 +100,7 @@ type AppUpdateReq struct {
 type AppDeleteReq struct {
 	g.Meta `path:"/app/del" method:"post" tags:"平台后台/系统管理/APP管理/APP" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	AppUpdateDeleteFilter
+	Filter AppFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/

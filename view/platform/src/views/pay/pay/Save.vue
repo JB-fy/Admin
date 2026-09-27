@@ -117,7 +117,8 @@ const saveForm = reactive({
             payConfig = { ...payConfig, ...param['pay_config_' + param.pay_type] }
             param.pay_config = Object.keys(payConfig).length > 0 ? JSON.stringify(payConfig) : ''
             try {
-                if (param?.id) {
+                if (param.id) {
+                    param.filter = { id: param.id }
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/pay/pay/update', param, true)
                 } else {
                     await request(t('config.VITE_HTTP_API_PREFIX') + '/pay/pay/create', param, true)

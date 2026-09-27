@@ -32,7 +32,7 @@ type UsersInfo struct {
 	CreatedAt      *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
 
-type UsersListFilter struct {
+type UsersFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -56,17 +56,12 @@ type UsersListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type UsersUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type UsersListReq struct {
 	g.Meta `path:"/users/list" method:"post" tags:"平台后台/用户管理/用户" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter UsersListFilter `json:"filter" dc:"过滤条件"`
+	Filter UsersFilter `json:"filter" dc:"过滤条件"`
 }
 
 type UsersListRes struct {
@@ -114,7 +109,7 @@ type UsersUpdateData struct {
 type UsersUpdateReq struct {
 	g.Meta `path:"/users/update" method:"post" tags:"平台后台/用户管理/用户" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	UsersUpdateDeleteFilter
+	Filter UsersFilter `json:"filter" dc:"过滤条件"`
 	UsersUpdateData
 }
 

@@ -26,7 +26,7 @@ type ChannelInfo struct {
 	PayName     *string     `json:"pay_name,omitempty" dc:"支付"`
 }
 
-type ChannelListFilter struct {
+type ChannelFilter struct {
 	Id             *uint       `json:"id,omitempty" v:"between:1,4294967295" dc:"ID"`
 	IdArr          []uint      `json:"id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"ID数组"`
 	ExcId          *uint       `json:"exc_id,omitempty" v:"between:1,4294967295" dc:"排除ID"`
@@ -42,17 +42,12 @@ type ChannelListFilter struct {
 	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
-type ChannelUpdateDeleteFilter struct {
-	Id    uint   `json:"id,omitempty" v:"required-without:IdArr|between:1,4294967295" dc:"ID"`
-	IdArr []uint `json:"id_arr,omitempty" v:"required-without:Id|distinct|foreach|between:1,4294967295" dc:"ID数组"`
-}
-
 /*--------列表 开始--------*/
 type ChannelListReq struct {
 	g.Meta `path:"/channel/list" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付通道" sm:"列表"`
 	api.CommonPlatformHeaderReq
 	api.CommonListReq
-	Filter ChannelListFilter `json:"filter" dc:"过滤条件"`
+	Filter ChannelFilter `json:"filter" dc:"过滤条件"`
 }
 
 type ChannelListRes struct {
@@ -111,7 +106,7 @@ type ChannelUpdateData struct {
 type ChannelUpdateReq struct {
 	g.Meta `path:"/channel/update" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付通道" sm:"修改"`
 	api.CommonPlatformHeaderReq
-	ChannelUpdateDeleteFilter
+	Filter ChannelFilter `json:"filter" dc:"过滤条件"`
 	ChannelUpdateData
 }
 
@@ -121,7 +116,7 @@ type ChannelUpdateReq struct {
 type ChannelDeleteReq struct {
 	g.Meta `path:"/channel/del" method:"post" tags:"平台后台/系统管理/配置中心/支付管理/支付通道" sm:"删除"`
 	api.CommonPlatformHeaderReq
-	ChannelUpdateDeleteFilter
+	Filter ChannelFilter `json:"filter" dc:"过滤条件"`
 }
 
 /*--------删除 结束--------*/
