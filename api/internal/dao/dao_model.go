@@ -169,35 +169,12 @@ func (daoModelThis *DaoModel) SetIdArr(idOrFilterOpt ...any) *DaoModel {
 		return daoModelThis
 	}
 	daoModelThis.IdArr = nil
-	if filter, ok := idOrFilterOpt[0].(g.Map); ok {
+	if filter, ok := idOrFilterOpt[0].(map[string]any); ok {
 		daoModelThis.Filters(filter)
 		if len(filter) == 1 {
-			if id, ok := filter[`id`]; ok {
-				if idVar := gvar.New(id); idVar.IsSlice() {
-					for _, id := range idVar.Slice() {
-						daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
-					}
-				} else {
-					daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
-				}
-			} else if idArr, ok := filter[`id_arr`]; ok {
-				for _, id := range gconv.SliceAny(idArr) {
-					daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
-				}
-			} else if idArr, ok := filter[`idArr`]; ok {
-				for _, id := range gconv.SliceAny(idArr) {
-					daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
-				}
-			} else {
-				idField := daoModelThis.dao.ParseId(daoModelThis)
-				id, ok := filter[idField]
-				if !ok {
-					if strings.Index(idField, daoModelThis.DbTable+`.`) == 0 {
-						idField = strings.Replace(idField, daoModelThis.DbTable+`.`, ``, 1)
-						id, ok = filter[idField]
-					}
-				}
-				if ok {
+			idField := daoModelThis.dao.ParseId(daoModelThis)
+			for _, field := range []string{`id`, `id_arr`, `idArr`, idField, strings.TrimPrefix(idField, daoModelThis.DbTable+`.`)} {
+				if id, ok := filter[field]; ok {
 					if idVar := gvar.New(id); idVar.IsSlice() {
 						for _, id := range idVar.Slice() {
 							daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
@@ -205,6 +182,7 @@ func (daoModelThis *DaoModel) SetIdArr(idOrFilterOpt ...any) *DaoModel {
 					} else {
 						daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
 					}
+					break
 				}
 			}
 		}
