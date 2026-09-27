@@ -171,8 +171,8 @@ func (daoModelThis *DaoModel) SetIdArr(idOrFilterOpt ...any) *DaoModel {
 			if len(idOrFilter) == 1 {
 				idField := daoModelThis.dao.ParseId(daoModelThis)
 				for _, field := range []string{`id`, `id_arr`, `idArr`, idField, strings.TrimPrefix(idField, daoModelThis.DbTable+`.`)} {
-					if id, ok := idOrFilter[field]; ok {
-						if idVar := gvar.New(id); idVar.IsSlice() {
+					if value, ok := idOrFilter[field]; ok {
+						if idVar := gvar.New(value); idVar.IsSlice() {
 							for _, id := range idVar.Slice() {
 								daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
 							}
