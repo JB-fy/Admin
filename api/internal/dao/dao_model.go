@@ -188,17 +188,16 @@ func (daoModelThis *DaoModel) SetIdArr(idOrFilterOpt ...any) *DaoModel {
 		}
 		if len(daoModelThis.IdArr) == 0 {
 			daoModelThis.IdArr, _ = daoModelThis.cloneModel().Master().Distinct().Array(daoModelThis.dao.ParseId(daoModelThis))
-			return daoModelThis
+		}
+		return daoModelThis
+	}
+	daoModelThis.FilterPri(idOrFilterOpt[0])
+	if idVar := gvar.New(idOrFilterOpt[0]); idVar.IsSlice() {
+		for _, id := range idVar.Slice() {
+			daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
 		}
 	} else {
-		daoModelThis.FilterPri(idOrFilterOpt[0])
-		if idVar := gvar.New(idOrFilterOpt[0]); idVar.IsSlice() {
-			for _, id := range idVar.Slice() {
-				daoModelThis.IdArr = append(daoModelThis.IdArr, gvar.New(id))
-			}
-		} else {
-			daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
-		}
+		daoModelThis.IdArr = append(daoModelThis.IdArr, idVar)
 	}
 	return daoModelThis
 }
