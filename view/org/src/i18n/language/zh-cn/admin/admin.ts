@@ -14,10 +14,7 @@ export default {
         is_stop: '停用',
     },
     status: {
-        admin_type: [
-            { value: 0, label: '平台' },
-            { value: 10, label: '机构' },
-        ],
+        admin_type: [{ value: 0, label: '默认' }],
     },
     tip: {
         login_name_prefix: '。子账号使用时（如登录，密码找回）需包含前缀字符',
