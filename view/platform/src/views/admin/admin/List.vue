@@ -23,7 +23,7 @@ const table = reactive({
                         <el-checkbox
                             model-value={table.data.length ? allChecked : false}
                             indeterminate={someChecked && !allChecked}
-                            onChange={(val: boolean) => table.data.forEach((item: any) => (item.scene_id == `platform` && item.is_super == 1) || (item.scene_id == `org` && item.is_super == 0) || (item.checked = val))}
+                            onChange={(val: boolean) => table.data.forEach((item: any) => item.is_super == (item.scene_id == `platform` ? 1 : 0) || (item.checked = val))}
                         />
                     </div>,
                     <div>{t('common.name.id')}</div>,
@@ -31,12 +31,7 @@ const table = reactive({
             },
             cellRenderer: (props: any): any => {
                 return [
-                    <el-checkbox
-                        class="id-checkbox"
-                        model-value={props.rowData.checked ? true : false}
-                        disabled={(props.rowData.scene_id == `platform` && props.rowData.is_super == 1) || (props.rowData.scene_id == `org` && props.rowData.is_super == 0)}
-                        onChange={(val: boolean) => (props.rowData.checked = val)}
-                    />,
+                    <el-checkbox class="id-checkbox" model-value={props.rowData.checked ? true : false} disabled={props.rowData.is_super == (props.rowData.scene_id == `platform` ? 1 : 0)} onChange={(val: boolean) => (props.rowData.checked = val)} />,
                     <div>{props.rowData.id}</div>,
                 ]
             },
@@ -90,6 +85,33 @@ const table = reactive({
             width: 150,
         },
         {
+            dataKey: 'auth_type',
+            title: t('admin.admin.name.auth_type'),
+            key: 'auth_type',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.auth_type') as { value: any; label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.auth_type)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'openid',
+            title: t('admin.admin.name.openid'),
+            key: 'openid',
+            align: 'center',
+            width: 150,
+        },
+        {
+            dataKey: 'unionid',
+            title: t('admin.admin.name.unionid'),
+            key: 'unionid',
+            align: 'center',
+            width: 150,
+        },
+        {
             dataKey: 'nickname',
             title: t('admin.admin.name.nickname'),
             key: 'nickname',
@@ -119,6 +141,35 @@ const table = reactive({
             },
         },
         {
+            dataKey: 'gender',
+            title: t('admin.admin.name.gender'),
+            key: 'gender',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.gender') as { value: any; label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.gender)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'birthday',
+            title: t('admin.admin.name.birthday'),
+            key: 'birthday',
+            align: 'center',
+            width: 100,
+            sortable: true,
+        },
+        {
+            dataKey: 'address',
+            title: t('admin.admin.name.address'),
+            key: 'address',
+            align: 'center',
+            width: 200,
+            hidden: true,
+        },
+        {
             dataKey: 'is_super',
             title: t('admin.admin.name.is_super'),
             key: 'is_super',
@@ -142,6 +193,87 @@ const table = reactive({
             },
         },
         {
+            dataKey: 'id_card_no',
+            title: t('admin.admin.name.id_card_no'),
+            key: 'id_card_no',
+            align: 'center',
+            width: 150,
+        },
+        {
+            dataKey: 'id_card_name',
+            title: t('admin.admin.name.id_card_name'),
+            key: 'id_card_name',
+            align: 'center',
+            width: 150,
+            cellRenderer: (props: any): any => {
+                if (!authAction.isUpdate) {
+                    return [
+                        <el-text line-clamp="2" title={props.rowData.id_card_name}>
+                            {props.rowData.id_card_name}
+                        </el-text>,
+                    ]
+                }
+                if (!props.rowData?.editIdCardName?.isEdit) {
+                    return [
+                        <el-text class="inline-edit" type="primary" line-clamp="2" title={props.rowData.id_card_name} onClick={() => (props.rowData.editIdCardName = { isEdit: true, oldValue: props.rowData.id_card_name })}>
+                            {props.rowData.id_card_name}
+                        </el-text>,
+                    ]
+                }
+                let currentRef: any
+                return [
+                    <el-input
+                        ref={(el: any) => (el?.focus(), (currentRef = el))}
+                        v-model={props.rowData.id_card_name}
+                        placeholder={t('admin.admin.name.id_card_name')}
+                        maxlength={30}
+                        show-word-limit={true}
+                        onBlur={() => {
+                            props.rowData.editIdCardName.isEdit = false
+                            if (props.rowData.id_card_name == props.rowData.editIdCardName.oldValue) {
+                                return
+                            }
+                            if (!props.rowData.id_card_name) {
+                                props.rowData.id_card_name = props.rowData.editIdCardName.oldValue
+                                return
+                            }
+                            handleUpdate(props.rowData.id, { id_card_name: props.rowData.id_card_name }).catch(() => (props.rowData.id_card_name = props.rowData.editIdCardName.oldValue))
+                        }}
+                        onKeydown={(event: any) => [13].includes(event.keyCode) && currentRef?.blur()} //13：Enter键 27：Esc键 32：空格键
+                    />,
+                ]
+            },
+        },
+        {
+            dataKey: 'id_card_gender',
+            title: t('admin.admin.name.id_card_gender'),
+            key: 'id_card_gender',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.id_card_gender') as { value: any; label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.id_card_gender)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'id_card_birthday',
+            title: t('admin.admin.name.id_card_birthday'),
+            key: 'id_card_birthday',
+            align: 'center',
+            width: 100,
+            sortable: true,
+        },
+        {
+            dataKey: 'id_card_address',
+            title: t('admin.admin.name.id_card_address'),
+            key: 'id_card_address',
+            align: 'center',
+            width: 200,
+            hidden: true,
+        },
+        {
             dataKey: 'is_stop',
             title: t('admin.admin.name.is_stop'),
             key: 'is_stop',
@@ -157,7 +289,7 @@ const table = reactive({
                         active-text={statusList[1].label}
                         inactive-text={statusList[0].label}
                         inline-prompt={true}
-                        disabled={!authAction.isUpdate || (props.rowData.scene_id == `platform` && props.rowData.is_super == 1) || (props.rowData.scene_id == `org` && props.rowData.is_super == 0)}
+                        disabled={!authAction.isUpdate || props.rowData.is_super == (props.rowData.scene_id == `platform` ? 1 : 0)}
                         onChange={(val: any) => handleUpdate(props.rowData.id, { is_stop: val }).then(() => (props.rowData.is_stop = val))}
                         style="--el-switch-on-color: var(--el-color-danger); --el-switch-off-color: var(--el-color-success);"
                     />,
@@ -188,7 +320,7 @@ const table = reactive({
             fixed: 'right',
             hidden: !(authAction.isCreate || authAction.isUpdate || authAction.isDelete),
             cellRenderer: (props: any): any => {
-                if ((props.rowData.scene_id == `platform` && props.rowData.is_super == 1) || (props.rowData.scene_id == `org` && props.rowData.is_super == 0)) {
+                if (props.rowData.is_super == (props.rowData.scene_id == `platform` ? 1 : 0)) {
                     return
                 }
                 let vNode: any = []

@@ -189,6 +189,11 @@ func (daoThis *privacyDao) ParseInsert(insert map[string]any, daoModel *daoIndex
 				daoModel.SaveData[daoThis.Columns().Salt] = salt
 				password = gmd5.MustEncrypt(password + salt)
 				daoModel.SaveData[k] = password
+			case daoThis.Columns().IdCardBirthday:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
 			default:
 				if daoThis.Contains(k) {
 					daoModel.SaveData[k] = v
@@ -240,6 +245,11 @@ func (daoThis *privacyDao) ParseUpdate(update map[string]any, daoModel *daoIndex
 				daoModel.SaveData[daoThis.Columns().Salt] = salt
 				password = gmd5.MustEncrypt(password + salt)
 				daoModel.SaveData[k] = password
+			case daoThis.Columns().IdCardBirthday:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
 			default:
 				if daoThis.Contains(k) {
 					daoModel.SaveData[k] = v
@@ -336,6 +346,10 @@ func (daoThis *privacyDao) ParseOrder(order []string, daoModel *daoIndex.DaoMode
 			switch k {
 			case `id`:
 				m = m.Order(daoModel.DbTable + `.` + daoThis.Columns().AdminId + strings.TrimPrefix(v, k))
+			case daoThis.Columns().IdCardBirthday:
+				m = m.Order(daoModel.DbTable + `.` + v)
+				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().CreatedAt)
+				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().AdminId)
 			case daoThis.Columns().UpdatedAt:
 				m = m.Order(daoModel.DbTable + `.` + v)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().AdminId)

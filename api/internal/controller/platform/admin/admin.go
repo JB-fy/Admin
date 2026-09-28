@@ -23,7 +23,7 @@ type Admin struct {
 }
 
 func NewAdmin() *Admin {
-	field := slices.Clone(append(daoAdmin.Admin.ColumnArr(), `id`, `label`))
+	field := slices.Clone(append(daoAdmin.Admin.ColumnArr(), `id`, `label`, daoAdmin.Privacy.Columns().IdCardNo, daoAdmin.Privacy.Columns().IdCardName, daoAdmin.Privacy.Columns().IdCardGender, daoAdmin.Privacy.Columns().IdCardBirthday, daoAdmin.Privacy.Columns().IdCardAddress))
 	appendFieldOfList := []string{daoAuth.Scene.Columns().SceneName, `rel_name`}
 	appendFieldOfInfo := []string{`role_id_arr`}
 	return &Admin{

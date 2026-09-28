@@ -95,6 +95,10 @@ func (daoThis *adminDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 				}
 			case `label`:
 				m = m.Where(m.Builder().WhereLike(daoModel.DbTable+`.`+daoThis.Columns().Phone, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Email, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Account, `%`+gconv.String(v)+`%`).WhereOrLike(daoModel.DbTable+`.`+daoThis.Columns().Nickname, `%`+gconv.String(v)+`%`))
+			case Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday:
+				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
+				m = m.Where(tablePrivacy+`.`+k, v)
 			case daoAuth.RoleRelOfAdmin.Columns().RoleId:
 				tableAuthRoleRelOfAdmin := daoAuth.RoleRelOfAdmin.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(tableAuthRoleRelOfAdmin, daoModel))
@@ -105,7 +109,7 @@ func (daoThis *adminDao) ParseFilter(filter map[string]any, daoModel *daoIndex.D
 				m = m.WhereLTE(daoModel.DbTable+`.`+daoThis.Columns().CreatedAt, v)
 			case `platform_update_delete`:
 				m = m.Where(m.Builder().Where(m.Builder().Where(daoModel.DbTable+`.`+daoThis.Columns().SceneId, consts.SCENE_ID_PLATFORM).Where(daoModel.DbTable+`.`+daoThis.Columns().IsSuper, 0)).
-					WhereOr(m.Builder().Where(daoModel.DbTable+`.`+daoThis.Columns().SceneId, consts.SCENE_ID_ORG).Where(daoModel.DbTable+`.`+daoThis.Columns().IsSuper, 1)))
+					WhereOr(m.Builder().Where(daoModel.DbTable+`.`+daoThis.Columns().SceneId, []string{consts.SCENE_ID_APP, consts.SCENE_ID_ORG}).Where(daoModel.DbTable+`.`+daoThis.Columns().IsSuper, 1)))
 			default:
 				if daoThis.Contains(k) {
 					m = m.Where(daoModel.DbTable+`.`+k, v)
@@ -136,7 +140,7 @@ func (daoThis *adminDao) ParseField(field []string, fieldWithParam map[string]an
 				tableAuthScene := daoAuth.Scene.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(tableAuthScene, daoModel))
 				m = m.Fields(tableAuthScene + `.` + v)
-			case Privacy.Columns().Password, Privacy.Columns().Salt:
+			case Privacy.Columns().Password, Privacy.Columns().Salt, Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday, Privacy.Columns().IdCardAddress:
 				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
 				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
 				m = m.Fields(tablePrivacy + `.` + v)
@@ -180,6 +184,8 @@ func (daoThis *adminDao) HandleAfterField(ctx context.Context, record gdb.Record
 			switch record[daoThis.Columns().SceneId].String() {
 			case consts.SCENE_ID_PLATFORM:
 				relName = `平台`
+			case consts.SCENE_ID_APP:
+				relName = `用户`
 			case consts.SCENE_ID_ORG:
 				// relName, _ = daoOrg.Org.CtxDaoModel(ctx).FilterPri(record[daoThis.Columns().RelId]).ValueStr(daoOrg.Org.Columns().OrgName)
 				info, _ := daoOrg.Org.CacheGetInfo(ctx, record[daoThis.Columns().RelId].Uint())
@@ -239,7 +245,22 @@ func (daoThis *adminDao) ParseInsert(insert map[string]any, daoModel *daoIndex.D
 					v = nil
 				}
 				daoModel.SaveData[k] = v
-			case Privacy.Columns().Password, Privacy.Columns().Salt:
+			case daoThis.Columns().Openid:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case daoThis.Columns().Unionid:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case daoThis.Columns().Birthday:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case Privacy.Columns().Password, Privacy.Columns().Salt, Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday, Privacy.Columns().IdCardAddress:
 				if slices.Contains([]string{``, `0`, `[]`, `{}`}, gconv.String(v)) { //gvar.New(v).IsEmpty()无法验证指针的值是空的数据
 					continue
 				}
@@ -315,7 +336,22 @@ func (daoThis *adminDao) ParseUpdate(update map[string]any, daoModel *daoIndex.D
 					v = nil
 				}
 				daoModel.SaveData[k] = v
-			case Privacy.Columns().Password, Privacy.Columns().Salt:
+			case daoThis.Columns().Openid:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case daoThis.Columns().Unionid:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case daoThis.Columns().Birthday:
+				if gconv.String(v) == `` {
+					v = nil
+				}
+				daoModel.SaveData[k] = v
+			case Privacy.Columns().Password, Privacy.Columns().Salt, Privacy.Columns().IdCardNo, Privacy.Columns().IdCardName, Privacy.Columns().IdCardGender, Privacy.Columns().IdCardBirthday, Privacy.Columns().IdCardAddress:
 				updateData, ok := daoModel.AfterUpdate[`privacy`].(map[string]any)
 				if !ok {
 					updateData = map[string]any{}
@@ -444,6 +480,14 @@ func (daoThis *adminDao) ParseOrder(order []string, daoModel *daoIndex.DaoModel)
 			switch k {
 			case `id`:
 				m = m.Order(daoModel.DbTable + `.` + daoThis.Columns().AdminId + strings.TrimPrefix(v, k))
+			case daoThis.Columns().Birthday:
+				m = m.Order(daoModel.DbTable + `.` + v)
+				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().AdminId)
+			case Privacy.Columns().IdCardBirthday:
+				tablePrivacy := Privacy.ParseDbTable(m.GetCtx())
+				m = m.Handler(daoThis.ParseJoin(tablePrivacy, daoModel))
+				m = m.Order(tablePrivacy + `.` + v)
+				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().AdminId)
 			case daoThis.Columns().UpdatedAt:
 				m = m.Order(daoModel.DbTable + `.` + v)
 				m = m.OrderDesc(daoModel.DbTable + `.` + daoThis.Columns().AdminId)
@@ -510,7 +554,7 @@ func (daoThis *adminDao) GetLoginName(loginName string) string {
 
 func (daoThis *adminDao) GetAdminType(ctx context.Context, sceneId string, relId uint) (adminType uint8, err error) {
 	switch sceneId {
-	case consts.SCENE_ID_PLATFORM:
+	case consts.SCENE_ID_PLATFORM, consts.SCENE_ID_APP:
 		if relId > 0 {
 			err = utils.NewErrorCode(ctx, 89999998, ``)
 			return

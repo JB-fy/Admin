@@ -22,7 +22,13 @@ type Admin struct {
 	Account   any         // 账号
 	Phone     any         // 手机
 	Email     any         // 邮箱
+	AuthType  any         // 授权类型：0默认
+	Openid    any         // openid
+	Unionid   any         // unionid
 	Nickname  any         // 昵称
 	Avatar    any         // 头像
+	Gender    any         // 性别：0未设置 1男 2女
+	Birthday  *gtime.Time // 生日
+	Address   any         // 地址
 	IsSuper   any         // 超管：0否 1是
 }

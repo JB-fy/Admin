@@ -34,8 +34,14 @@ type AdminColumns struct {
 	Account   string // 账号
 	Phone     string // 手机
 	Email     string // 邮箱
+	AuthType  string // 授权类型：0默认
+	Openid    string // openid
+	Unionid   string // unionid
 	Nickname  string // 昵称
 	Avatar    string // 头像
+	Gender    string // 性别：0未设置 1男 2女
+	Birthday  string // 生日
+	Address   string // 地址
 	IsSuper   string // 超管：0否 1是
 }
 
@@ -51,8 +57,14 @@ var adminColumns = AdminColumns{
 	Account:   "account",
 	Phone:     "phone",
 	Email:     "email",
+	AuthType:  "auth_type",
+	Openid:    "openid",
+	Unionid:   "unionid",
 	Nickname:  "nickname",
 	Avatar:    "avatar",
+	Gender:    "gender",
+	Birthday:  "birthday",
+	Address:   "address",
 	IsSuper:   "is_super",
 }
 

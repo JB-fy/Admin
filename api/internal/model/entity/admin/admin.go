@@ -20,7 +20,13 @@ type Admin struct {
 	Account   string      `json:"account"   orm:"account"    ` // 账号
 	Phone     string      `json:"phone"     orm:"phone"      ` // 手机
 	Email     string      `json:"email"     orm:"email"      ` // 邮箱
+	AuthType  uint        `json:"authType"  orm:"auth_type"  ` // 授权类型：0默认
+	Openid    string      `json:"openid"    orm:"openid"     ` // openid
+	Unionid   string      `json:"unionid"   orm:"unionid"    ` // unionid
 	Nickname  string      `json:"nickname"  orm:"nickname"   ` // 昵称
 	Avatar    string      `json:"avatar"    orm:"avatar"     ` // 头像
+	Gender    uint        `json:"gender"    orm:"gender"     ` // 性别：0未设置 1男 2女
+	Birthday  *gtime.Time `json:"birthday"  orm:"birthday"   ` // 生日
+	Address   string      `json:"address"   orm:"address"    ` // 地址
 	IsSuper   uint        `json:"isSuper"   orm:"is_super"   ` // 超管：0否 1是
 }

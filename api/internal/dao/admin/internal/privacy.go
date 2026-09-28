@@ -24,20 +24,30 @@ type PrivacyDao struct {
 
 // PrivacyColumns defines and stores column names for the table admin_privacy.
 type PrivacyColumns struct {
-	CreatedAt string // 创建时间
-	UpdatedAt string // 更新时间
-	AdminId   string // 管理员ID
-	Password  string // 密码。md5保存
-	Salt      string // 密码盐
+	CreatedAt      string // 创建时间
+	UpdatedAt      string // 更新时间
+	AdminId        string // 管理员ID
+	Password       string // 密码。md5保存
+	Salt           string // 密码盐
+	IdCardNo       string // 身份证号码
+	IdCardName     string // 身份证姓名
+	IdCardGender   string // 身份证性别：0未设置 1男 2女
+	IdCardBirthday string // 身份证生日
+	IdCardAddress  string // 身份证地址
 }
 
 // privacyColumns holds the columns for the table admin_privacy.
 var privacyColumns = PrivacyColumns{
-	CreatedAt: "created_at",
-	UpdatedAt: "updated_at",
-	AdminId:   "admin_id",
-	Password:  "password",
-	Salt:      "salt",
+	CreatedAt:      "created_at",
+	UpdatedAt:      "updated_at",
+	AdminId:        "admin_id",
+	Password:       "password",
+	Salt:           "salt",
+	IdCardNo:       "id_card_no",
+	IdCardName:     "id_card_name",
+	IdCardGender:   "id_card_gender",
+	IdCardBirthday: "id_card_birthday",
+	IdCardAddress:  "id_card_address",
 }
 
 // NewPrivacyDao creates and returns a new DAO object for table data access.

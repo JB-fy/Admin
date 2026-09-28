@@ -2,7 +2,6 @@ package router
 
 import (
 	"api/internal/controller"
-	controllerIndex "api/internal/controller/app"
 	"api/internal/controller/app/config"
 	"api/internal/controller/app/my"
 	"api/internal/middleware"
@@ -18,7 +17,7 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 		// 无需验证登录身份
 		group.Group(``, func(group *ghttp.RouterGroup) {
 			group.Group(`/login`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewLogin())
+				group.Bind(controller.NewLogin())
 			})
 		})
 
@@ -27,7 +26,7 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 			group.Middleware(middleware.SceneLoginOfUsers(false, `AppToken`))
 
 			group.Group(`/code`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewCode())
+				group.Bind(controller.NewCode())
 			})
 
 			group.Group(`/config`, func(group *ghttp.RouterGroup) {

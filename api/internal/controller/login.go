@@ -9,8 +9,10 @@ import (
 	daoOrg "api/internal/dao/org"
 	"api/internal/utils"
 	"api/internal/utils/jbctx"
+	one_click "api/internal/utils/one-click"
 	"api/internal/utils/token"
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -142,13 +144,11 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 	sceneId := jbctx.GetSceneId(ctx).String()
 	data := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if req.Phone != `` {
-		code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 1) //场景：1注册(手机)
-		if code == `` || code != req.SmsCode {
+		if code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 1); code == `` || code != req.SmsCode { //场景：1注册(手机)
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Phone: req.Phone}).One()
-		if !info.IsEmpty() {
+		if count, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Phone: req.Phone}).Count(); count > 0 {
 			err = utils.NewErrorCode(ctx, 39991000, ``)
 			return
 		}
@@ -156,13 +156,11 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 		data[daoAdmin.Admin.Columns().Nickname] = req.Phone[:3] + strings.Repeat(`*`, len(req.Phone)-7) + req.Phone[len(req.Phone)-4:]
 	}
 	if req.Email != `` {
-		code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 11) //场景：11注册(邮箱)
-		if code == `` || code != req.EmailCode {
+		if code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 11); code == `` || code != req.EmailCode { //场景：11注册(邮箱)
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Email: req.Email}).One()
-		if !info.IsEmpty() {
+		if count, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Email: req.Email}).Count(); count > 0 {
 			err = utils.NewErrorCode(ctx, 39991010, ``)
 			return
 		}
@@ -170,8 +168,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 		data[daoAdmin.Admin.Columns().Nickname], _, _ = strings.Cut(req.Email, `@`)
 	}
 	if req.Account != `` {
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Account: req.Account}).One()
-		if !info.IsEmpty() {
+		if count, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Account: req.Account}).Count(); count > 0 {
 			err = utils.NewErrorCode(ctx, 39991020, ``)
 			return
 		}
@@ -184,44 +181,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 		data[daoAdmin.Privacy.Columns().Password] = req.Password
 	}
 
-	var adminId int64
-	switch sceneId {
-	case consts.SCENE_ID_PLATFORM:
-		switch req.AdminType {
-		case 0: //默认
-			data[daoAdmin.Admin.Columns().IsSuper] = 0                                                                          //不允许注册超级管理员
-			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_platform_def`).Uints() //默认角色
-		default:
-			err = utils.NewErrorCode(ctx, 39999995, ``)
-			return
-		}
-		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
-	case consts.SCENE_ID_ORG:
-		switch req.AdminType {
-		case 0: //默认
-			data[daoAdmin.Admin.Columns().IsSuper] = 1                                                                     //只允许注册超级管理员
-			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_org_def`).Uints() //默认角色
-		default:
-			err = utils.NewErrorCode(ctx, 39999995, ``)
-			return
-		}
-		orgAdminDaoModel := daoAdmin.Admin.CtxDaoModel(ctx)
-		err = orgAdminDaoModel.Transaction(ctx, func(ctx context.Context, tx gdb.TX) (err error) {
-			adminId, err = orgAdminDaoModel.ResetNew().TX(tx).HookInsert(data).InsertAndGetId()
-			if err != nil {
-				return
-			}
-			orgId, err := daoOrg.Org.CtxDaoModel(ctx).HookInsert(g.Map{daoOrg.Org.Columns().OrgName: data[daoAdmin.Admin.Columns().Nickname]}).InsertAndGetId() //创建机构
-			if err != nil {
-				return
-			}
-			_, err = orgAdminDaoModel.ResetNew().TX(tx).SetIdArr(adminId).HookUpdateOne(daoAdmin.Admin.Columns().RelId, orgId).Update() //更新管理员所属机构ID
-			return
-		})
-	default:
-		err = utils.NewErrorCode(ctx, 39999998, ``)
-		return
-	}
+	adminId, err := controllerThis.register(ctx, sceneId, req.AdminType, data)
 	if err != nil {
 		return
 	}
@@ -269,5 +229,128 @@ func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *api.Logi
 		return
 	}
 	_, err = daoModelOrgAdmin.HookUpdateOne(daoAdmin.Privacy.Columns().Password, req.Password).Update()
+	return
+}
+
+// 一键登录前置信息
+func (controllerThis *Login) OneClickPreInfo(ctx context.Context, req *api.LoginOneClickPreInfoReq) (res *api.LoginOneClickPreInfoRes, err error) {
+	res = &api.LoginOneClickPreInfoRes{}
+	switch req.OneClickType {
+	case `one_click_of_wx`: //微信
+		res.CodeUrlOfWx, err = one_click.NewOneClickOfWx(ctx).CodeUrl(req.RedirectUriOfWx, req.ScopeOfWx, req.ForcePopupOfWx, req.StateOfWx)
+	case `one_click_of_yidun`: //易盾
+	}
+	return
+}
+
+// 一键登录
+func (controllerThis *Login) OneClick(ctx context.Context, req *api.LoginOneClickReq) (res *api.CommonTokenRes, err error) {
+	sceneId := jbctx.GetSceneId(ctx).String()
+	filter := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
+	data := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
+	switch req.OneClickType {
+	case `one_click_of_wx`: //微信
+		accessToken, errTmp := one_click.NewOneClickOfWx(ctx).AccessToken(ctx, req.CodeOfWx)
+		if errTmp != nil {
+			err = errTmp
+			return
+		}
+		filter[daoAdmin.Admin.Columns().AuthType] = 0
+		data[daoAdmin.Admin.Columns().AuthType] = 0
+		filter[daoAdmin.Admin.Columns().Openid] = accessToken.Openid
+		data[daoAdmin.Admin.Columns().Openid] = accessToken.Openid
+		if accessToken.Unionid != `` {
+			data[daoAdmin.Admin.Columns().Unionid] = accessToken.Unionid
+		}
+		if slices.Contains([]string{`snsapi_userinfo`, `snsapi_login`}, accessToken.Scope) {
+			userInfo, errTmp := one_click.NewOneClickOfWx(ctx).UserInfo(ctx, accessToken.Openid, accessToken.AccessToken)
+			if errTmp != nil {
+				err = errTmp
+				return
+			}
+			data[daoAdmin.Admin.Columns().Unionid] = userInfo.Unionid
+			data[daoAdmin.Admin.Columns().Nickname] = userInfo.Nickname
+			data[daoAdmin.Admin.Columns().Gender] = userInfo.Gender
+			data[daoAdmin.Admin.Columns().Avatar] = userInfo.Avatar
+		}
+	case `one_click_of_yidun`: //易盾
+		phone, errTmp := one_click.NewOneClickOfYidun(ctx).Check(ctx, req.TokenOfYidun, req.AccessTokenOfYidun)
+		if errTmp != nil {
+			err = errTmp
+			return
+		}
+		filter[daoAdmin.Admin.Columns().Phone] = phone
+		data[daoAdmin.Admin.Columns().Phone] = phone
+	}
+
+	adminId, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(filter).ValueInt64(daoAdmin.Admin.Columns().AdminId)
+	if adminId == 0 {
+		adminId, err = controllerThis.register(ctx, sceneId, req.AdminType, data)
+		if err != nil { //报错就是并发引起的唯一索引冲突，故再做一次查询。查询不到时继续报错
+			if adminId, _ = daoAdmin.Admin.CtxDaoModel(ctx).Filters(filter).ValueInt64(daoAdmin.Admin.Columns().AdminId); adminId == 0 {
+				return
+			}
+		}
+	} /* else {
+		daoAdmin.Admin.CtxDaoModel(ctx).SetIdArr(filter).HookUpdate(data).Update() //一般情况下用户昵称，性别等字段不会每次登录都随第三方变动
+	} */
+
+	token, err := token.NewHandler(ctx).Create(gconv.String(adminId), nil)
+	if err != nil {
+		return
+	}
+
+	res = &api.CommonTokenRes{Token: token}
+	return
+}
+
+func (controllerThis *Login) register(ctx context.Context, sceneId string, adminType uint8, data map[string]any) (adminId int64, err error) {
+	switch sceneId {
+	case consts.SCENE_ID_PLATFORM:
+		switch adminType {
+		case 0: //默认
+			data[daoAdmin.Admin.Columns().IsSuper] = 0                                                                          //不允许注册超级管理员
+			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_platform_def`).Uints() //默认角色
+		default:
+			err = utils.NewErrorCode(ctx, 39999995, ``)
+			return
+		}
+		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
+	case consts.SCENE_ID_APP:
+		switch adminType {
+		case 0: //默认
+			data[daoAdmin.Admin.Columns().IsSuper] = 1 //只允许注册超级管理员
+			// data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_app_def`).Uints() //默认角色
+		default:
+			err = utils.NewErrorCode(ctx, 39999995, ``)
+			return
+		}
+		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
+	case consts.SCENE_ID_ORG:
+		switch adminType {
+		case 0: //默认
+			data[daoAdmin.Admin.Columns().IsSuper] = 1                                                                     //只允许注册超级管理员
+			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_org_def`).Uints() //默认角色
+		default:
+			err = utils.NewErrorCode(ctx, 39999995, ``)
+			return
+		}
+		orgAdminDaoModel := daoAdmin.Admin.CtxDaoModel(ctx)
+		err = orgAdminDaoModel.Transaction(ctx, func(ctx context.Context, tx gdb.TX) (err error) {
+			adminId, err = orgAdminDaoModel.ResetNew().TX(tx).HookInsert(data).InsertAndGetId()
+			if err != nil {
+				return
+			}
+			orgId, err := daoOrg.Org.CtxDaoModel(ctx).HookInsert(g.Map{daoOrg.Org.Columns().OrgName: data[daoAdmin.Admin.Columns().Nickname]}).InsertAndGetId() //创建机构
+			if err != nil {
+				return
+			}
+			_, err = orgAdminDaoModel.ResetNew().TX(tx).SetIdArr(adminId).HookUpdateOne(daoAdmin.Admin.Columns().RelId, orgId).Update() //更新管理员所属机构ID
+			return
+		})
+	default:
+		err = utils.NewErrorCode(ctx, 39999998, ``)
+		return
+	}
 	return
 }

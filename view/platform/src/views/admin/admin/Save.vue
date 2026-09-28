@@ -10,6 +10,9 @@ const saveForm = reactive({
     loading: false,
     data: {
         admin_type: 0,
+        auth_type: 0,
+        gender: 0,
+        id_card_gender: 0,
         ...saveCommon.data,
         scene_id: saveCommon.data.scene_id ? saveCommon.data.scene_id : `platform`,
         rel_id: saveCommon.data.rel_id ? saveCommon.data.rel_id : undefined,
@@ -48,16 +51,27 @@ const saveForm = reactive({
             { type: 'string', trigger: 'blur', max: 60, message: t('validation.max.string', { max: 60 }) },
             { type: 'email', trigger: 'blur', message: t('validation.email') },
         ],
+        auth_type: [{ type: 'enum', trigger: 'change', enum: (tm('admin.admin.status.auth_type') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
+        openid: [{ type: 'string', trigger: 'blur', max: 60, message: t('validation.max.string', { max: 60 }) }],
+        unionid: [{ type: 'string', trigger: 'blur', max: 60, message: t('validation.max.string', { max: 60 }) }],
         nickname: [{ type: 'string', trigger: 'blur', max: 30, message: t('validation.max.string', { max: 30 }) }],
         avatar: [
             { type: 'string', trigger: 'blur', max: 200, message: t('validation.max.string', { max: 200 }) },
             { type: 'url', trigger: 'change', message: t('validation.upload') },
         ],
+        gender: [{ type: 'enum', trigger: 'change', enum: (tm('admin.admin.status.gender') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
+        birthday: [{ type: 'string', trigger: 'change', message: t('validation.select') }],
+        address: [{ type: 'string', trigger: 'blur', max: 120, message: t('validation.max.string', { max: 120 }) }],
         is_super: [{ type: 'enum', trigger: 'change', enum: (tm('common.status.whether') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
         password: [
             { required: computed((): boolean => (saveForm.data.id ? false : true)), message: t('validation.required') },
             { type: 'string', trigger: 'blur', min: 6, max: 20, message: t('validation.between.string', { min: 6, max: 20 }) },
         ],
+        id_card_no: [{ type: 'string', trigger: 'blur', max: 30, message: t('validation.max.string', { max: 30 }) }],
+        id_card_name: [{ type: 'string', trigger: 'blur', max: 30, message: t('validation.max.string', { max: 30 }) }],
+        id_card_gender: [{ type: 'enum', trigger: 'change', enum: (tm('admin.admin.status.id_card_gender') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
+        id_card_birthday: [{ type: 'string', trigger: 'change', message: t('validation.select') }],
+        id_card_address: [{ type: 'string', trigger: 'blur', max: 120, message: t('validation.max.string', { max: 120 }) }],
         role_id_arr: [
             { required: true, message: t('validation.required') },
             { type: 'array', trigger: 'change', message: t('validation.select'), defaultField: { type: 'integer', min: 1, max: 4294967295, message: t('validation.select') } }, // 限制数组数量时用：max: 10, message: t('validation.max.select', { max: 10 })
@@ -73,7 +87,9 @@ const saveForm = reactive({
             const param = removeEmptyOfObj(saveForm.data)
             param.scene_id === undefined && (param.scene_id = '')
             param.rel_id === undefined && (param.rel_id = 0)
+            param.birthday === undefined && (param.birthday = '')
             param.password ? (param.password = md5(param.password)) : delete param.password
+            param.id_card_birthday === undefined && (param.id_card_birthday = '')
             try {
                 if (param.id) {
                     param.filter = { id: param.id }
@@ -142,6 +158,19 @@ const saveDrawer = reactive({
                     <el-input v-model="saveForm.data.email" :placeholder="t('admin.admin.name.email')" maxlength="60" :show-word-limit="true" :clearable="true" style="max-width: 250px" />
                     <el-alert :title="t('common.tip.notDuplicate')" type="info" :show-icon="true" :closable="false" />
                 </el-form-item>
+                <!-- <el-form-item :label="t('admin.admin.name.auth_type')" prop="auth_type">
+                    <el-radio-group v-model="saveForm.data.auth_type">
+                        <el-radio v-for="(item, index) in (tm('admin.admin.status.auth_type') as any)" :key="index" :value="item.value">
+                            {{ item.label }}
+                        </el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.openid')" prop="openid">
+                    <el-input v-model="saveForm.data.openid" :placeholder="t('admin.admin.name.openid')" maxlength="60" :show-word-limit="true" :clearable="true" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.unionid')" prop="unionid">
+                    <el-input v-model="saveForm.data.unionid" :placeholder="t('admin.admin.name.unionid')" maxlength="60" :show-word-limit="true" :clearable="true" />
+                </el-form-item> -->
                 <el-form-item :label="t('admin.admin.name.password')" prop="password">
                     <el-input v-model="saveForm.data.password" :placeholder="t('admin.admin.name.password')" minlength="6" maxlength="20" :show-word-limit="true" :clearable="true" :show-password="true" style="max-width: 250px" />
                     <el-alert v-if="saveForm.data.id" :title="t('common.tip.notRequired')" type="info" :show-icon="true" :closable="false" />
@@ -151,6 +180,19 @@ const saveDrawer = reactive({
                 </el-form-item>
                 <el-form-item :label="t('admin.admin.name.avatar')" prop="avatar">
                     <my-upload v-model="saveForm.data.avatar" accept="image/*" size="small" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.gender')" prop="gender">
+                    <el-radio-group v-model="saveForm.data.gender">
+                        <el-radio v-for="(item, index) in (tm('admin.admin.status.gender') as any)" :key="index" :value="item.value">
+                            {{ item.label }}
+                        </el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.birthday')" prop="birthday">
+                    <el-date-picker v-model="saveForm.data.birthday" type="date" :placeholder="t('admin.admin.name.birthday')" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 160px" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.address')" prop="address">
+                    <el-input v-model="saveForm.data.address" :placeholder="t('admin.admin.name.address')" maxlength="120" :show-word-limit="true" :clearable="true" />
                 </el-form-item>
                 <!-- <el-form-item :label="t('admin.admin.name.is_super')" prop="is_super">
                     <el-switch
@@ -166,6 +208,25 @@ const saveDrawer = reactive({
                 <el-form-item :label="t('admin.admin.name.password')" prop="password">
                     <el-input v-model="saveForm.data.password" :placeholder="t('admin.admin.name.password')" minlength="6" maxlength="20" :show-word-limit="true" :clearable="true" :show-password="true" style="max-width: 250px" />
                     <el-alert v-if="saveForm.data.id" :title="t('common.tip.notRequired')" type="info" :show-icon="true" :closable="false" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.id_card_no')" prop="id_card_no">
+                    <el-input v-model="saveForm.data.id_card_no" :placeholder="t('admin.admin.name.id_card_no')" maxlength="30" :show-word-limit="true" :clearable="true" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.id_card_name')" prop="id_card_name">
+                    <el-input v-model="saveForm.data.id_card_name" :placeholder="t('admin.admin.name.id_card_name')" maxlength="30" :show-word-limit="true" :clearable="true" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.id_card_gender')" prop="id_card_gender">
+                    <el-radio-group v-model="saveForm.data.id_card_gender">
+                        <el-radio v-for="(item, index) in (tm('admin.admin.status.id_card_gender') as any)" :key="index" :value="item.value">
+                            {{ item.label }}
+                        </el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.id_card_birthday')" prop="id_card_birthday">
+                    <el-date-picker v-model="saveForm.data.id_card_birthday" type="date" :placeholder="t('admin.admin.name.id_card_birthday')" format="YYYY-MM-DD" value-format="YYYY-MM-DD" style="width: 160px" />
+                </el-form-item>
+                <el-form-item :label="t('admin.admin.name.id_card_address')" prop="id_card_address">
+                    <el-input v-model="saveForm.data.id_card_address" :placeholder="t('admin.admin.name.id_card_address')" maxlength="120" :show-word-limit="true" :clearable="true" />
                 </el-form-item> -->
                 <el-form-item :label="t('admin.admin.name.role_id_arr')" prop="role_id_arr">
                     <!-- 建议：大表用<my-select>（滚动分页），小表用<my-transfer>（无分页） -->
