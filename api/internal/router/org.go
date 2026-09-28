@@ -5,7 +5,6 @@ import (
 	"api/internal/controller/org/admin"
 	"api/internal/controller/org/auth"
 	"api/internal/controller/org/config"
-	"api/internal/controller/org/my"
 	"api/internal/middleware"
 	"context"
 
@@ -43,8 +42,8 @@ func InitRouterOrg(ctx context.Context, s *ghttp.Server) {
 
 			group.Group(`/my`, func(group *ghttp.RouterGroup) {
 				group.Bind(controller.NewProfile())
-				group.Bind(my.NewMenu())
-				group.Bind(my.NewAction())
+				group.Bind(controller.NewMenu())
+				group.Bind(controller.NewAction())
 			})
 
 			group.Group(`/auth`, func(group *ghttp.RouterGroup) {

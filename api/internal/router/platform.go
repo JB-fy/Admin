@@ -6,7 +6,6 @@ import (
 	"api/internal/controller/platform/app"
 	"api/internal/controller/platform/auth"
 	"api/internal/controller/platform/config"
-	"api/internal/controller/platform/my"
 	"api/internal/controller/platform/org"
 	"api/internal/controller/platform/pay"
 	"api/internal/controller/platform/upload"
@@ -48,8 +47,8 @@ func InitRouterPlatform(ctx context.Context, s *ghttp.Server) {
 
 			group.Group(`/my`, func(group *ghttp.RouterGroup) {
 				group.Bind(controller.NewProfile())
-				group.Bind(my.NewMenu())
-				group.Bind(my.NewAction())
+				group.Bind(controller.NewMenu())
+				group.Bind(controller.NewAction())
 			})
 
 			group.Group(`/auth`, func(group *ghttp.RouterGroup) {
