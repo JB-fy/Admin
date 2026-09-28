@@ -63,7 +63,7 @@ func SceneLoginOfAdmin(isForce bool, tokenNameArr ...string) func(r *ghttp.Reque
 			return
 		}
 		switch info[daoAdmin.Admin.Columns().SceneId].String() {
-		case consts.SCENE_ID_PLATFORM:
+		case consts.SCENE_ID_PLATFORM, consts.SCENE_ID_APP:
 		case consts.SCENE_ID_ORG:
 			relInfo, _ := daoOrg.Org.CacheGetInfo(r.GetCtx(), info[daoAdmin.Admin.Columns().RelId].Uint())
 			if relInfo.IsEmpty() {

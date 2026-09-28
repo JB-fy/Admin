@@ -7,11 +7,13 @@ import (
 	daoAdmin "api/internal/dao/admin"
 	"api/internal/service"
 	"api/internal/utils"
+	id_card "api/internal/utils/id-card"
 	"api/internal/utils/jbctx"
 	"context"
 
 	"github.com/gogf/gf/v2/crypto/gmd5"
 	"github.com/gogf/gf/v2/database/gdb"
+	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -54,6 +56,16 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 	}
 	for k, v := range data {
 		switch k {
+		/* case `account`: //前端太懒，可能把个人信息全部传回来，导致account有值，故不能用required-with:Account直接验证
+		if gconv.String(v) != loginInfo[daoAdmin.Admin.Columns().Account].String() && g.Validator().Rules(`required`).Data(req.PasswordToCheck).Run(ctx) != nil {
+			err = utils.NewErrorCode(ctx, 89999999, ``)
+			return
+		} */
+		case `password`:
+			if g.Validator().Rules(`required`).Data(req.PasswordToCheck).Run(ctx) != nil && g.Validator().Rules(`required`).Data(req.SmsCodeToPassword).Run(ctx) != nil && g.Validator().Rules(`required`).Data(req.EmailCodeToPassword).Run(ctx) != nil {
+				err = utils.NewErrorCode(ctx, 89999999, ``)
+				return
+			}
 		case `password_to_check`:
 			delete(data, k)
 			initPrivacyInfo()
@@ -81,6 +93,10 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 			delete(data, k)
 			if req.Phone == nil {
 				continue
+			}
+			if loginInfo[daoAdmin.Admin.Columns().Phone].String() != `` {
+				err = utils.NewErrorCode(ctx, 39991001, ``)
+				return
 			}
 			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), *req.Phone, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 4) //场景：4绑定(手机)
 			if code == `` || code != gconv.String(v) {
@@ -117,6 +133,10 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 			if req.Email == nil {
 				continue
 			}
+			if loginInfo[daoAdmin.Admin.Columns().Email].String() != `` {
+				err = utils.NewErrorCode(ctx, 39991011, ``)
+				return
+			}
 			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), *req.Email, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 14) //场景：14绑定(邮箱)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
@@ -135,6 +155,36 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				return
 			}
 			data[daoAdmin.Admin.Columns().Email] = nil
+		case `id_card_no`:
+			initPrivacyInfo()
+			if privacyInfo[daoAdmin.Privacy.Columns().IdCardNo].String() != `` {
+				err = utils.NewErrorCode(ctx, 39992000, ``)
+				return
+			}
+
+			idCardInfo, errTmp := id_card.NewHandler(ctx).Auth(gconv.String(data[`id_card_name`]), gconv.String(data[`id_card_no`]))
+			if errTmp != nil {
+				err = errTmp
+				return
+			}
+			if idCardInfo.Gender != 0 {
+				data[daoAdmin.Privacy.Columns().IdCardGender] = idCardInfo.Gender
+				if loginInfo[daoAdmin.Admin.Columns().Gender].Uint() == 0 {
+					data[daoAdmin.Admin.Columns().Gender] = idCardInfo.Gender
+				}
+			}
+			if !idCardInfo.Birthday.IsZero() {
+				data[daoAdmin.Privacy.Columns().IdCardBirthday] = idCardInfo.Birthday
+				if loginInfo[daoAdmin.Admin.Columns().Birthday].GTime().IsZero() {
+					data[daoAdmin.Admin.Columns().Birthday] = idCardInfo.Birthday
+				}
+			}
+			if idCardInfo.Address != `` {
+				data[daoAdmin.Privacy.Columns().IdCardAddress] = idCardInfo.Address
+				if loginInfo[daoAdmin.Admin.Columns().Address].String() == `` {
+					data[daoAdmin.Admin.Columns().Address] = idCardInfo.Address
+				}
+			}
 		}
 	}
 	if len(data) == 0 {
