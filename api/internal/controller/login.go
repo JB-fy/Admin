@@ -256,8 +256,8 @@ func (controllerThis *Login) OneClick(ctx context.Context, req *api.LoginOneClic
 			return
 		}
 		filter[daoAdmin.Admin.Columns().AuthType] = 0
-		data[daoAdmin.Admin.Columns().AuthType] = 0
 		filter[daoAdmin.Admin.Columns().Openid] = accessToken.Openid
+		data[daoAdmin.Admin.Columns().AuthType] = 0
 		data[daoAdmin.Admin.Columns().Openid] = accessToken.Openid
 		if accessToken.Unionid != `` {
 			data[daoAdmin.Admin.Columns().Unionid] = accessToken.Unionid
