@@ -2,7 +2,6 @@ package router
 
 import (
 	"api/internal/controller"
-	controllerIndex "api/internal/controller/platform"
 	"api/internal/controller/platform/admin"
 	"api/internal/controller/platform/app"
 	"api/internal/controller/platform/auth"
@@ -25,7 +24,7 @@ func InitRouterPlatform(ctx context.Context, s *ghttp.Server) {
 		// 无需验证登录身份
 		group.Group(``, func(group *ghttp.RouterGroup) {
 			group.Group(`/login`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewLogin())
+				group.Bind(controller.NewLogin())
 			})
 		})
 
@@ -34,7 +33,7 @@ func InitRouterPlatform(ctx context.Context, s *ghttp.Server) {
 			group.Middleware(middleware.SceneLoginOfAdmin(false, `PlatformToken`))
 
 			group.Group(`/code`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewCode())
+				group.Bind(controller.NewCode())
 			})
 		})
 

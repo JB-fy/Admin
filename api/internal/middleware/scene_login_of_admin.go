@@ -46,7 +46,7 @@ func SceneLoginOfAdmin(isForce bool, tokenNameArr ...string) func(r *ghttp.Reque
 
 		/**--------获取登录用户信息并验证 开始--------**/
 		info, _ := daoAdmin.Admin.CacheGetInfo(r.GetCtx(), gconv.Uint(tokenInfo.LoginId))
-		if info.IsEmpty() {
+		if info.IsEmpty() || info[daoAdmin.Admin.Columns().SceneId].String() != jbctx.GetSceneId(r.GetCtx()).String() {
 			if isForce {
 				r.SetError(utils.NewErrorCode(r.GetCtx(), 39994100, ``))
 			} else {

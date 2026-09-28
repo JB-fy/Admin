@@ -2,7 +2,6 @@ package router
 
 import (
 	"api/internal/controller"
-	controllerIndex "api/internal/controller/org"
 	"api/internal/controller/org/admin"
 	"api/internal/controller/org/auth"
 	"api/internal/controller/org/config"
@@ -20,7 +19,7 @@ func InitRouterOrg(ctx context.Context, s *ghttp.Server) {
 		// 无需验证登录身份
 		group.Group(``, func(group *ghttp.RouterGroup) {
 			group.Group(`/login`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewLogin())
+				group.Bind(controller.NewLogin())
 			})
 		})
 
@@ -29,7 +28,7 @@ func InitRouterOrg(ctx context.Context, s *ghttp.Server) {
 			group.Middleware(middleware.SceneLoginOfAdmin(false, `OrgToken`))
 
 			group.Group(`/code`, func(group *ghttp.RouterGroup) {
-				group.Bind(controllerIndex.NewCode())
+				group.Bind(controller.NewCode())
 			})
 		})
 

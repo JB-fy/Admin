@@ -2,7 +2,6 @@ package controller
 
 import (
 	"api/api"
-	apiCurrent "api/api/org"
 	"api/internal/cache"
 	"api/internal/consts"
 	daoAdmin "api/internal/dao/admin"
@@ -29,9 +28,10 @@ func NewLogin() *Login {
 }
 
 // 获取密码盐
-func (controllerThis *Login) Salt(ctx context.Context, req *apiCurrent.LoginSaltReq) (res *api.CommonSaltRes, err error) {
+func (controllerThis *Login) Salt(ctx context.Context, req *api.LoginSaltReq) (res *api.CommonSaltRes, err error) {
 	loginName := daoAdmin.Admin.GetLoginName(req.LoginName)
-	filter := g.Map{daoAdmin.Admin.Columns().AdminType: req.AdminType}
+	sceneId := jbctx.GetSceneId(ctx).String()
+	filter := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if g.Validator().Rules(`phone`).Data(loginName).Run(ctx) == nil {
 		filter[daoAdmin.Admin.Columns().Phone] = req.LoginName
 	} else if g.Validator().Rules(`email`).Data(loginName).Run(ctx) == nil {
@@ -59,7 +59,7 @@ func (controllerThis *Login) Salt(ctx context.Context, req *apiCurrent.LoginSalt
 		return
 	}
 	saltDynamic := grand.S(8)
-	err = cache.Salt.Set(ctx, jbctx.GetSceneId(ctx).String(), req.LoginName, req.AdminType, saltDynamic, 5*time.Second)
+	err = cache.Salt.Set(ctx, sceneId, req.LoginName, req.AdminType, saltDynamic, 5*time.Second)
 	if err != nil {
 		return
 	}
@@ -68,9 +68,10 @@ func (controllerThis *Login) Salt(ctx context.Context, req *apiCurrent.LoginSalt
 }
 
 // 登录
-func (controllerThis *Login) Login(ctx context.Context, req *apiCurrent.LoginLoginReq) (res *api.CommonTokenRes, err error) {
+func (controllerThis *Login) Login(ctx context.Context, req *api.LoginLoginReq) (res *api.CommonTokenRes, err error) {
 	loginName := daoAdmin.Admin.GetLoginName(req.LoginName)
-	filter := g.Map{daoAdmin.Admin.Columns().AdminType: req.AdminType}
+	sceneId := jbctx.GetSceneId(ctx).String()
+	filter := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if g.Validator().Rules(`phone`).Data(loginName).Run(ctx) == nil {
 		filter[daoAdmin.Admin.Columns().Phone] = req.LoginName
 	} else if g.Validator().Rules(`email`).Data(loginName).Run(ctx) == nil {
@@ -98,7 +99,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *apiCurrent.LoginLog
 			err = utils.NewErrorCode(ctx, 39990004, ``)
 			return
 		}
-		salt, _ := cache.Salt.Get(ctx, jbctx.GetSceneId(ctx).String(), req.LoginName, req.AdminType)
+		salt, _ := cache.Salt.Get(ctx, sceneId, req.LoginName, req.AdminType)
 		if salt == `` || gmd5.MustEncrypt(password+salt) != req.Password {
 			err = utils.NewErrorCode(ctx, 39990001, ``)
 			return
@@ -109,7 +110,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *apiCurrent.LoginLog
 			err = utils.NewErrorCode(ctx, 39991003, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), phone, req.AdminType, 0) //场景：0登录(手机)
+		code, _ := cache.Code.Get(ctx, sceneId, phone, req.AdminType, 0) //场景：0登录(手机)
 		if code == `` || code != req.SmsCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -120,7 +121,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *apiCurrent.LoginLog
 			err = utils.NewErrorCode(ctx, 39991013, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), email, req.AdminType, 10) //场景：10登录(邮箱)
+		code, _ := cache.Code.Get(ctx, sceneId, email, req.AdminType, 10) //场景：10登录(邮箱)
 		if code == `` || code != req.EmailCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -137,15 +138,16 @@ func (controllerThis *Login) Login(ctx context.Context, req *apiCurrent.LoginLog
 }
 
 // 注册
-func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.LoginRegisterReq) (res *api.CommonTokenRes, err error) {
-	data := g.Map{daoAdmin.Admin.Columns().AdminType: req.AdminType}
+func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegisterReq) (res *api.CommonTokenRes, err error) {
+	sceneId := jbctx.GetSceneId(ctx).String()
+	data := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if req.Phone != `` {
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), req.Phone, req.AdminType, 1) //场景：1注册(手机)
+		code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 1) //场景：1注册(手机)
 		if code == `` || code != req.SmsCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().Phone: req.Phone, daoAdmin.Admin.Columns().AdminType: req.AdminType}).One()
+		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Phone: req.Phone}).One()
 		if !info.IsEmpty() {
 			err = utils.NewErrorCode(ctx, 39991000, ``)
 			return
@@ -154,12 +156,12 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 		data[daoAdmin.Admin.Columns().Nickname] = req.Phone[:3] + strings.Repeat(`*`, len(req.Phone)-7) + req.Phone[len(req.Phone)-4:]
 	}
 	if req.Email != `` {
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), req.Email, req.AdminType, 11) //场景：11注册(邮箱)
+		code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 11) //场景：11注册(邮箱)
 		if code == `` || code != req.EmailCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().Email: req.Email, daoAdmin.Admin.Columns().AdminType: req.AdminType}).One()
+		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Email: req.Email}).One()
 		if !info.IsEmpty() {
 			err = utils.NewErrorCode(ctx, 39991010, ``)
 			return
@@ -168,7 +170,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 		data[daoAdmin.Admin.Columns().Nickname], _, _ = strings.Cut(req.Email, `@`)
 	}
 	if req.Account != `` {
-		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().Account: req.Account, daoAdmin.Admin.Columns().AdminType: req.AdminType}).One()
+		info, _ := daoAdmin.Admin.CtxDaoModel(ctx).Filters(map[string]any{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType, daoAdmin.Admin.Columns().Account: req.Account}).One()
 		if !info.IsEmpty() {
 			err = utils.NewErrorCode(ctx, 39991020, ``)
 			return
@@ -182,29 +184,44 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 		data[daoAdmin.Privacy.Columns().Password] = req.Password
 	}
 
-	switch req.AdminType {
-	case 10: //机构
-		data[daoAdmin.Admin.Columns().IsSuper] = 1 //只允许注册超级管理员
-		data[daoAdmin.Admin.Columns().SceneId] = consts.SCENE_ID_ORG
-		data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_org_def`).Slice() //默认角色
+	var adminId int64
+	switch sceneId {
+	case consts.SCENE_ID_PLATFORM:
+		switch req.AdminType {
+		case 0: //默认
+			data[daoAdmin.Admin.Columns().IsSuper] = 0                                                                          //不允许注册超级管理员
+			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_platform_def`).Uints() //默认角色
+		default:
+			err = utils.NewErrorCode(ctx, 39999995, ``)
+			return
+		}
+		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
+	case consts.SCENE_ID_ORG:
+		switch req.AdminType {
+		case 0: //默认
+			data[daoAdmin.Admin.Columns().IsSuper] = 1                                                                     //只允许注册超级管理员
+			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_org_def`).Uints() //默认角色
+		default:
+			err = utils.NewErrorCode(ctx, 39999995, ``)
+			return
+		}
+		orgAdminDaoModel := daoAdmin.Admin.CtxDaoModel(ctx)
+		err = orgAdminDaoModel.Transaction(ctx, func(ctx context.Context, tx gdb.TX) (err error) {
+			adminId, err = orgAdminDaoModel.ResetNew().TX(tx).HookInsert(data).InsertAndGetId()
+			if err != nil {
+				return
+			}
+			orgId, err := daoOrg.Org.CtxDaoModel(ctx).HookInsert(g.Map{daoOrg.Org.Columns().OrgName: data[daoAdmin.Admin.Columns().Nickname]}).InsertAndGetId() //创建机构
+			if err != nil {
+				return
+			}
+			_, err = orgAdminDaoModel.ResetNew().TX(tx).SetIdArr(adminId).HookUpdateOne(daoAdmin.Admin.Columns().RelId, orgId).Update() //更新管理员所属机构ID
+			return
+		})
 	default:
-		err = utils.NewErrorCode(ctx, 39999995, ``)
+		err = utils.NewErrorCode(ctx, 39999998, ``)
 		return
 	}
-	var adminId int64
-	orgAdminDaoModel := daoAdmin.Admin.CtxDaoModel(ctx)
-	err = orgAdminDaoModel.Transaction(ctx, func(ctx context.Context, tx gdb.TX) (err error) {
-		adminId, err = orgAdminDaoModel.ResetNew().TX(tx).HookInsert(data).InsertAndGetId()
-		if err != nil {
-			return
-		}
-		orgId, err := daoOrg.Org.CtxDaoModel(ctx).HookInsert(g.Map{daoOrg.Org.Columns().OrgName: data[daoAdmin.Admin.Columns().Nickname]}).InsertAndGetId() //创建机构
-		if err != nil {
-			return
-		}
-		_, err = orgAdminDaoModel.ResetNew().TX(tx).SetIdArr(adminId).HookUpdateOne(daoAdmin.Admin.Columns().RelId, orgId).Update() //更新管理员所属机构ID
-		return
-	})
 	if err != nil {
 		return
 	}
@@ -219,14 +236,15 @@ func (controllerThis *Login) Register(ctx context.Context, req *apiCurrent.Login
 }
 
 // 密码找回
-func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *apiCurrent.LoginPasswordRecoveryReq) (res *api.CommonNoDataRes, err error) {
-	filter := g.Map{daoAdmin.Admin.Columns().AdminType: req.AdminType}
+func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *api.LoginPasswordRecoveryReq) (res *api.CommonNoDataRes, err error) {
+	sceneId := jbctx.GetSceneId(ctx).String()
+	filter := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if req.Phone != `` {
 		if g.Validator().Rules(`phone`).Data(daoAdmin.Admin.GetLoginName(req.Phone)).Run(ctx) != nil {
 			err = utils.NewErrorCode(ctx, 89990000, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), req.Phone, req.AdminType, 2) //场景：2密码找回(手机)
+		code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 2) //场景：2密码找回(手机)
 		if code == `` || code != req.SmsCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -237,7 +255,7 @@ func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *apiCurre
 			err = utils.NewErrorCode(ctx, 89990000, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), req.Email, req.AdminType, 12) //场景：12密码找回(邮箱)
+		code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 12) //场景：12密码找回(邮箱)
 		if code == `` || code != req.EmailCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
