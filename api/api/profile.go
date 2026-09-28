@@ -1,16 +1,14 @@
-package my
+package api
 
 import (
-	"api/api"
-
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/os/gtime"
 )
 
 /*--------个人信息 开始--------*/
 type ProfileInfoReq struct {
-	g.Meta `path:"/profile/info" method:"post" tags:"平台后台/我的" sm:"个人信息"`
-	api.CommonPlatformHeaderReq
+	g.Meta `path:"/profile/info" method:"post" tags:"我的" sm:"个人信息"`
+	CommonAllTokenHeaderReq
 }
 
 type ProfileInfoRes struct {
@@ -53,8 +51,8 @@ type ProfileUpdateData struct {
 }
 
 type ProfileUpdateReq struct {
-	g.Meta `path:"/profile/update" method:"post" tags:"平台后台/我的" sm:"修改个人信息"`
-	api.CommonPlatformHeaderReq
+	g.Meta `path:"/profile/update" method:"post" tags:"我的" sm:"修改个人信息"`
+	CommonAllTokenHeaderReq
 	ProfileUpdateData
 }
 

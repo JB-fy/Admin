@@ -47,7 +47,7 @@ func InitRouterPlatform(ctx context.Context, s *ghttp.Server) {
 			})
 
 			group.Group(`/my`, func(group *ghttp.RouterGroup) {
-				group.Bind(my.NewProfile())
+				group.Bind(controller.NewProfile())
 				group.Bind(my.NewMenu())
 				group.Bind(my.NewAction())
 			})

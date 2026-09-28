@@ -1,8 +1,7 @@
-package my
+package controller
 
 import (
 	"api/api"
-	apiMy "api/api/platform/my"
 	"api/internal/cache"
 	"api/internal/consts"
 	daoAdmin "api/internal/dao/admin"
@@ -23,15 +22,15 @@ func NewProfile() *Profile {
 }
 
 // 个人信息
-func (controllerThis *Profile) Info(ctx context.Context, req *apiMy.ProfileInfoReq) (res *apiMy.ProfileInfoRes, err error) {
+func (controllerThis *Profile) Info(ctx context.Context, req *api.ProfileInfoReq) (res *api.ProfileInfoRes, err error) {
 	loginInfo := jbctx.GetLoginInfo(ctx)
-	res = &apiMy.ProfileInfoRes{}
+	res = &api.ProfileInfoRes{}
 	gconv.Struct(loginInfo.Map(), &res.Info)
 	return
 }
 
 // 修改个人信息
-func (controllerThis *Profile) Update(ctx context.Context, req *apiMy.ProfileUpdateReq) (res *api.CommonNoDataRes, err error) {
+func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdateReq) (res *api.CommonNoDataRes, err error) {
 	/**--------参数处理 开始--------**/
 	data := gconv.Map(req.ProfileUpdateData, gconv.MapOption{Deep: true, OmitEmpty: true})
 
