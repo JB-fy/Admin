@@ -30,7 +30,7 @@ type AdminColumns struct {
 	AdminId   string // 管理员ID
 	SceneId   string // 场景ID
 	RelId     string // 关联ID。根据scene_id对应不同表
-	AdminType string // 类型：0平台 10机构
+	AdminType string // 类型：0默认
 	Account   string // 账号
 	Phone     string // 手机
 	Email     string // 邮箱

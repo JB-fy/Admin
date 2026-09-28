@@ -21,7 +21,7 @@ type ProfileInfo struct {
 	AdminId   *uint       `json:"admin_id,omitempty" dc:"管理员ID"`
 	SceneId   *string     `json:"scene_id,omitempty" dc:"场景ID"`
 	RelId     *uint       `json:"rel_id,omitempty" dc:"关联ID。根据scene_id对应不同表"`
-	AdminType *uint       `json:"admin_type,omitempty" dc:"类型：0平台 10机构"`
+	AdminType *uint       `json:"admin_type,omitempty" dc:"类型：0默认"`
 	Account   *string     `json:"account,omitempty" dc:"账号"`
 	Phone     *string     `json:"phone,omitempty" dc:"手机"`
 	Email     *string     `json:"email,omitempty" dc:"邮箱"`

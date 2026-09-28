@@ -15,5 +15,5 @@ type Org struct {
 	IsStop    uint        `json:"isStop"    orm:"is_stop"    ` // 停用：0否 1是
 	OrgId     uint        `json:"orgId"     orm:"org_id"     ` // 机构ID
 	OrgName   string      `json:"orgName"   orm:"org_name"   ` // 名称
-	OrgType   uint        `json:"orgType"   orm:"org_type"   ` // 类型：10默认
+	OrgType   uint        `json:"orgType"   orm:"org_type"   ` // 类型：0默认
 }

@@ -5,7 +5,7 @@ export default {
         is_stop: '停用',
     },
     status: {
-        org_type: [{ value: 10, label: '默认' }],
+        org_type: [{ value: 0, label: '默认' }],
     },
     tip: {},
 }

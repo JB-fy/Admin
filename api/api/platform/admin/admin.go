@@ -14,7 +14,7 @@ type AdminInfo struct {
 	AdminId   *uint       `json:"admin_id,omitempty" dc:"管理员ID"`
 	SceneId   *string     `json:"scene_id,omitempty" dc:"场景ID"`
 	RelId     *uint       `json:"rel_id,omitempty" dc:"关联ID。根据scene_id对应不同表"`
-	AdminType *uint       `json:"admin_type,omitempty" dc:"类型：0平台 10机构"`
+	AdminType *uint       `json:"admin_type,omitempty" dc:"类型：0默认"`
 	Account   *string     `json:"account,omitempty" dc:"账号"`
 	Phone     *string     `json:"phone,omitempty" dc:"手机"`
 	Email     *string     `json:"email,omitempty" dc:"邮箱"`
@@ -40,7 +40,7 @@ type AdminFilter struct {
 	AdminId        *uint       `json:"admin_id,omitempty" v:"between:1,4294967295" dc:"管理员ID"`
 	SceneId        string      `json:"scene_id,omitempty" v:"max-length:15" dc:"场景ID"`
 	RelId          *uint       `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。根据scene_id对应不同表"`
-	AdminType      *uint       `json:"admin_type,omitempty" v:"in:0,10" dc:"类型：0平台 10机构"`
+	AdminType      *uint       `json:"admin_type,omitempty" v:"in:0" dc:"类型：0默认"`
 	Account        string      `json:"account,omitempty" v:"max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone          string      `json:"phone,omitempty" v:"max-length:20|phone" dc:"手机"`
 	Email          string      `json:"email,omitempty" v:"max-length:60|email" dc:"邮箱"`
@@ -83,10 +83,10 @@ type AdminInfoRes struct {
 type AdminCreateData struct {
 	SceneId *string `json:"scene_id,omitempty" v:"required|max-length:15" dc:"场景ID"`
 	RelId   *uint   `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。根据scene_id对应不同表"`
-	// AdminType *uint   `json:"admin_type,omitempty" v:"in:0,10" dc:"类型：0平台 10机构"`
+	// AdminType *uint   `json:"admin_type,omitempty" v:"in:0" dc:"类型：0默认"`
+	Account  *string `json:"account,omitempty" v:"required-without-all:Phone,Email|max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone    *string `json:"phone,omitempty" v:"required-without-all:Email,Account|max-length:20|phone" dc:"手机"`
 	Email    *string `json:"email,omitempty" v:"required-without-all:Phone,Account|max-length:60|email" dc:"邮箱"`
-	Account  *string `json:"account,omitempty" v:"required-without-all:Phone,Email|max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Nickname *string `json:"nickname,omitempty" v:"max-length:30" dc:"昵称"`
 	Avatar   *string `json:"avatar,omitempty" v:"max-length:200|url" dc:"头像"`
 	// IsSuper   *uint   `json:"is_super,omitempty" v:"in:0,1" dc:"超管：0否 1是"`
@@ -107,7 +107,7 @@ type AdminCreateReq struct {
 type AdminUpdateData struct {
 	SceneId *string `json:"scene_id,omitempty" v:"max-length:15" dc:"场景ID"`
 	RelId   *uint   `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。根据scene_id对应不同表"`
-	// AdminType *uint   `json:"admin_type,omitempty" v:"in:0,10" dc:"类型：0平台 10机构"`
+	// AdminType *uint   `json:"admin_type,omitempty" v:"in:0" dc:"类型：0默认"`
 	Account  *string `json:"account,omitempty" v:"max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone    *string `json:"phone,omitempty" v:"max-length:20|phone" dc:"手机"`
 	Email    *string `json:"email,omitempty" v:"max-length:60|email" dc:"邮箱"`

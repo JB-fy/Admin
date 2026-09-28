@@ -9,7 +9,7 @@ type LoginSaltReq struct {
 	g.Meta `path:"/salt" method:"post" tags:"登录" sm:"获取密码盐"`
 	CommonHeaderReq
 	LoginName string `json:"login_name,omitempty" v:"required|max-length:60" dc:"手机/邮箱/账号"`
-	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型:0默认"`
+	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型：0默认"`
 }
 
 /*--------获取密码盐 结束--------*/
@@ -22,7 +22,7 @@ type LoginLoginReq struct {
 	Password  string `json:"password,omitempty" v:"required-without-all:SmsCode,EmailCode|size:32" dc:"密码。加密后发送，公式：md5(md5(md5(密码)+静态密码盐)+动态密码盐)"`
 	SmsCode   string `json:"sms_code,omitempty" v:"required-without-all:EmailCode,Password|size:4" dc:"短信验证码"`
 	EmailCode string `json:"email_code,omitempty" v:"required-without-all:SmsCode,Password|size:4" dc:"邮箱验证码"`
-	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型:0默认"`
+	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型：0默认"`
 }
 
 /*--------登录 结束--------*/
@@ -37,7 +37,7 @@ type LoginRegisterReq struct {
 	SmsCode   string `json:"sms_code,omitempty" v:"required-with:Phone|size:4" dc:"短信验证码"`
 	EmailCode string `json:"email_code,omitempty" v:"required-with:Email|size:4" dc:"邮箱验证码"`
 	Password  string `json:"password,omitempty" v:"required|size:32" dc:"密码。加密后发送，公式：md5(密码)"`
-	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型:0默认"`
+	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型：0默认"`
 }
 
 /*--------注册 结束--------*/
@@ -51,7 +51,7 @@ type LoginPasswordRecoveryReq struct {
 	SmsCode   string `json:"sms_code,omitempty" v:"required-with:Phone|size:4" dc:"短信验证码"`
 	EmailCode string `json:"email_code,omitempty" v:"required-with:Email|size:4" dc:"邮箱验证码"`
 	Password  string `json:"password,omitempty" v:"required|size:32" dc:"密码。加密后发送，公式：md5(密码)"`
-	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型:0默认"`
+	AdminType uint8  `json:"admin_type" v:"required|in:0" dc:"类型：0默认"`
 }
 
 /*--------密码找回 结束--------*/

@@ -18,7 +18,7 @@ type Admin struct {
 	AdminId   any         // 管理员ID
 	SceneId   any         // 场景ID
 	RelId     any         // 关联ID。根据scene_id对应不同表
-	AdminType any         // 类型：0平台 10机构
+	AdminType any         // 类型：0默认
 	Account   any         // 账号
 	Phone     any         // 手机
 	Email     any         // 邮箱

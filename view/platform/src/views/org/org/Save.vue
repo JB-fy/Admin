@@ -8,7 +8,7 @@ const saveForm = reactive({
     ref: null as any,
     loading: false,
     data: {
-        org_type: 10,
+        org_type: 0,
         ...saveCommon.data,
     } as { [propName: string]: any },
     rules: {

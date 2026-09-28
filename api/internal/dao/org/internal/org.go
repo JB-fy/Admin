@@ -29,7 +29,7 @@ type OrgColumns struct {
 	IsStop    string // 停用：0否 1是
 	OrgId     string // 机构ID
 	OrgName   string // 名称
-	OrgType   string // 类型：10默认
+	OrgType   string // 类型：0默认
 }
 
 // orgColumns holds the columns for the table org.

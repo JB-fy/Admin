@@ -17,5 +17,5 @@ type Org struct {
 	IsStop    any         // 停用：0否 1是
 	OrgId     any         // 机构ID
 	OrgName   any         // 名称
-	OrgType   any         // 类型：10默认
+	OrgType   any         // 类型：0默认
 }

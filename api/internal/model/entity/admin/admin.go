@@ -16,7 +16,7 @@ type Admin struct {
 	AdminId   uint        `json:"adminId"   orm:"admin_id"   ` // 管理员ID
 	SceneId   string      `json:"sceneId"   orm:"scene_id"   ` // 场景ID
 	RelId     uint        `json:"relId"     orm:"rel_id"     ` // 关联ID。根据scene_id对应不同表
-	AdminType uint        `json:"adminType" orm:"admin_type" ` // 类型：0平台 10机构
+	AdminType uint        `json:"adminType" orm:"admin_type" ` // 类型：0默认
 	Account   string      `json:"account"   orm:"account"    ` // 账号
 	Phone     string      `json:"phone"     orm:"phone"      ` // 手机
 	Email     string      `json:"email"     orm:"email"      ` // 邮箱
