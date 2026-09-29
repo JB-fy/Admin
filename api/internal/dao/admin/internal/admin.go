@@ -34,7 +34,7 @@ type AdminColumns struct {
 	Account   string // 账号
 	Phone     string // 手机
 	Email     string // 邮箱
-	AuthType  string // 授权类型：0默认
+	AuthType  string // 授权类型：0微信
 	Openid    string // openid
 	Unionid   string // unionid
 	Nickname  string // 昵称

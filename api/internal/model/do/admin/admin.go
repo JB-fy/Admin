@@ -22,7 +22,7 @@ type Admin struct {
 	Account   any         // 账号
 	Phone     any         // 手机
 	Email     any         // 邮箱
-	AuthType  any         // 授权类型：0默认
+	AuthType  any         // 授权类型：0微信
 	Openid    any         // openid
 	Unionid   any         // unionid
 	Nickname  any         // 昵称

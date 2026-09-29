@@ -26,7 +26,7 @@ export default {
     },
     status: {
         admin_type: [{ value: 0, label: '默认' }],
-        auth_type: [{ value: 0, label: '默认' }],
+        auth_type: [{ value: 0, label: '微信' }],
         gender: [
             { value: 0, label: '未设置' },
             { value: 1, label: '男' },
