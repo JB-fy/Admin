@@ -102,11 +102,11 @@ const saveDrawer = reactive({
                 <!-- </el-form-item> -->
                 <el-form-item :label="t('auth.role.name.action_id_arr')" prop="action_id_arr">
                     <!-- 建议：大表用<my-select>（滚动分页），小表用<my-transfer>（无分页） -->
-                    <!-- <my-select v-model="saveForm.data.action_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/my/action/list' }" :multiple="true" /> -->
-                    <my-transfer v-model="saveForm.data.action_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/my/action/list' }" />
+                    <!-- <my-select v-model="saveForm.data.action_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/profile/action/list' }" :multiple="true" /> -->
+                    <my-transfer v-model="saveForm.data.action_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/profile/action/list' }" />
                 </el-form-item>
                 <el-form-item :label="t('auth.role.name.menu_id_arr')" prop="menu_id_arr">
-                    <my-cascader v-model="saveForm.data.menu_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/my/menu/tree' }" :isPanel="true" :props="{ multiple: true }" />
+                    <my-cascader v-model="saveForm.data.menu_id_arr" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/profile/menu/tree' }" :isPanel="true" :props="{ multiple: true }" />
                 </el-form-item>
                 <el-form-item :label="t('auth.role.name.is_stop')" prop="is_stop">
                     <el-switch

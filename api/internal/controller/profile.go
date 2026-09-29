@@ -5,6 +5,7 @@ import (
 	"api/internal/cache"
 	"api/internal/consts"
 	daoAdmin "api/internal/dao/admin"
+	daoAuth "api/internal/dao/auth"
 	"api/internal/service"
 	"api/internal/utils"
 	id_card "api/internal/utils/id-card"
@@ -196,5 +197,61 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 	/**--------参数处理 结束--------**/
 
 	_, err = service.Admin().Update(ctx, filter, data)
+	return
+}
+
+// 菜单列表（树状）
+func (controllerThis *Profile) MenuTree(ctx context.Context, req *api.ProfileMenuTreeReq) (res *api.ProfileMenuTreeRes, err error) {
+	loginInfo := jbctx.GetLoginInfo(ctx)
+	/* // 表数据很小，无需这样做，且会导致数据修改无法立即生效。确实需要减轻数据库压力时可以使用
+	var list gdb.Result
+	if sceneId := jbctx.GetSceneId(ctx).String(); sceneId == consts.SCENE_ID_PLATFORM && loginInfo[daoAdmin.Admin.Columns().IsSuper].Uint8() == 1 {
+		list, err = daoAuth.Menu.CacheGetListOfNoStop(ctx, sceneId)
+	} else {
+		list, err = daoAuth.Menu.CacheGetListOfSelf(ctx, sceneId, loginInfo[consts.CTX_LOGIN_ID_NAME])
+	} */
+	field := []string{`id`, `label`, `tree`, `show_menu`}
+	filter := map[string]any{
+		`self_menu`: map[string]any{
+			`scene_id`: jbctx.GetSceneId(ctx),
+			`login_id`: loginInfo[consts.CTX_LOGIN_ID_NAME],
+			`is_super`: loginInfo[daoAdmin.Admin.Columns().IsSuper].Uint8(),
+		},
+	}
+	list, err := daoAuth.Menu.CtxDaoModel(ctx).Filters(filter).Fields(field...).ListPri()
+	if err != nil {
+		return
+	}
+	tree := utils.Tree(list.List(), 0, daoAuth.Menu.Columns().MenuId, daoAuth.Menu.Columns().Pid)
+
+	res = &api.ProfileMenuTreeRes{Tree: []api.ProfileMenuInfo{}}
+	gconv.Structs(tree, &res.Tree)
+	return
+}
+
+// 操作列表
+func (controllerThis *Profile) ActionList(ctx context.Context, req *api.ProfileActionListReq) (res *api.ProfileActionListRes, err error) {
+	loginInfo := jbctx.GetLoginInfo(ctx)
+	/* // 表数据很小，无需这样做，且会导致数据修改无法立即生效。确实需要减轻数据库压力时可以使用
+	var list gdb.Result
+	if sceneId := jbctx.GetSceneId(ctx).String(); sceneId == consts.SCENE_ID_PLATFORM && loginInfo[daoAdmin.Admin.Columns().IsSuper].Uint8() == 1 {
+		list, err = daoAuth.Action.CacheGetListOfNoStop(ctx, sceneId)
+	} else {
+		list, err = daoAuth.Action.CacheGetListOfSelf(ctx, sceneId, loginInfo[consts.CTX_LOGIN_ID_NAME])
+	} */
+	field := []string{`id`, `label`}
+	filter := map[string]any{
+		`self_action`: map[string]any{
+			`scene_id`: jbctx.GetSceneId(ctx),
+			`login_id`: loginInfo[consts.CTX_LOGIN_ID_NAME],
+			`is_super`: loginInfo[daoAdmin.Admin.Columns().IsSuper].Uint8(),
+		},
+	}
+	list, err := daoAuth.Action.CtxDaoModel(ctx).Filters(filter).Fields(field...).ListPri()
+	if err != nil {
+		return
+	}
+	res = &api.ProfileActionListRes{List: []api.ProfileActionInfo{}}
+	gconv.Structs(list.List(), &res.List)
 	return
 }

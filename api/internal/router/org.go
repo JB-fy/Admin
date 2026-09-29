@@ -35,15 +35,13 @@ func InitRouterOrg(ctx context.Context, s *ghttp.Server) {
 		group.Group(``, func(group *ghttp.RouterGroup) {
 			group.Middleware(middleware.SceneLoginOfAdmin(true, `OrgToken`))
 
+			group.Group(`/profile`, func(group *ghttp.RouterGroup) {
+				group.Bind(controller.NewProfile())
+			})
+
 			group.Group(`/upload`, func(group *ghttp.RouterGroup) {
 				controllerThis := controller.NewUpload()
 				group.Bind(controllerThis.Sign)
-			})
-
-			group.Group(`/my`, func(group *ghttp.RouterGroup) {
-				group.Bind(controller.NewProfile())
-				group.Bind(controller.NewMenu())
-				group.Bind(controller.NewAction())
 			})
 
 			group.Group(`/auth`, func(group *ghttp.RouterGroup) {

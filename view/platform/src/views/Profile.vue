@@ -71,7 +71,7 @@ const saveForm = reactive({
             delete param.repeat_password
             param.password_to_check ? (param.password_to_check = md5(param.password_to_check)) : delete param.password_to_check
             try {
-                await request(t('config.VITE_HTTP_API_PREFIX') + '/my/profile/update', param, true)
+                await request(t('config.VITE_HTTP_API_PREFIX') + '/profile/update', param, true)
                 //成功则更新用户信息
                 for (let k in param) {
                     if (k in adminStore.info) {

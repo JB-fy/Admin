@@ -282,14 +282,14 @@ export const useAdminStore = defineStore('admin', {
          * 设置登录用户信息
          */
         async setInfo() {
-            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/my/profile/info', {})
+            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/profile/info', {})
             this.info = res.data.info
         },
         /**
          * 设置左侧菜单树（包含更新路由meta数据）
          */
         async setMenuTree() {
-            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/my/menu/tree')
+            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/profile/menu/tree')
             const tree = import.meta.env.DEV ? [...res.data.tree, this.menuTreeOfDev] : res.data.tree
             const handleMenuTree = (menuTree: any[], menuChain: any[] = []) => {
                 const menuTreeTmp: any[] = []
@@ -329,7 +329,7 @@ export const useAdminStore = defineStore('admin', {
          * 设置操作权限数组
          */
         async setActionIdArr() {
-            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/my/action/list')
+            const res = await request(import.meta.env.VITE_HTTP_API_PREFIX + '/profile/action/list')
             this.actionIdArr = res.data.list.map((item: any) => item.id)
         },
         /**
