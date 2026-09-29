@@ -78,6 +78,7 @@ type myGenTpl struct {
 				PidJudge        string
 				PIdPathDefVal   string
 				PidDefValOfView string
+				IsLeafDefVal    string
 			}
 		}
 		RelIdMap            map[string]handleRelId //id后缀字段，需特殊处理
@@ -462,6 +463,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			tpl.Handle.Pid.Level = v.FieldRaw
 		case internal.TypeNameIsLeaf: // is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			tpl.Handle.Pid.IsLeaf = v.FieldRaw
+			tpl.Handle.Pid.Tpl.IsLeafDefVal = gconv.String(v.Default)
 		}
 	}
 

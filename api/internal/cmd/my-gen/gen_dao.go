@@ -850,9 +850,11 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 					}`)
 
 			if tpl.Handle.Pid.IsLeaf != `` {
-				daoField.insertParseBefore.DataTypeName = append(daoField.insertParseBefore.DataTypeName, `if _, ok := insert[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.IsLeaf)+`]; !ok {
+				if tpl.Handle.Pid.Tpl.IsLeafDefVal != `1` {
+					daoField.insertParseBefore.DataTypeName = append(daoField.insertParseBefore.DataTypeName, `if _, ok := insert[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.IsLeaf)+`]; !ok {
 			insert[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.IsLeaf)+`] = 1
 		}`)
+				}
 
 				pIsLeafStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `p_is_leaf`)
 				pIsLeafCheckStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `p_is_leaf_check`)

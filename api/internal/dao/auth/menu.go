@@ -240,9 +240,6 @@ func (daoThis *menuDao) ParseInsert(insert map[string]any, daoModel *daoIndex.Da
 		if _, ok := insert[daoThis.Columns().Pid]; !ok {
 			insert[daoThis.Columns().Pid] = 0
 		}
-		if _, ok := insert[daoThis.Columns().IsLeaf]; !ok {
-			insert[daoThis.Columns().IsLeaf] = 1
-		}
 		for k, v := range insert {
 			switch k {
 			case daoThis.Columns().Pid:
