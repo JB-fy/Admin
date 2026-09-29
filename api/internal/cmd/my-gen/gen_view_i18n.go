@@ -124,20 +124,15 @@ func getViewI18nField(tpl *myGenTpl, v myGenField) (viewI18nField myGenViewI18nF
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-		return myGenViewI18nField{}
-	case internal.TypeNameUpdated: // 更新时间字段
-		return myGenViewI18nField{}
-	case internal.TypeNameCreated: // 创建时间字段
+	case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
 		return myGenViewI18nField{}
 	case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 		viewI18nField.name.Method = internal.ReturnTypeName
 		viewI18nField.name.DataTypeName = `'父级'`
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 	case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
 		viewI18nField.name.Method = internal.ReturnTypeName
 		viewI18nField.name.DataTypeName = `'顶级'`
-	case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
+	case internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
 	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
 	case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		return myGenViewI18nField{}
@@ -228,13 +223,9 @@ func getViewI18nExtendMiddleMany(tplEM handleExtendMiddle) (viewI18n myGenViewI1
 
 		/*--------根据字段命名类型处理 开始--------*/
 		switch v.FieldTypeName {
-		case internal.TypeNameDeleted, internal.TypeNameUpdated, internal.TypeNameCreated: // 软删除字段 // 更新时间字段 // 创建时间字段
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
-		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
-		case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-		case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+		case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
+		case internal.TypeNamePid, internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 		case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
 		case internal.TypeNameAccountSuffix: // account后缀；	类型：varchar；

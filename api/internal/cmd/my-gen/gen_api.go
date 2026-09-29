@@ -509,12 +509,6 @@ func getApiField(tpl *myGenTpl, v myGenField) (apiField myGenApiField) {
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-		return myGenApiField{}
-	case internal.TypeNameUpdated: // 更新时间字段
-		apiField.filterType.Method = internal.ReturnEmpty
-		apiField.createType.Method = internal.ReturnEmpty
-		apiField.updateType.Method = internal.ReturnEmpty
 	case internal.TypeNameCreated: // 创建时间字段
 		apiField.filterType.Method = internal.ReturnEmpty
 		apiField.createType.Method = internal.ReturnEmpty
@@ -524,6 +518,12 @@ func getApiField(tpl *myGenTpl, v myGenField) (apiField myGenApiField) {
 			`TimeRangeStart *gtime.Time `+"`"+`json:"`+internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range_start`)+`,omitempty" v:"date-format:Y-m-d H:i:s" dc:"开始时间：YYYY-mm-dd HH:ii:ss"`+"`",
 			`TimeRangeEnd   *gtime.Time `+"`"+`json:"`+internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range_end`)+`,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`+"`",
 		)
+	case internal.TypeNameUpdated: // 更新时间字段
+		apiField.filterType.Method = internal.ReturnEmpty
+		apiField.createType.Method = internal.ReturnEmpty
+		apiField.updateType.Method = internal.ReturnEmpty
+	case internal.TypeNameDeleted: // 软删除字段
+		return myGenApiField{}
 	case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 		apiField.filterType.Method = internal.ReturnType
 		if !slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU}, v.FieldType) {
@@ -533,12 +533,18 @@ func getApiField(tpl *myGenTpl, v myGenField) (apiField myGenApiField) {
 		if tpl.Handle.Pid.IsLeaf == `` {
 			apiField.resOfAdd = append(apiField.resOfAdd, internal.GetStrByFieldStyle(internal.FieldStyleCaseCamel, `is_leaf`)+` *uint `+"`"+`json:"`+internal.GetStrByFieldStyle(tpl.FieldStyle, `is_leaf`)+`,omitempty" dc:"叶子：0否 1是"`+"`")
 		}
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		apiField.filterType.Method = internal.ReturnEmpty
+	case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
+		apiField.filterType.Method = internal.ReturnType
+		if !slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU}, v.FieldType) {
+			apiField.filterType.DataType = `*string`
+		}
+		apiField.resOfAdd = append(apiField.resOfAdd, internal.GetStrByFieldStyle(internal.FieldStyleCaseCamel, tpl.Handle.Label.List[0].FieldRaw, `t`)+` *string `+"`"+`json:"`+internal.GetStrByFieldStyle(tpl.FieldStyle, tpl.Handle.Label.List[0].FieldRaw, `t`)+`,omitempty" dc:"顶级"`+"`")
+	case internal.TypeNameIsLeaf, internal.TypeNameLevel: // is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；
+		apiField.filterType.Method = internal.ReturnType
 		apiField.createType.Method = internal.ReturnEmpty
 		apiField.updateType.Method = internal.ReturnEmpty
-	case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-		apiField.filterType.Method = internal.ReturnType
+	case internal.TypeNameNamePath, internal.TypeNameIdPath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		apiField.filterType.Method = internal.ReturnEmpty
 		apiField.createType.Method = internal.ReturnEmpty
 		apiField.updateType.Method = internal.ReturnEmpty
 	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
@@ -788,12 +794,9 @@ func getApiExtendMiddleMany(tplEM handleExtendMiddle) (api myGenApi) {
 
 		/*--------根据字段命名类型处理 开始--------*/
 		switch v.FieldTypeName {
-		case internal.TypeNameDeleted, internal.TypeNameUpdated, internal.TypeNameCreated: // 软删除字段 // 更新时间字段 // 创建时间字段
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
-		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-		case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+		case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
+		case internal.TypeNamePid, internal.TypeNameTid, internal.TypeNameIsLeaf, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 		case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
 			apiField.saveRule.Method = internal.ReturnUnion

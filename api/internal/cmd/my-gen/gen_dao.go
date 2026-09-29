@@ -654,14 +654,13 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-	case internal.TypeNameUpdated: // 更新时间字段
 	case internal.TypeNameCreated: // 创建时间字段
 		daoField.filterParse.Method = internal.ReturnTypeName
 		daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range_start`)+"`"+`:
 				m = m.WhereGTE(`+daoTable+`+`+"`.`"+`+`+daoPath+`.Columns().`+v.FieldCaseCamel+`, v)
 			case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range_end`)+"`"+`:
 				m = m.WhereLTE(`+daoTable+`+`+"`.`"+`+`+daoPath+`.Columns().`+v.FieldCaseCamel+`, v)`)
+	case internal.TypeNameUpdated, internal.TypeNameDeleted: // 更新时间字段	// 软删除字段
 	case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 		daoField.filterParse.Method = internal.ReturnTypeName
 
@@ -987,8 +986,6 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			}
 			daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, updateParseArr...)
 		}
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		return myGenDaoField{}
 	case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
 		daoField.filterParse.Method = internal.ReturnTypeName
 
@@ -1008,6 +1005,8 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 		daoField.orderParse.DataTypeName = append(daoField.orderParse.DataTypeName, `case `+daoPath+`.Columns().`+v.FieldCaseCamel+`:
 				m = m.Order(`+daoTable+` + `+"`.`"+` + v)
 				`+getAddOrder(v, tpl.Handle.Id.List, tpl.Handle.DefSort.Field, tpl.Handle.DefSort.Order))
+	case internal.TypeNameNamePath, internal.TypeNameIdPath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		return myGenDaoField{}
 	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
 		insertParseStr := `case ` + daoPath + `.Columns().` + v.FieldCaseCamel + `:
 				password := gconv.String(v)
@@ -1262,21 +1261,11 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 
 		/*--------根据字段命名类型处理 开始--------*/
 		switch v.FieldTypeName {
-		case internal.TypeNameDeleted: // 软删除字段
+		case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
 			continue
-		case internal.TypeNameUpdated: // 更新时间字段
+		case internal.TypeNamePid, internal.TypeNameTid, internal.TypeNameIsLeaf, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
 			continue
-		case internal.TypeNameCreated: // 创建时间字段
-			continue
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
-			continue
-		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-			continue
-		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-			continue
-		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-			continue
-		case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+		case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 			continue
 		case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 			/* daoField.filterParse.Method = internal.ReturnTypeName
@@ -1496,21 +1485,11 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 
 		/*--------根据字段命名类型处理 开始--------*/
 		switch v.FieldTypeName {
-		case internal.TypeNameDeleted: // 软删除字段
+		case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
 			continue
-		case internal.TypeNameUpdated: // 更新时间字段
+		case internal.TypeNamePid, internal.TypeNameTid, internal.TypeNameIsLeaf, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
 			continue
-		case internal.TypeNameCreated: // 创建时间字段
-			continue
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
-			continue
-		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-			continue
-		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-			continue
-		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-			continue
-		case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+		case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 			continue
 		case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 			/* daoField.filterParse.Method = internal.ReturnTypeName
@@ -1594,7 +1573,7 @@ func getAddOrder(v myGenField, idList []myGenField, defSortField string, defSort
 		orderMethod = `OrderAsc`
 	}
 	orderArr := []string{}
-	if defSortField != `id` && !slices.Contains([]internal.MyGenFieldTypeName{internal.TypeNameUpdated, internal.TypeNameCreated}, v.FieldTypeName) {
+	if defSortField != `id` && !slices.Contains([]internal.MyGenFieldTypeName{internal.TypeNameCreated, internal.TypeNameUpdated}, v.FieldTypeName) {
 		orderArr = append(orderArr, `m = m.`+orderMethod+`(daoModel.DbTable + `+"`.`"+` + daoThis.Columns().`+gstr.CaseCamel(defSortField)+`)`)
 	}
 	for _, v := range idList {

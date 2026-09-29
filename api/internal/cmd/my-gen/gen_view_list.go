@@ -446,29 +446,27 @@ func getViewListField(_ context.Context, tpl *myGenTpl, v myGenField, i18nPath s
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-		return myGenViewListField{}
-	case internal.TypeNameUpdated: // 更新时间字段
-		viewListField.title.Method = internal.ReturnTypeName
-		viewListField.title.DataTypeName = `t('common.name.updatedAt')`
 	case internal.TypeNameCreated: // 创建时间字段
 		viewListField.title.Method = internal.ReturnTypeName
 		viewListField.title.DataTypeName = `t('common.name.createdAt')`
+	case internal.TypeNameUpdated: // 更新时间字段
+		viewListField.title.Method = internal.ReturnTypeName
+		viewListField.title.DataTypeName = `t('common.name.updatedAt')`
+	case internal.TypeNameDeleted: // 软删除字段
+		return myGenViewListField{}
 	case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 		viewListField.dataKey.Method = internal.ReturnTypeName
 		viewListField.dataKey.DataTypeName = `'` + internal.GetStrByFieldStyle(tpl.FieldStyle, tpl.Handle.Label.List[0].FieldRaw, `p`) + `'`
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		viewListField.hidden.Method = internal.ReturnTypeName
-		viewListField.hidden.DataTypeName = `true`
 	case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
 		viewListField.dataKey.Method = internal.ReturnTypeName
 		viewListField.dataKey.DataTypeName = `'` + internal.GetStrByFieldStyle(tpl.FieldStyle, tpl.Handle.Label.List[0].FieldRaw, `t`) + `'`
 	case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 		viewListField.sortable.Method = internal.ReturnTypeName
 		viewListField.sortable.DataTypeName = `true`
-	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-		return myGenViewListField{}
-	case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+	case internal.TypeNameNamePath, internal.TypeNameIdPath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		viewListField.hidden.Method = internal.ReturnTypeName
+		viewListField.hidden.DataTypeName = `true`
+	case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		return myGenViewListField{}
 	case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 		if tpl.Option.IsUpdate {

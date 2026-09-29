@@ -389,20 +389,17 @@ func getViewSaveField(tpl *myGenTpl, v myGenField, dataFieldPath string, i18nPat
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-		return myGenViewSaveField{}
-	case internal.TypeNameUpdated: // 更新时间字段
-		return myGenViewSaveField{}
-	case internal.TypeNameCreated: // 创建时间字段
+	case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
 		return myGenViewSaveField{}
 	case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 		viewSaveField.dataInitAfter.Method = internal.ReturnTypeName
 		viewSaveField.dataInitAfter.DataTypeName = `saveCommon.data.` + dataFieldPath + ` ? saveCommon.data.` + dataFieldPath + ` : undefined`
 		viewSaveField.rule.Method = internal.ReturnTypeName
 		rule := `{ type: 'integer', trigger: 'change', min: ` + v.FieldLimitInt.Min + `, max: ` + v.FieldLimitInt.Max + `, message: t('validation.select') },`
-		if v.FieldType == internal.TypeVarchar {
+		switch v.FieldType {
+		case internal.TypeVarchar:
 			rule = `{ type: 'string', trigger: 'change', max: ` + v.FieldLimitStr + `, message: t('validation.select') },`
-		} else if v.FieldType == internal.TypeChar {
+		case internal.TypeChar:
 			rule = `{ type: 'string', trigger: 'change', len: ` + v.FieldLimitStr + `, message: t('validation.select') },`
 		}
 		viewSaveField.rule.DataTypeName = append(viewSaveField.rule.DataTypeName, rule)
@@ -414,9 +411,7 @@ func getViewSaveField(tpl *myGenTpl, v myGenField, dataFieldPath string, i18nPat
 			defVal = `''`
 		}
 		viewSaveField.paramHandle.DataTypeName = `param.` + dataFieldPath + ` === undefined && (param.` + dataFieldPath + ` = ` + defVal + `)`
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		return myGenViewSaveField{}
-	case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
+	case internal.TypeNameTid, internal.TypeNameIsLeaf, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
 		return myGenViewSaveField{}
 	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
 		viewSaveField.importModule = append(viewSaveField.importModule, `import md5 from 'js-md5'`)
@@ -798,12 +793,9 @@ func getViewSaveExtendMiddleMany(tplEM handleExtendMiddle) (viewSave myGenViewSa
 
 		/*--------根据字段命名类型处理 开始--------*/
 		switch v.FieldTypeName {
-		case internal.TypeNameDeleted, internal.TypeNameUpdated, internal.TypeNameCreated: // 软删除字段 // 更新时间字段 // 创建时间字段
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
-		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
-		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
-		case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+		case internal.TypeNameCreated, internal.TypeNameUpdated, internal.TypeNameDeleted: // 创建时间字段	// 更新时间字段	// 软删除字段
+		case internal.TypeNamePid, internal.TypeNameTid, internal.TypeNameIsLeaf, internal.TypeNameLevel, internal.TypeNameNamePath, internal.TypeNameIdPath: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// level，且pid，id_path|idPath同时存在时（才）有效；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
+		case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 		case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
 			viewSaveFieldTmp.rule.Method = internal.ReturnUnion

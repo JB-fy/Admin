@@ -205,10 +205,6 @@ func getViewQueryField(tpl *myGenTpl, v myGenField, i18nPath string, i18nFieldPa
 
 	/*--------根据字段命名类型处理 开始--------*/
 	switch v.FieldTypeName {
-	case internal.TypeNameDeleted: // 软删除字段
-		return myGenViewQueryField{}
-	case internal.TypeNameUpdated: // 更新时间字段
-		return myGenViewQueryField{}
 	case internal.TypeNameCreated: // 创建时间字段
 		viewQueryField.dataInit.Method = internal.ReturnTypeName
 		viewQueryField.dataInit.DataTypeName = internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range`) + `: undefined, //[new Date().setHours(0, 0, 0), new Date().setHours(23, 59, 59)]
@@ -219,6 +215,8 @@ func getViewQueryField(tpl *myGenTpl, v myGenField, i18nPath string, i18nFieldPa
 		viewQueryField.formProp.DataTypeName = internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range`)
 		viewQueryField.form.Method = internal.ReturnTypeName
 		viewQueryField.form.DataTypeName = `<el-date-picker v-model="queryCommon.data.` + internal.GetStrByFieldStyle(tpl.FieldStyle, `time_range`) + `" type="datetimerange" range-separator="-" :default-time="[new Date(2000, 0, 1, 0, 0, 0), new Date(2000, 0, 1, 23, 59, 59)]" :start-placeholder="t('common.name.timeRangeStart')" :end-placeholder="t('common.name.timeRangeEnd')" />`
+	case internal.TypeNameUpdated, internal.TypeNameDeleted: // 更新时间字段	// 软删除字段
+		return myGenViewQueryField{}
 	case internal.TypeNamePid, internal.TypeNameTid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；	// tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
 		viewQueryField.isI18nTm = true
 		viewQueryField.form.Method = internal.ReturnTypeName
@@ -227,13 +225,11 @@ func getViewQueryField(tpl *myGenTpl, v myGenField, i18nPath string, i18nFieldPa
 			options = `tm('common.status.pidStr')`
 		}
 		viewQueryField.form.DataTypeName = `<my-cascader v-model="queryCommon.data.` + v.FieldRaw + `" :placeholder="t('` + i18nPath + `.name.` + i18nFieldPath + `')" :api="{ code: t('config.VITE_HTTP_API_PREFIX') + '/` + tpl.ModuleDirCaseKebab + `/` + tpl.TableCaseKebab + `/tree'` + tpl.Handle.Pid.Tpl.PidDefValOfView + ` }" :options="` + options + `" :props="{ checkStrictly: true, emitPath: false }" />`
-	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
-		return myGenViewQueryField{}
 	case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 		viewQueryField.form.Method = internal.ReturnType
-	case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
+	case internal.TypeNameNamePath, internal.TypeNameIdPath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；	// id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；
 		return myGenViewQueryField{}
-	case internal.TypeNameSaltSuffix: // salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
+	case internal.TypeNamePasswordSuffix, internal.TypeNameSaltSuffix: // password,passwd后缀；	类型：char(32)；	// salt后缀，且对应的password,passwd后缀存在时（才）有效；	类型：char；
 		return myGenViewQueryField{}
 	case internal.TypeNameNameSuffix: // name,title后缀；	类型：varchar；
 	case internal.TypeNameCodeSuffix: // code后缀；	类型：varchar；
