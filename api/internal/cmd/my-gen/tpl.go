@@ -68,6 +68,7 @@ type myGenTpl struct {
 			Pid       string   //父级字段
 			IdPath    string   //ID路径字段
 			NamePath  string   //名称路径字段
+			Tid       string   //顶级字段
 			Level     string   //层级字段
 			IsLeaf    string   //叶子字段
 			Sort      []string //排序字段列表（当有排序字段时，树状列表对这些字段做正序排序）
@@ -269,8 +270,11 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			fieldTmp.FieldTypeName = internal.TypeNameUpdated
 		} else if slices.Contains(internal.ConfigFieldNameArrCreated, fieldTmp.FieldCaseCamel) {
 			fieldTmp.FieldTypeName = internal.TypeNameCreated
-		} else if slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU, internal.TypeVarchar, internal.TypeChar}, fieldTmp.FieldType) && fieldTmp.FieldRaw == `pid` { //pid，且与主键类型相同时（才）有效
+		} else if slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU, internal.TypeVarchar, internal.TypeChar}, fieldTmp.FieldType) && slices.Contains([]string{`pid`, `tid`}, fieldTmp.FieldRaw) { //pid，且与主键类型相同时（才）有效	//tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效
 			fieldTmp.FieldTypeName = internal.TypeNamePid
+			if fieldTmp.FieldRaw == `tid` {
+				fieldTmp.FieldTypeName = internal.TypeNameTid
+			}
 		} else if slices.Contains([]internal.MyGenFieldType{internal.TypeVarchar, internal.TypeText}, fieldTmp.FieldType) && slices.Contains([]string{`IdPath`, `NamePath`}, fieldTmp.FieldCaseCamel) { //id_path|idPath，且pid同时存在时（才）有效	//name_path|namePath，且pid，id_path|idPath同时存在时（才）有效
 			fieldTmp.FieldTypeName = internal.TypeNameIdPath
 			if fieldTmp.FieldCaseCamel == `NamePath` {
@@ -429,7 +433,7 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 
 	for k, v := range fieldList {
 		switch v.FieldTypeName {
-		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效
+		case internal.TypeNamePid: // pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；
 			if v.FieldType != fieldTypeOfId {
 				fieldList[k].FieldTypeName = ``
 				continue
@@ -459,6 +463,12 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			tpl.Handle.Pid.IdPath = v.FieldRaw
 		case internal.TypeNameNamePath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 			tpl.Handle.Pid.NamePath = v.FieldRaw
+		case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；
+			if v.FieldType != fieldTypeOfId {
+				fieldList[k].FieldTypeName = ``
+				continue
+			}
+			tpl.Handle.Pid.Tid = v.FieldRaw
 		case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			tpl.Handle.Pid.Level = v.FieldRaw
 		case internal.TypeNameIsLeaf: // is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
@@ -491,6 +501,11 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			if !tpl.Handle.Pid.IsCoexist {
 				fieldList[k].FieldTypeName = ``
 				tpl.Handle.Pid.NamePath = ``
+			}
+		case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；
+			if !tpl.Handle.Pid.IsCoexist {
+				fieldList[k].FieldTypeName = ``
+				tpl.Handle.Pid.Tid = ``
 			}
 		case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			if !tpl.Handle.Pid.IsCoexist {

@@ -84,6 +84,7 @@ const (
 	TypeNamePid            MyGenFieldTypeName = `命名：pid，且与主键类型相同时（才）有效；	类型：int等类型或varchar或char；`
 	TypeNameIdPath         MyGenFieldTypeName = `命名：id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；`
 	TypeNameNamePath       MyGenFieldTypeName = `命名：name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；`
+	TypeNameTid            MyGenFieldTypeName = `命名：tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；`
 	TypeNameLevel          MyGenFieldTypeName = `命名：level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；`
 	TypeNameIsLeaf         MyGenFieldTypeName = `命名：is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；`
 	TypeNamePasswordSuffix MyGenFieldTypeName = `命名：password,passwd后缀；	类型：char(32)；`

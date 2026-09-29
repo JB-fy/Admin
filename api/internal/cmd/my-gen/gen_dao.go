@@ -735,6 +735,7 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			pLevelOfNewStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `p_level_of_new`)
 			childIdPathStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `child_id_path`)
 			childNamePathStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `child_name_path`)
+			childTidStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `child_tid`)
 			childLevelStr := internal.GetStrByFieldStyle(tpl.FieldStyle, `child_level`)
 
 			daoField.filterParse.DataTypeName = append(daoField.filterParse.DataTypeName, `case `+"`"+pIdPathOfOldStr+"`"+`: //父级ID路径（旧）
@@ -783,6 +784,16 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 				val := gconv.Map(v)
 				daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.NamePath)+`] = gdb.Raw(fmt.Sprintf(`+"`"+`REGEXP_REPLACE( %s, CONCAT( '^', '%s' ), '%s' )`+"`"+`, `+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.NamePath)+`, gconv.String(val[`+"`"+pNamePathOfOldStr+"`"+`]), gconv.String(val[`+"`"+pNamePathOfNewStr+"`"+`])))`)
 			}
+			if tpl.Handle.Pid.Tid != `` {
+				afterInsertStrArr = append(afterInsertStrArr, `if pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() `+tpl.Handle.Pid.Tpl.PidJudge+` {
+						daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`] = pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
+					}`)
+				afterUpdateStrArr2 = append(afterUpdateStrArr2, `if pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() `+tpl.Handle.Pid.Tpl.PidJudge+` {
+							daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`] = pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
+						}`)
+				updateParseArr = append(updateParseArr, `case `+"`"+childTidStr+"`"+`: //更新所有子孙级的顶级父ID。参数：顶级父ID
+				daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`] = v`)
+			}
 			if tpl.Handle.Pid.Level != `` {
 				afterInsertMapKeyArr = append(afterInsertMapKeyArr, "`"+pLevelStr+"`"+`:   pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Level)+`],`)
 				afterInsertMapKeyArrOfEmpty = append(afterInsertMapKeyArrOfEmpty, "`"+pLevelStr+"`"+`:   0,`)
@@ -818,12 +829,12 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 					}).Update()`)
 
 			afterUpdateStrArr4 = append(afterUpdateStrArr4, gstr.CaseCamelLower(childUpdateStr)+` := []map[string]any{} //更新所有子孙级的ID路径，名称路径和层级`)
-			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, map[string]any{`+strings.Join(append([]string{``}, childUpdateMapKeyArr...), `
+			afterUpdateStrArr5 = append(afterUpdateStrArr5, `childUpdateItem := map[string]any{`+strings.Join(append([]string{``}, childUpdateMapKeyArr...), `
 							`)+`
-						})`)
+						}`)
 			if tpl.Handle.Pid.NamePath != `` {
 				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if ok`+tpl.Handle.Label.List[0].FieldCaseCamel+` {
-							`+gstr.CaseCamelLower(childUpdateStr)+`[len(`+gstr.CaseCamelLower(childUpdateStr)+`)-1][`+"`"+childNamePathStr+"`"+`].(map[string]any)[`+"`"+pNamePathOfNewStr+"`"+`] = `+gstr.CaseCamelLower(pNamePathStr)+` + `+"`-`"+` + gconv.String(update[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`])
+							childUpdateItem[`+"`"+childNamePathStr+"`"+`].(map[string]any)[`+"`"+pNamePathOfNewStr+"`"+`] = `+gstr.CaseCamelLower(pNamePathStr)+` + `+"`-`"+` + gconv.String(update[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`])
 						}`)
 				childUpdateNamePathStr = ` else if ok` + tpl.Handle.Label.List[0].FieldCaseCamel + ` {
 						if name := gconv.String(update[` + daoPath + `.Columns().` + tpl.Handle.Label.List[0].FieldCaseCamel + `]); name != oldInfo[` + daoPath + `.Columns().` + tpl.Handle.Label.List[0].FieldCaseCamel + `].String() {
@@ -837,6 +848,15 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 						}
 					}`
 			}
+			if tpl.Handle.Pid.Tid != `` {
+				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {
+							childUpdateItem[`+"`"+childTidStr+"`"+`] = oldInfo[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`]
+							if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) `+tpl.Handle.Pid.Tpl.PidJudge+` {
+								childUpdateItem[`+"`"+childTidStr+"`"+`] = daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
+							}
+						}`)
+			}
+			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, childUpdateItem)`)
 			afterUpdateStrArr6 = append(afterUpdateStrArr6, `if len(`+gstr.CaseCamelLower(childUpdateStr)+`) > 0 {
 					daoModel.AfterUpdate[`+"`"+childUpdateStr+"`"+`] = `+gstr.CaseCamelLower(childUpdateStr)+`
 				}`)
@@ -900,7 +920,12 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			}
 
 			afterInsertStr := `case ` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Pid) + `:
-				daoModel.SaveData[k] = v
+				daoModel.SaveData[k] = v`
+			if tpl.Handle.Pid.Tid != `` {
+				afterInsertStr += `
+				daoModel.SaveData[` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Tid) + `] = v`
+			}
+			afterInsertStr += `
 				if gconv.` + tpl.Handle.Pid.Tpl.PidGconvMethod + `(v) ` + tpl.Handle.Pid.Tpl.PidJudge + ` {
 					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()` + strings.Join(append([]string{``}, afterInsertStrArr...), `
 					`) + `
@@ -912,22 +937,28 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			}
 			daoField.insertParse.DataTypeName = append(daoField.insertParse.DataTypeName, afterInsertStr)
 
-			daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, `case `+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`:
-				daoModel.SaveData[k] = v`+strings.Join(append([]string{``}, afterUpdateStrArr1...), `
-				`)+`
-				if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(v) `+tpl.Handle.Pid.Tpl.PidJudge+` {
-					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()`+strings.Join(append([]string{``}, afterUpdateStrArr2...), `
-					`)+`
-				}`+strings.Join(append([]string{``}, afterUpdateStrArr3...), `
-				`)+strings.Join(append([]string{``}, afterUpdateStrArr4...), `
-				`)+`
+			afterupdateStr := `case ` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Pid) + `:
+				daoModel.SaveData[k] = v`
+			if tpl.Handle.Pid.Tid != `` {
+				afterupdateStr += `
+				daoModel.SaveData[` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Tid) + `] = v`
+			}
+			afterupdateStr += strings.Join(append([]string{``}, afterUpdateStrArr1...), `
+				`) + `
+				if gconv.` + tpl.Handle.Pid.Tpl.PidGconvMethod + `(v) ` + tpl.Handle.Pid.Tpl.PidJudge + ` {
+					pInfo, _ := daoModel.CloneNew().FilterPri(v).One()` + strings.Join(append([]string{``}, afterUpdateStrArr2...), `
+					`) + `
+				}` + strings.Join(append([]string{``}, afterUpdateStrArr3...), `
+				`) + strings.Join(append([]string{``}, afterUpdateStrArr4...), `
+				`) + `
 				oldList, _ := daoModel.CloneNew().FilterPri(daoModel.IdArr).All()
 				for _, oldInfo := range oldList {
-					if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(v) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {`+strings.Join(append([]string{``}, afterUpdateStrArr5...), `
-						`)+`
-					}`+childUpdateNamePathStr+`
-				}`+strings.Join(append([]string{``}, afterUpdateStrArr6...), `
-				`))
+					if gconv.` + tpl.Handle.Pid.Tpl.PidGconvMethod + `(v) != oldInfo[` + daoPath + `.Columns().` + gstr.CaseCamel(tpl.Handle.Pid.Pid) + `].` + tpl.Handle.Pid.Tpl.PidGconvMethod + `() {` + strings.Join(append([]string{``}, afterUpdateStrArr5...), `
+						`) + `
+					}` + childUpdateNamePathStr + `
+				}` + strings.Join(append([]string{``}, afterUpdateStrArr6...), `
+				`)
+			daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, afterupdateStr)
 			if tpl.Handle.Pid.NamePath != `` {
 				daoField.updateParse.DataTypeName = append(daoField.updateParse.DataTypeName, `case `+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`:
 				if _, ok := update[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Pid)+`]; ok {
@@ -958,6 +989,18 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 		}
 	case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 		return myGenDaoField{}
+	case internal.TypeNameTid: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；
+		daoField.filterParse.Method = internal.ReturnTypeName
+
+		daoField.fieldParse.Method = internal.ReturnTypeName
+		daoField.fieldParse.DataTypeName = append(daoField.fieldParse.DataTypeName, `case `+"`"+internal.GetStrByFieldStyle(tpl.FieldStyle, tpl.Handle.Label.List[0].FieldRaw, `t`)+"`"+`:
+				tableT := `+"`t_`"+` + `+daoTable+`
+				m = m.Handler(`+daoPath+`.ParseJoin(tableT, daoModel))
+				m = m.Fields(tableT + `+"`.`"+` + `+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+` + `+"` AS `"+` + v)`)
+
+		daoField.joinParse.Method = internal.ReturnTypeName
+		daoField.joinParse.DataTypeName = append(daoField.joinParse.DataTypeName, `case `+"`t_`"+` + `+daoTable+`:
+			m = m.LeftJoin(`+daoTable+`+`+"` AS `"+`+joinTable, joinTable+`+"`.`"+`+`+daoPath+`.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+`+`+"` = `"+`+`+daoTable+`+`+"`.`"+`+`+daoPath+`.Columns().`+v.FieldCaseCamel+`)`)
 	case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 		daoField.filterParse.Method = internal.ReturnTypeName
 
@@ -1229,7 +1272,7 @@ func getDaoExtendMiddleOne(tplEM handleExtendMiddle) (dao myGenDao) {
 			continue
 		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 			continue
-		case internal.TypeNameLevel, internal.TypeNameIsLeaf: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
+		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			continue
 		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
 			continue
@@ -1463,7 +1506,7 @@ func getDaoExtendMiddleMany(tplEM handleExtendMiddle) (dao myGenDao) {
 			continue
 		case internal.TypeNameIdPath, internal.TypeNameNamePath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；	// name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 			continue
-		case internal.TypeNameLevel, internal.TypeNameIsLeaf: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
+		case internal.TypeNameTid, internal.TypeNameLevel, internal.TypeNameIsLeaf: // tid，且与主键类型相同，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型或varchar或char；	// level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；	// is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			continue
 		case internal.TypeNamePasswordSuffix: // password,passwd后缀；	类型：char(32)；
 			continue
