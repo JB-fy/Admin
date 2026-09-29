@@ -12,7 +12,7 @@
  Target Server Version : 180003 (180003)
  File Encoding         : 65001
 
- Date: 26/06/2026 21:34:14
+ Date: 29/09/2026 11:30:44
 */
 
 
@@ -170,12 +170,18 @@ CREATE TABLE "public"."admin" (
   "admin_id" int4 NOT NULL DEFAULT nextval('admin_admin_id_seq'::regclass),
   "scene_id" varchar(15) COLLATE "pg_catalog"."default" NOT NULL,
   "rel_id" int4 NOT NULL DEFAULT 0,
-  "admin_type" int2 NOT NULL,
+  "admin_type" int2 NOT NULL DEFAULT 0,
   "account" varchar(20) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "phone" varchar(20) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "email" varchar(60) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
+  "auth_type" int2 NOT NULL DEFAULT 0,
+  "openid" varchar(60) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
+  "unionid" varchar(60) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "nickname" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
   "avatar" varchar(200) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
+  "gender" int2 NOT NULL DEFAULT 0,
+  "birthday" date,
+  "address" varchar(120) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
   "is_super" int2 NOT NULL DEFAULT 0
 )
 ;
@@ -185,19 +191,25 @@ COMMENT ON COLUMN "public"."admin"."is_stop" IS '停用：0否 1是';
 COMMENT ON COLUMN "public"."admin"."admin_id" IS '管理员ID';
 COMMENT ON COLUMN "public"."admin"."scene_id" IS '场景ID';
 COMMENT ON COLUMN "public"."admin"."rel_id" IS '关联ID。根据scene_id对应不同表';
-COMMENT ON COLUMN "public"."admin"."admin_type" IS '类型：0平台 10机构';
+COMMENT ON COLUMN "public"."admin"."admin_type" IS '类型：0默认';
 COMMENT ON COLUMN "public"."admin"."account" IS '账号';
 COMMENT ON COLUMN "public"."admin"."phone" IS '手机';
 COMMENT ON COLUMN "public"."admin"."email" IS '邮箱';
+COMMENT ON COLUMN "public"."admin"."auth_type" IS '授权类型：0微信';
+COMMENT ON COLUMN "public"."admin"."openid" IS 'openid';
+COMMENT ON COLUMN "public"."admin"."unionid" IS 'unionid';
 COMMENT ON COLUMN "public"."admin"."nickname" IS '昵称';
 COMMENT ON COLUMN "public"."admin"."avatar" IS '头像';
+COMMENT ON COLUMN "public"."admin"."gender" IS '性别：0未设置 1男 2女';
+COMMENT ON COLUMN "public"."admin"."birthday" IS '生日';
+COMMENT ON COLUMN "public"."admin"."address" IS '地址';
 COMMENT ON COLUMN "public"."admin"."is_super" IS '超管：0否 1是';
 COMMENT ON TABLE "public"."admin" IS '管理员';
 
 -- ----------------------------
 -- Records of admin
 -- ----------------------------
-INSERT INTO "public"."admin" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 1, 'platform', 0, 0, 'admin', NULL, NULL, '超级管理员', '', 1);
+INSERT INTO "public"."admin" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 1, 'platform', 0, 0, 'admin', NULL, NULL, 0, NULL, NULL, '超级管理员', '', 0, NULL, '', 1);
 
 -- ----------------------------
 -- Table structure for admin_privacy
@@ -208,7 +220,12 @@ CREATE TABLE "public"."admin_privacy" (
   "updated_at" timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
   "admin_id" int4 NOT NULL DEFAULT 0,
   "password" char(32) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::bpchar,
-  "salt" char(8) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::bpchar
+  "salt" char(8) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::bpchar,
+  "id_card_no" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
+  "id_card_name" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
+  "id_card_gender" int2 NOT NULL DEFAULT 0,
+  "id_card_birthday" date,
+  "id_card_address" varchar(120) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying
 )
 ;
 COMMENT ON COLUMN "public"."admin_privacy"."created_at" IS '创建时间';
@@ -216,12 +233,17 @@ COMMENT ON COLUMN "public"."admin_privacy"."updated_at" IS '更新时间';
 COMMENT ON COLUMN "public"."admin_privacy"."admin_id" IS '管理员ID';
 COMMENT ON COLUMN "public"."admin_privacy"."password" IS '密码。md5保存';
 COMMENT ON COLUMN "public"."admin_privacy"."salt" IS '密码盐';
+COMMENT ON COLUMN "public"."admin_privacy"."id_card_no" IS '身份证号码';
+COMMENT ON COLUMN "public"."admin_privacy"."id_card_name" IS '身份证姓名';
+COMMENT ON COLUMN "public"."admin_privacy"."id_card_gender" IS '身份证性别：0未设置 1男 2女';
+COMMENT ON COLUMN "public"."admin_privacy"."id_card_birthday" IS '身份证生日';
+COMMENT ON COLUMN "public"."admin_privacy"."id_card_address" IS '身份证地址';
 COMMENT ON TABLE "public"."admin_privacy" IS '管理员隐私';
 
 -- ----------------------------
 -- Records of admin_privacy
 -- ----------------------------
-INSERT INTO "public"."admin_privacy" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 1, '0930b03ed8d217f1c5756b1a2e898e50', 'u74XLJAB');
+INSERT INTO "public"."admin_privacy" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 1, '0930b03ed8d217f1c5756b1a2e898e50', 'u74XLJAB', '', '', 0, NULL, '');
 
 -- ----------------------------
 -- Table structure for app
@@ -385,8 +407,6 @@ INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00
 INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 'uploadDelete', '系统管理-配置中心-上传配置-删除', '');
 INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 'uploadRead', '系统管理-配置中心-上传配置-查看', '');
 INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 'uploadUpdate', '系统管理-配置中心-上传配置-编辑', '');
-INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 'usersRead', '用户管理-用户-查看', '');
-INSERT INTO "public"."auth_action" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 'usersUpdate', '用户管理-用户-编辑', '');
 
 -- ----------------------------
 -- Table structure for auth_action_rel_to_scene
@@ -490,8 +510,6 @@ INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '
 INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 'uploadDelete', 'platform');
 INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 'uploadRead', 'platform');
 INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 'uploadUpdate', 'platform');
-INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 'usersRead', 'platform');
-INSERT INTO "public"."auth_action_rel_to_scene" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 'usersUpdate', 'platform');
 
 -- ----------------------------
 -- Table structure for auth_menu
@@ -551,10 +569,6 @@ INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:0
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 17, 'APP管理', 'platform', 8, 0, 2, '0-8-17', '-系统管理-APP管理', 'autoicon-ep-suitcase-line', '', '{"i18n": {"title": {"en": "APP Manage", "zh-cn": "APP管理"}}}', 100);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 18, 'APP', 'platform', 17, 1, 3, '0-8-17-18', '-系统管理-APP管理-APP', 'autoicon-ep-apple', '/app/app', '{"i18n": {"title": {"en": "App", "zh-cn": "APP"}}}', 100);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 19, '安装包', 'platform', 17, 1, 3, '0-8-17-19', '-系统管理-APP管理-安装包', 'autoicon-ep-box', '/app/pkg', '{"i18n": {"title": {"en": "Pkg", "zh-cn": "安装包"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 20, '用户管理', 'platform', 0, 0, 1, '0-20', '-用户管理', 'autoicon-ep-user-filled', '', '{"i18n": {"title": {"en": "User Manage", "zh-cn": "用户管理"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 21, '用户', 'platform', 20, 1, 2, '0-20-21', '-用户管理-用户', 'autoicon-ep-user', '/users/users', '{"i18n": {"title": {"en": "Users", "zh-cn": "用户"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 22, '机构管理', 'platform', 0, 0, 1, '0-22', '-机构管理', 'autoicon-ep-office-building', '', '{"i18n": {"title": {"en": "Org Manage", "zh-cn": "机构管理"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 23, '机构', 'platform', 22, 1, 2, '0-22-23', '-机构管理-机构', 'autoicon-ep-school', '/org/org', '{"i18n": {"title": {"en": "Org", "zh-cn": "机构"}}}', 100);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 101, '主页', 'org', 0, 1, 1, '0-101', '-主页', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 102, '权限管理', 'org', 0, 0, 1, '0-102', '-权限管理', 'autoicon-ep-menu', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 103, '角色', 'org', 102, 1, 2, '0-102-103', '-权限管理-角色', 'autoicon-ep-view', '/auth/role', '{"i18n": {"title": {"en": "Role", "zh-cn": "角色"}}}', 40);
@@ -564,6 +578,8 @@ INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:0
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 1, '主页', 'platform', 0, 1, 1, '0-1', '-主页', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 2, '权限管理', 'platform', 0, 0, 1, '0-2', '-权限管理', 'autoicon-ep-lock', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
 INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 3, '场景', 'platform', 2, 1, 2, '0-2-3', '-权限管理-场景', 'autoicon-ep-flag', '/auth/scene', '{"i18n": {"title": {"en": "Scene", "zh-cn": "场景"}}}', 0);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 20, '机构管理', 'platform', 0, 0, 1, '0-20', '-机构管理', 'autoicon-ep-office-building', '', '{"i18n": {"title": {"en": "Org Manage", "zh-cn": "机构管理"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 21, '机构', 'platform', 20, 1, 2, '0-20-21', '-机构管理-机构', 'autoicon-ep-school', '/org/org', '{"i18n": {"title": {"en": "Org", "zh-cn": "机构"}}}', 100);
 
 -- ----------------------------
 -- Table structure for auth_role
@@ -725,7 +741,7 @@ CREATE TABLE "public"."org" (
   "is_stop" int2 NOT NULL DEFAULT 0,
   "org_id" int4 NOT NULL DEFAULT nextval('org_org_id_seq'::regclass),
   "org_name" varchar(60) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "org_type" int2 NOT NULL DEFAULT 10
+  "org_type" int2 NOT NULL DEFAULT 0
 )
 ;
 COMMENT ON COLUMN "public"."org"."created_at" IS '创建时间';
@@ -733,7 +749,7 @@ COMMENT ON COLUMN "public"."org"."updated_at" IS '更新时间';
 COMMENT ON COLUMN "public"."org"."is_stop" IS '停用：0否 1是';
 COMMENT ON COLUMN "public"."org"."org_id" IS '机构ID';
 COMMENT ON COLUMN "public"."org"."org_name" IS '机构名称';
-COMMENT ON COLUMN "public"."org"."org_type" IS '类型：10默认';
+COMMENT ON COLUMN "public"."org"."org_type" IS '类型：0默认';
 COMMENT ON TABLE "public"."org" IS '机构';
 
 -- ----------------------------
@@ -1099,19 +1115,25 @@ SELECT setval('"public"."users_user_id_seq"', 1, false);
 -- ----------------------------
 -- Indexes structure for table admin
 -- ----------------------------
-CREATE UNIQUE INDEX "admin_account_admin_type_idx" ON "public"."admin" USING btree (
+CREATE UNIQUE INDEX "admin_account_scene_id_admin_type_idx" ON "public"."admin" USING btree (
   "account" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
   "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
 );
-CREATE INDEX "admin_admin_type_idx" ON "public"."admin" USING btree (
-  "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "admin_email_admin_type_idx" ON "public"."admin" USING btree (
+CREATE UNIQUE INDEX "admin_email_scene_id_admin_type_idx" ON "public"."admin" USING btree (
   "email" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
   "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
 );
-CREATE UNIQUE INDEX "admin_phone_admin_type_idx" ON "public"."admin" USING btree (
+CREATE UNIQUE INDEX "admin_openid_auth_type_scene_id_admin_type_idx" ON "public"."admin" USING btree (
+  "openid" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "auth_type" "pg_catalog"."int2_ops" ASC NULLS LAST,
+  "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "admin_phone_scene_id_admin_type_idx" ON "public"."admin" USING btree (
   "phone" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
   "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
 );
 CREATE INDEX "admin_rel_id_idx" ON "public"."admin" USING btree (
@@ -1119,6 +1141,12 @@ CREATE INDEX "admin_rel_id_idx" ON "public"."admin" USING btree (
 );
 CREATE INDEX "admin_scene_id_idx" ON "public"."admin" USING btree (
   "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
+);
+CREATE UNIQUE INDEX "admin_unionid_auth_type_scene_id_admin_type_idx" ON "public"."admin" USING btree (
+  "unionid" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "auth_type" "pg_catalog"."int2_ops" ASC NULLS LAST,
+  "scene_id" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST,
+  "admin_type" "pg_catalog"."int2_ops" ASC NULLS LAST
 );
 
 -- ----------------------------
