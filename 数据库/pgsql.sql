@@ -12,7 +12,7 @@
  Target Server Version : 180003 (180003)
  File Encoding         : 65001
 
- Date: 29/09/2026 11:30:44
+ Date: 30/09/2026 02:29:20
 */
 
 
@@ -149,17 +149,6 @@ START 1
 CACHE 1;
 
 -- ----------------------------
--- Sequence structure for users_user_id_seq
--- ----------------------------
-DROP SEQUENCE IF EXISTS "public"."users_user_id_seq";
-CREATE SEQUENCE "public"."users_user_id_seq" 
-INCREMENT 1
-MINVALUE  1
-MAXVALUE 2147483647
-START 1
-CACHE 1;
-
--- ----------------------------
 -- Table structure for admin
 -- ----------------------------
 DROP TABLE IF EXISTS "public"."admin";
@@ -195,7 +184,7 @@ COMMENT ON COLUMN "public"."admin"."admin_type" IS '类型：0默认';
 COMMENT ON COLUMN "public"."admin"."account" IS '账号';
 COMMENT ON COLUMN "public"."admin"."phone" IS '手机';
 COMMENT ON COLUMN "public"."admin"."email" IS '邮箱';
-COMMENT ON COLUMN "public"."admin"."auth_type" IS '授权类型：0微信';
+COMMENT ON COLUMN "public"."admin"."auth_type" IS '授权类型：0无 1微信';
 COMMENT ON COLUMN "public"."admin"."openid" IS 'openid';
 COMMENT ON COLUMN "public"."admin"."unionid" IS 'unionid';
 COMMENT ON COLUMN "public"."admin"."nickname" IS '昵称';
@@ -525,8 +514,8 @@ CREATE TABLE "public"."auth_menu" (
   "pid" int4 NOT NULL DEFAULT 0,
   "is_leaf" int2 NOT NULL DEFAULT 1,
   "level" int2 NOT NULL DEFAULT 0,
-  "id_path" text COLLATE "pg_catalog"."default" DEFAULT ''::text,
   "name_path" text COLLATE "pg_catalog"."default" DEFAULT ''::text,
+  "id_path" text COLLATE "pg_catalog"."default" DEFAULT ''::text,
   "menu_icon" varchar(200) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
   "menu_url" varchar(120) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
   "extra_data" json,
@@ -539,11 +528,11 @@ COMMENT ON COLUMN "public"."auth_menu"."is_stop" IS '停用：0否 1是';
 COMMENT ON COLUMN "public"."auth_menu"."menu_id" IS '菜单ID';
 COMMENT ON COLUMN "public"."auth_menu"."menu_name" IS '名称';
 COMMENT ON COLUMN "public"."auth_menu"."scene_id" IS '场景ID';
-COMMENT ON COLUMN "public"."auth_menu"."pid" IS '父ID';
+COMMENT ON COLUMN "public"."auth_menu"."pid" IS '父级ID';
 COMMENT ON COLUMN "public"."auth_menu"."is_leaf" IS '叶子：0否 1是';
 COMMENT ON COLUMN "public"."auth_menu"."level" IS '层级';
-COMMENT ON COLUMN "public"."auth_menu"."id_path" IS 'ID路径';
 COMMENT ON COLUMN "public"."auth_menu"."name_path" IS '名称路径';
+COMMENT ON COLUMN "public"."auth_menu"."id_path" IS 'ID路径';
 COMMENT ON COLUMN "public"."auth_menu"."menu_icon" IS '图标';
 COMMENT ON COLUMN "public"."auth_menu"."menu_url" IS '链接';
 COMMENT ON COLUMN "public"."auth_menu"."extra_data" IS '额外数据。JSON格式：{"i18n（国际化设置）": {"title": {"语言标识":"标题",...}}';
@@ -553,33 +542,33 @@ COMMENT ON TABLE "public"."auth_menu" IS '权限菜单';
 -- ----------------------------
 -- Records of auth_menu
 -- ----------------------------
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 4, '操作', 'platform', 2, 1, 2, '0-2-4', '-权限管理-操作', 'autoicon-ep-coordinate', '/auth/action', '{"i18n": {"title": {"en": "Action", "zh-cn": "操作"}}}', 10);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 5, '菜单', 'platform', 2, 1, 2, '0-2-5', '-权限管理-菜单', 'autoicon-ep-menu', '/auth/menu', '{"i18n": {"title": {"en": "Menu", "zh-cn": "菜单"}}}', 30);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 6, '角色', 'platform', 2, 1, 2, '0-2-6', '-权限管理-角色', 'autoicon-ep-view', '/auth/role', '{"i18n": {"title": {"en": "Role", "zh-cn": "角色"}}}', 40);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 7, '管理员', 'platform', 2, 1, 2, '0-2-7', '-权限管理-管理员', 'autoicon-ep-avatar', '/admin/admin', '{"i18n": {"title": {"en": "Admin", "zh-cn": "管理员"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 8, '系统管理', 'platform', 0, 0, 1, '0-8', '-系统管理', 'autoicon-ep-platform', '', '{"i18n": {"title": {"en": "System Manage", "zh-cn": "系统管理"}}}', 20);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 9, '配置中心', 'platform', 8, 0, 2, '0-8-9', '-系统管理-配置中心', 'autoicon-ep-setting', '', '{"i18n": {"title": {"en": "Config Center", "zh-cn": "配置中心"}}}', 0);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 10, '上传配置', 'platform', 9, 1, 3, '0-8-9-10', '-系统管理-配置中心-上传配置', 'autoicon-ep-upload', '/upload/upload', '{"i18n": {"title": {"en": "Upload", "zh-cn": "上传配置"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 11, '支付管理', 'platform', 9, 0, 3, '0-8-9-11', '-系统管理-配置中心-支付管理', 'autoicon-ep-coin', '', '{"i18n": {"title": {"en": "Pay Manage", "zh-cn": "支付管理"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 12, '支付配置', 'platform', 11, 1, 4, '0-8-9-11-12', '-系统管理-配置中心-支付管理-支付配置', 'autoicon-ep-money', '/pay/pay', '{"i18n": {"title": {"en": "Pay", "zh-cn": "支付配置"}}}', 50);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 13, '支付场景', 'platform', 11, 1, 4, '0-8-9-11-13', '-系统管理-配置中心-支付管理-支付场景', 'autoicon-ep-guide', '/pay/scene', '{"i18n": {"title": {"en": "Scene", "zh-cn": "支付场景"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 14, '支付通道', 'platform', 11, 1, 4, '0-8-9-11-14', '-系统管理-配置中心-支付管理-支付通道', 'autoicon-ep-connection', '/pay/channel', '{"i18n": {"title": {"en": "Channel", "zh-cn": "支付通道"}}}', 150);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 15, '插件配置', 'platform', 9, 1, 3, '0-8-9-15', '-系统管理-配置中心-插件配置', 'autoicon-ep-ticket', '/config/config/plugin', '{"i18n": {"title": {"en": "Plugin Config", "zh-cn": "插件配置"}}}', 150);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 16, '应用配置', 'platform', 9, 1, 3, '0-8-9-16', '-系统管理-配置中心-应用配置', 'autoicon-ep-set-up', '/config/config/app', '{"i18n": {"title": {"en": "APP Config", "zh-cn": "应用配置"}}}', 200);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 17, 'APP管理', 'platform', 8, 0, 2, '0-8-17', '-系统管理-APP管理', 'autoicon-ep-suitcase-line', '', '{"i18n": {"title": {"en": "APP Manage", "zh-cn": "APP管理"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 18, 'APP', 'platform', 17, 1, 3, '0-8-17-18', '-系统管理-APP管理-APP', 'autoicon-ep-apple', '/app/app', '{"i18n": {"title": {"en": "App", "zh-cn": "APP"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 19, '安装包', 'platform', 17, 1, 3, '0-8-17-19', '-系统管理-APP管理-安装包', 'autoicon-ep-box', '/app/pkg', '{"i18n": {"title": {"en": "Pkg", "zh-cn": "安装包"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 101, '主页', 'org', 0, 1, 1, '0-101', '-主页', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 102, '权限管理', 'org', 0, 0, 1, '0-102', '-权限管理', 'autoicon-ep-menu', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 103, '角色', 'org', 102, 1, 2, '0-102-103', '-权限管理-角色', 'autoicon-ep-view', '/auth/role', '{"i18n": {"title": {"en": "Role", "zh-cn": "角色"}}}', 40);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 104, '管理员', 'org', 102, 1, 2, '0-102-104', '-权限管理-管理员', 'autoicon-ep-avatar', '/admin/admin', '{"i18n": {"title": {"en": "Admin", "zh-cn": "管理员"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 105, '配置中心', 'org', 0, 0, 1, '0-105', '-配置中心', 'autoicon-ep-setting', '', '{"i18n": {"title": {"en": "Config Center", "zh-cn": "配置中心"}}}', 20);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 106, '应用配置', 'org', 105, 1, 2, '0-105-106', '-配置中心-应用配置', 'autoicon-ep-set-up', '/config/config/app', '{"i18n": {"title": {"en": "APP Config", "zh-cn": "应用配置"}}}', 200);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 1, '主页', 'platform', 0, 1, 1, '0-1', '-主页', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 2, '权限管理', 'platform', 0, 0, 1, '0-2', '-权限管理', 'autoicon-ep-lock', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 3, '场景', 'platform', 2, 1, 2, '0-2-3', '-权限管理-场景', 'autoicon-ep-flag', '/auth/scene', '{"i18n": {"title": {"en": "Scene", "zh-cn": "场景"}}}', 0);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 20, '机构管理', 'platform', 0, 0, 1, '0-20', '-机构管理', 'autoicon-ep-office-building', '', '{"i18n": {"title": {"en": "Org Manage", "zh-cn": "机构管理"}}}', 100);
-INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 21, '机构', 'platform', 20, 1, 2, '0-20-21', '-机构管理-机构', 'autoicon-ep-school', '/org/org', '{"i18n": {"title": {"en": "Org", "zh-cn": "机构"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 1, '主页', 'platform', 0, 1, 1, '-主页', '0-1', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 2, '权限管理', 'platform', 0, 0, 1, '-权限管理', '0-2', 'autoicon-ep-lock', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 3, '场景', 'platform', 2, 1, 2, '-权限管理-场景', '0-2-3', 'autoicon-ep-flag', '/auth/scene', '{"i18n": {"title": {"en": "Scene", "zh-cn": "场景"}}}', 0);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 4, '操作', 'platform', 2, 1, 2, '-权限管理-操作', '0-2-4', 'autoicon-ep-coordinate', '/auth/action', '{"i18n": {"title": {"en": "Action", "zh-cn": "操作"}}}', 10);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 5, '菜单', 'platform', 2, 1, 2, '-权限管理-菜单', '0-2-5', 'autoicon-ep-menu', '/auth/menu', '{"i18n": {"title": {"en": "Menu", "zh-cn": "菜单"}}}', 30);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 6, '角色', 'platform', 2, 1, 2, '-权限管理-角色', '0-2-6', 'autoicon-ep-view', '/auth/role', '{"i18n": {"title": {"en": "Role", "zh-cn": "角色"}}}', 40);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 7, '管理员', 'platform', 2, 1, 2, '-权限管理-管理员', '0-2-7', 'autoicon-ep-avatar', '/admin/admin', '{"i18n": {"title": {"en": "Admin", "zh-cn": "管理员"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 8, '系统管理', 'platform', 0, 0, 1, '-系统管理', '0-8', 'autoicon-ep-platform', '', '{"i18n": {"title": {"en": "System Manage", "zh-cn": "系统管理"}}}', 20);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 9, '配置中心', 'platform', 8, 0, 2, '-系统管理-配置中心', '0-8-9', 'autoicon-ep-setting', '', '{"i18n": {"title": {"en": "Config Center", "zh-cn": "配置中心"}}}', 0);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 10, '上传配置', 'platform', 9, 1, 3, '-系统管理-配置中心-上传配置', '0-8-9-10', 'autoicon-ep-upload', '/upload/upload', '{"i18n": {"title": {"en": "Upload", "zh-cn": "上传配置"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 11, '支付管理', 'platform', 9, 0, 3, '-系统管理-配置中心-支付管理', '0-8-9-11', 'autoicon-ep-coin', '', '{"i18n": {"title": {"en": "Pay Manage", "zh-cn": "支付管理"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 12, '支付配置', 'platform', 11, 1, 4, '-系统管理-配置中心-支付管理-支付配置', '0-8-9-11-12', 'autoicon-ep-money', '/pay/pay', '{"i18n": {"title": {"en": "Pay", "zh-cn": "支付配置"}}}', 50);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 13, '支付场景', 'platform', 11, 1, 4, '-系统管理-配置中心-支付管理-支付场景', '0-8-9-11-13', 'autoicon-ep-guide', '/pay/scene', '{"i18n": {"title": {"en": "Scene", "zh-cn": "支付场景"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 14, '支付通道', 'platform', 11, 1, 4, '-系统管理-配置中心-支付管理-支付通道', '0-8-9-11-14', 'autoicon-ep-connection', '/pay/channel', '{"i18n": {"title": {"en": "Channel", "zh-cn": "支付通道"}}}', 150);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 15, '插件配置', 'platform', 9, 1, 3, '-系统管理-配置中心-插件配置', '0-8-9-15', 'autoicon-ep-ticket', '/config/config/plugin', '{"i18n": {"title": {"en": "Plugin Config", "zh-cn": "插件配置"}}}', 150);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 16, '应用配置', 'platform', 9, 1, 3, '-系统管理-配置中心-应用配置', '0-8-9-16', 'autoicon-ep-set-up', '/config/config/app', '{"i18n": {"title": {"en": "APP Config", "zh-cn": "应用配置"}}}', 200);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 17, 'APP管理', 'platform', 8, 0, 2, '-系统管理-APP管理', '0-8-17', 'autoicon-ep-suitcase-line', '', '{"i18n": {"title": {"en": "APP Manage", "zh-cn": "APP管理"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 18, 'APP', 'platform', 17, 1, 3, '-系统管理-APP管理-APP', '0-8-17-18', 'autoicon-ep-apple', '/app/app', '{"i18n": {"title": {"en": "App", "zh-cn": "APP"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 19, '安装包', 'platform', 17, 1, 3, '-系统管理-APP管理-安装包', '0-8-17-19', 'autoicon-ep-box', '/app/pkg', '{"i18n": {"title": {"en": "Pkg", "zh-cn": "安装包"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 20, '机构管理', 'platform', 0, 0, 1, '-机构管理', '0-20', 'autoicon-ep-office-building', '', '{"i18n": {"title": {"en": "Org Manage", "zh-cn": "机构管理"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 21, '机构', 'platform', 20, 1, 2, '-机构管理-机构', '0-20-21', 'autoicon-ep-school', '/org/org', '{"i18n": {"title": {"en": "Org", "zh-cn": "机构"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 101, '主页', 'org', 0, 1, 1, '-主页', '0-101', 'autoicon-ep-home-filled', '/', '{"i18n": {"title": {"en": "Homepage", "zh-cn": "主页"}}}', 255);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 102, '权限管理', 'org', 0, 0, 1, '-权限管理', '0-102', 'autoicon-ep-menu', '', '{"i18n": {"title": {"en": "Auth Manage", "zh-cn": "权限管理"}}}', 10);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 103, '角色', 'org', 102, 1, 2, '-权限管理-角色', '0-102-103', 'autoicon-ep-view', '/auth/role', '{"i18n": {"title": {"en": "Role", "zh-cn": "角色"}}}', 40);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 104, '管理员', 'org', 102, 1, 2, '-权限管理-管理员', '0-102-104', 'autoicon-ep-avatar', '/admin/admin', '{"i18n": {"title": {"en": "Admin", "zh-cn": "管理员"}}}', 100);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 105, '配置中心', 'org', 0, 0, 1, '-配置中心', '0-105', 'autoicon-ep-setting', '', '{"i18n": {"title": {"en": "Config Center", "zh-cn": "配置中心"}}}', 20);
+INSERT INTO "public"."auth_menu" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 0, 106, '应用配置', 'org', 105, 1, 2, '-配置中心-应用配置', '0-105-106', 'autoicon-ep-set-up', '/config/config/app', '{"i18n": {"title": {"en": "APP Config", "zh-cn": "应用配置"}}}', 200);
 
 -- ----------------------------
 -- Table structure for auth_role
@@ -948,80 +937,6 @@ COMMENT ON TABLE "public"."upload" IS '上传';
 INSERT INTO "public"."upload" VALUES ('2024-01-01 00:00:00', '2024-01-01 00:00:00', 1, 0, '{"sign_key": "signKey", "is_cluster": 1, "server_list": [], "is_same_server": 0}', 1, '此项目自带文件上传下载功能，可直接部署成文件服务器使用');
 
 -- ----------------------------
--- Table structure for users
--- ----------------------------
-DROP TABLE IF EXISTS "public"."users";
-CREATE TABLE "public"."users" (
-  "created_at" timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "is_stop" int2 NOT NULL DEFAULT 0,
-  "user_id" int4 NOT NULL DEFAULT nextval('users_user_id_seq'::regclass),
-  "account" varchar(20) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
-  "phone" varchar(20) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
-  "email" varchar(60) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
-  "nickname" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "avatar" varchar(200) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "gender" int2 NOT NULL DEFAULT 0,
-  "birthday" date,
-  "address" varchar(120) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "wx_openid" varchar(128) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
-  "wx_unionid" varchar(64) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying
-)
-;
-COMMENT ON COLUMN "public"."users"."created_at" IS '创建时间';
-COMMENT ON COLUMN "public"."users"."updated_at" IS '更新时间';
-COMMENT ON COLUMN "public"."users"."is_stop" IS '停用：0否 1是';
-COMMENT ON COLUMN "public"."users"."user_id" IS '用户ID';
-COMMENT ON COLUMN "public"."users"."account" IS '账号';
-COMMENT ON COLUMN "public"."users"."phone" IS '手机';
-COMMENT ON COLUMN "public"."users"."email" IS '邮箱';
-COMMENT ON COLUMN "public"."users"."nickname" IS '昵称';
-COMMENT ON COLUMN "public"."users"."avatar" IS '头像';
-COMMENT ON COLUMN "public"."users"."gender" IS '性别：0未设置 1男 2女';
-COMMENT ON COLUMN "public"."users"."birthday" IS '生日';
-COMMENT ON COLUMN "public"."users"."address" IS '地址';
-COMMENT ON COLUMN "public"."users"."wx_openid" IS '微信openid';
-COMMENT ON COLUMN "public"."users"."wx_unionid" IS '微信unionid';
-COMMENT ON TABLE "public"."users" IS '用户（postgresql中user是关键字，使用需要加双引号。程序中考虑与mysql通用，故命名成users）';
-
--- ----------------------------
--- Records of users
--- ----------------------------
-
--- ----------------------------
--- Table structure for users_privacy
--- ----------------------------
-DROP TABLE IF EXISTS "public"."users_privacy";
-CREATE TABLE "public"."users_privacy" (
-  "created_at" timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "updated_at" timestamp(6) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  "user_id" int4 NOT NULL DEFAULT 0,
-  "password" char(32) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::bpchar,
-  "salt" char(8) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::bpchar,
-  "id_card_no" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "id_card_name" varchar(30) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying,
-  "id_card_gender" int2 NOT NULL DEFAULT 0,
-  "id_card_birthday" date,
-  "id_card_address" varchar(120) COLLATE "pg_catalog"."default" NOT NULL DEFAULT ''::character varying
-)
-;
-COMMENT ON COLUMN "public"."users_privacy"."created_at" IS '创建时间';
-COMMENT ON COLUMN "public"."users_privacy"."updated_at" IS '更新时间';
-COMMENT ON COLUMN "public"."users_privacy"."user_id" IS '用户ID';
-COMMENT ON COLUMN "public"."users_privacy"."password" IS '密码。md5保存';
-COMMENT ON COLUMN "public"."users_privacy"."salt" IS '密码盐';
-COMMENT ON COLUMN "public"."users_privacy"."id_card_no" IS '身份证号码';
-COMMENT ON COLUMN "public"."users_privacy"."id_card_name" IS '身份证姓名';
-COMMENT ON COLUMN "public"."users_privacy"."id_card_gender" IS '身份证性别：0未设置 1男 2女';
-COMMENT ON COLUMN "public"."users_privacy"."id_card_birthday" IS '身份证生日';
-COMMENT ON COLUMN "public"."users_privacy"."id_card_address" IS '身份证地址';
-COMMENT ON TABLE "public"."users_privacy" IS '用户隐私';
-
--- ----------------------------
--- Records of users_privacy
--- ----------------------------
-
--- ----------------------------
 -- Alter sequences owned by
 -- ----------------------------
 ALTER SEQUENCE "public"."admin_admin_id_seq"
@@ -1104,13 +1019,6 @@ SELECT setval('"public"."platform_server_server_id_seq"', 1, false);
 ALTER SEQUENCE "public"."upload_upload_id_seq"
 OWNED BY "public"."upload"."upload_id";
 SELECT setval('"public"."upload_upload_id_seq"', 1, false);
-
--- ----------------------------
--- Alter sequences owned by
--- ----------------------------
-ALTER SEQUENCE "public"."users_user_id_seq"
-OWNED BY "public"."users"."user_id";
-SELECT setval('"public"."users_user_id_seq"', 1, false);
 
 -- ----------------------------
 -- Indexes structure for table admin
@@ -1351,32 +1259,3 @@ ALTER TABLE "public"."server" ADD CONSTRAINT "platform_server_pkey" PRIMARY KEY 
 -- Primary Key structure for table upload
 -- ----------------------------
 ALTER TABLE "public"."upload" ADD CONSTRAINT "upload_pkey" PRIMARY KEY ("upload_id");
-
--- ----------------------------
--- Indexes structure for table users
--- ----------------------------
-CREATE UNIQUE INDEX "users_account_idx" ON "public"."users" USING btree (
-  "account" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "users_email_idx" ON "public"."users" USING btree (
-  "email" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "users_phone_idx" ON "public"."users" USING btree (
-  "phone" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "users_wx_openid_idx" ON "public"."users" USING btree (
-  "wx_openid" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-CREATE UNIQUE INDEX "users_wx_unionid_idx" ON "public"."users" USING btree (
-  "wx_unionid" COLLATE "pg_catalog"."default" "pg_catalog"."text_ops" ASC NULLS LAST
-);
-
--- ----------------------------
--- Primary Key structure for table users
--- ----------------------------
-ALTER TABLE "public"."users" ADD CONSTRAINT "users_pkey" PRIMARY KEY ("user_id");
-
--- ----------------------------
--- Primary Key structure for table users_privacy
--- ----------------------------
-ALTER TABLE "public"."users_privacy" ADD CONSTRAINT "users_privacy_pkey" PRIMARY KEY ("user_id");
