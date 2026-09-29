@@ -341,7 +341,7 @@ func (daoThis *menuDao) ParseUpdate(update map[string]any, daoModel *daoIndex.Da
 				oldList, _ := daoModel.CloneNew().FilterPri(daoModel.IdArr).All()
 				for _, oldInfo := range oldList {
 					if gconv.Uint(v) != oldInfo[daoThis.Columns().Pid].Uint() {
-						childUpdateList = append(childUpdateList, map[string]any{
+						childUpdateInfo := map[string]any{
 							`p_id_path_of_old`: oldInfo[daoThis.Columns().IdPath],
 							`child_id_path`: map[string]any{
 								`p_id_path_of_old`: oldInfo[daoThis.Columns().IdPath],
@@ -355,10 +355,11 @@ func (daoThis *menuDao) ParseUpdate(update map[string]any, daoModel *daoIndex.Da
 								`p_level_of_old`: oldInfo[daoThis.Columns().Level],
 								`p_level_of_new`: pLevel + 1,
 							},
-						})
-						if okMenuName {
-							childUpdateList[len(childUpdateList)-1][`child_name_path`].(map[string]any)[`p_name_path_of_new`] = pNamePath + `-` + gconv.String(update[daoThis.Columns().MenuName])
 						}
+						if okMenuName {
+							childUpdateInfo[`child_name_path`].(map[string]any)[`p_name_path_of_new`] = pNamePath + `-` + gconv.String(update[daoThis.Columns().MenuName])
+						}
+						childUpdateList = append(childUpdateList, childUpdateInfo)
 						if pIsLeafCheckTmp := gconv.Uints(strings.Split(oldInfo[daoThis.Columns().IdPath].String(), `-`)); len(pIsLeafCheckTmp) > 2 {
 							pIsLeafCheck = append(pIsLeafCheck, pIsLeafCheckTmp[len(pIsLeafCheckTmp)-2])
 						}

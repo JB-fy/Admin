@@ -829,12 +829,12 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 					}).Update()`)
 
 			afterUpdateStrArr4 = append(afterUpdateStrArr4, gstr.CaseCamelLower(childUpdateStr)+` := []map[string]any{} //更新所有子孙级的ID路径，名称路径和层级`)
-			afterUpdateStrArr5 = append(afterUpdateStrArr5, `childUpdateItem := map[string]any{`+strings.Join(append([]string{``}, childUpdateMapKeyArr...), `
+			afterUpdateStrArr5 = append(afterUpdateStrArr5, `childUpdateInfo := map[string]any{`+strings.Join(append([]string{``}, childUpdateMapKeyArr...), `
 							`)+`
 						}`)
 			if tpl.Handle.Pid.NamePath != `` {
 				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if ok`+tpl.Handle.Label.List[0].FieldCaseCamel+` {
-							childUpdateItem[`+"`"+childNamePathStr+"`"+`].(map[string]any)[`+"`"+pNamePathOfNewStr+"`"+`] = `+gstr.CaseCamelLower(pNamePathStr)+` + `+"`-`"+` + gconv.String(update[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`])
+							childUpdateInfo[`+"`"+childNamePathStr+"`"+`].(map[string]any)[`+"`"+pNamePathOfNewStr+"`"+`] = `+gstr.CaseCamelLower(pNamePathStr)+` + `+"`-`"+` + gconv.String(update[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`])
 						}`)
 				childUpdateNamePathStr = ` else if ok` + tpl.Handle.Label.List[0].FieldCaseCamel + ` {
 						if name := gconv.String(update[` + daoPath + `.Columns().` + tpl.Handle.Label.List[0].FieldCaseCamel + `]); name != oldInfo[` + daoPath + `.Columns().` + tpl.Handle.Label.List[0].FieldCaseCamel + `].String() {
@@ -850,13 +850,13 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			}
 			if tpl.Handle.Pid.Tid != `` {
 				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {
-							childUpdateItem[`+"`"+childTidStr+"`"+`] = oldInfo[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`]
+							childUpdateInfo[`+"`"+childTidStr+"`"+`] = oldInfo[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`]
 							if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) `+tpl.Handle.Pid.Tpl.PidJudge+` {
-								childUpdateItem[`+"`"+childTidStr+"`"+`] = daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
+								childUpdateInfo[`+"`"+childTidStr+"`"+`] = daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
 							}
 						}`)
 			}
-			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, childUpdateItem)`)
+			afterUpdateStrArr5 = append(afterUpdateStrArr5, gstr.CaseCamelLower(childUpdateStr)+` = append(`+gstr.CaseCamelLower(childUpdateStr)+`, childUpdateInfo)`)
 			afterUpdateStrArr6 = append(afterUpdateStrArr6, `if len(`+gstr.CaseCamelLower(childUpdateStr)+`) > 0 {
 					daoModel.AfterUpdate[`+"`"+childUpdateStr+"`"+`] = `+gstr.CaseCamelLower(childUpdateStr)+`
 				}`)
