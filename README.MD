@@ -140,11 +140,11 @@ npm run format
 		```
 		4. APP生成示例，更多请参考[api/internal/cmd/my-gen/log/app.log](./api/internal/cmd/my-gen/log/app.log)
 		```bash
-		./main myGen -dbGroup=default -dbTable=users -removePrefixCommon= -removePrefixAlone= -cacheType=2 -cacheTime=0 -isApi=1 -isResetLogic=1 -isAuthAction=0 -commonName=用户 -loginRelId= -loginId="" -filterIsStop=1 -isView=0 -sceneId=app -isList=1 -isCount=0 -isInfo=1 -isCreate=0 -isUpdate=0 -isDelete=0
+		./main myGen -dbGroup=default -dbTable=admin -removePrefixCommon= -removePrefixAlone= -cacheType=2 -cacheTime=0 -isApi=1 -isResetLogic=1 -isAuthAction=0 -commonName=用户 -loginRelId= -loginId="" -filterIsStop=1 -isView=0 -sceneId=app -isList=1 -isCount=0 -isInfo=1 -isCreate=0 -isUpdate=0 -isDelete=0
 		```
 
 # 常见错误处理
-1. 遇到dao层互相引用错误import cycle not allowed时，参考文件[users.go](./api/internal/dao/users/allow/users.go)解决
+1. 遇到dao层互相引用错误import cycle not allowed时，参考文件[admin.go](./api/internal/dao/admin/allow/admin.go)解决
 
 # [文档目录](./文档)说明
 1. 项目内[文档目录](./文档)含有本人记录的学习资料，提供给有兴趣的同学学习使用。

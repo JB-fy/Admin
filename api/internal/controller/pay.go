@@ -3,8 +3,8 @@ package controller
 import (
 	"api/api"
 	"api/internal/consts"
+	daoAdmin "api/internal/dao/admin"
 	daoPay "api/internal/dao/pay"
-	daoUsers "api/internal/dao/users"
 	"api/internal/utils"
 	"api/internal/utils/jbctx"
 	"api/internal/utils/pay"
@@ -141,9 +141,9 @@ func (controllerThis *Pay) Pay(ctx context.Context, req *api.PayPayReq) (res *ap
 		if channelInfo[daoPay.Channel.Columns().PayMethod].Uint8() == 3 { //小程序支付
 			switch payInfo[daoPay.Pay.Columns().PayType].Uint8() {
 			case 0: //支付宝
-				// payReq.Openid = loginInfo[daoUsers.Users.Columns().AliOpenid].String()
+				// payReq.Openid = loginInfo[daoAdmin.Admin.Columns().Openid].String()
 			case 1: //微信
-				payReq.Openid = loginInfo[daoUsers.Users.Columns().WxOpenid].String()
+				payReq.Openid = loginInfo[daoAdmin.Admin.Columns().Openid].String()
 			}
 		}
 	default:

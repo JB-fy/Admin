@@ -9,7 +9,6 @@ import (
 	"api/internal/controller/platform/org"
 	"api/internal/controller/platform/pay"
 	"api/internal/controller/platform/upload"
-	"api/internal/controller/platform/users"
 	"api/internal/middleware"
 	"context"
 
@@ -79,10 +78,6 @@ func InitRouterPlatform(ctx context.Context, s *ghttp.Server) {
 			group.Group(`/app`, func(group *ghttp.RouterGroup) {
 				group.Bind(app.NewPkg())
 				group.Bind(app.NewApp())
-			})
-
-			group.Group(`/users`, func(group *ghttp.RouterGroup) {
-				group.Bind(users.NewUsers())
 			})
 
 			group.Group(`/org`, func(group *ghttp.RouterGroup) {

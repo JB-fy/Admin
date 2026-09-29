@@ -168,15 +168,6 @@ const initRouteList = [
                 meta: { isAuth: true, keepAlive: true, componentName: '/app/pkg' },
             },
             {
-                path: '/users/users',
-                component: async () => {
-                    const component = await import('@/views/users/users/Index.vue')
-                    component.default.name = '/users/users'
-                    return component
-                },
-                meta: { isAuth: true, keepAlive: true, componentName: '/users/users' },
-            },
-            {
                 path: '/org/org',
                 component: async () => {
                     const component = await import('@/views/org/org/Index.vue')
