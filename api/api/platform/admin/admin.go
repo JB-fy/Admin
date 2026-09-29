@@ -18,7 +18,7 @@ type AdminInfo struct {
 	Account        *string     `json:"account,omitempty" dc:"账号"`
 	Phone          *string     `json:"phone,omitempty" dc:"手机"`
 	Email          *string     `json:"email,omitempty" dc:"邮箱"`
-	AuthType       *uint       `json:"auth_type,omitempty" dc:"授权类型：0微信"`
+	AuthType       *uint       `json:"auth_type,omitempty" dc:"授权类型：0无 1微信"`
 	Openid         *string     `json:"openid,omitempty" dc:"openid"`
 	Unionid        *string     `json:"unionid,omitempty" dc:"unionid"`
 	Nickname       *string     `json:"nickname,omitempty" dc:"昵称"`
@@ -55,7 +55,7 @@ type AdminFilter struct {
 	Account        string      `json:"account,omitempty" v:"max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone          string      `json:"phone,omitempty" v:"max-length:20|phone" dc:"手机"`
 	Email          string      `json:"email,omitempty" v:"max-length:60|email" dc:"邮箱"`
-	AuthType       *uint       `json:"auth_type,omitempty" v:"in:0" dc:"授权类型：0微信"`
+	AuthType       *uint       `json:"auth_type,omitempty" v:"in:0,1" dc:"授权类型：0无 1微信"`
 	Nickname       string      `json:"nickname,omitempty" v:"max-length:30" dc:"昵称"`
 	Gender         *uint       `json:"gender,omitempty" v:"in:0,1,2" dc:"性别：0未设置 1男 2女"`
 	Birthday       *gtime.Time `json:"birthday,omitempty" v:"date-format:Y-m-d" dc:"生日"`
@@ -105,7 +105,7 @@ type AdminCreateData struct {
 	Account *string `json:"account,omitempty" v:"required-without-all:Phone,Email|max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone   *string `json:"phone,omitempty" v:"required-without-all:Email,Account|max-length:20|phone" dc:"手机"`
 	Email   *string `json:"email,omitempty" v:"required-without-all:Phone,Account|max-length:60|email" dc:"邮箱"`
-	// AuthType       *uint   `json:"auth_type,omitempty" v:"in:0" dc:"授权类型：0微信"`
+	// AuthType       *uint   `json:"auth_type,omitempty" v:"in:0,1" dc:"授权类型：0无 1微信"`
 	// Openid         *string `json:"openid,omitempty" v:"max-length:60" dc:"openid"`
 	// Unionid        *string `json:"unionid,omitempty" v:"max-length:60" dc:"unionid"`
 	Nickname *string `json:"nickname,omitempty" v:"max-length:30" dc:"昵称"`
@@ -140,7 +140,7 @@ type AdminUpdateData struct {
 	Account *string `json:"account,omitempty" v:"max-length:20|regex:^[\\p{L}][\\p{L}\\p{N}_]{3,}$" dc:"账号"`
 	Phone   *string `json:"phone,omitempty" v:"max-length:20|phone" dc:"手机"`
 	Email   *string `json:"email,omitempty" v:"max-length:60|email" dc:"邮箱"`
-	// AuthType       *uint   `json:"auth_type,omitempty" v:"in:0" dc:"授权类型：0微信"`
+	// AuthType       *uint   `json:"auth_type,omitempty" v:"in:0,1" dc:"授权类型：0无 1微信"`
 	// Openid         *string `json:"openid,omitempty" v:"max-length:60" dc:"openid"`
 	// Unionid        *string `json:"unionid,omitempty" v:"max-length:60" dc:"unionid"`
 	Nickname *string `json:"nickname,omitempty" v:"max-length:30" dc:"昵称"`

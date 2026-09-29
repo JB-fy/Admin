@@ -20,7 +20,7 @@ type Admin struct {
 	Account   string      `json:"account"   orm:"account"    ` // 账号
 	Phone     string      `json:"phone"     orm:"phone"      ` // 手机
 	Email     string      `json:"email"     orm:"email"      ` // 邮箱
-	AuthType  uint        `json:"authType"  orm:"auth_type"  ` // 授权类型：0微信
+	AuthType  uint        `json:"authType"  orm:"auth_type"  ` // 授权类型：0无 1微信
 	Openid    string      `json:"openid"    orm:"openid"     ` // openid
 	Unionid   string      `json:"unionid"   orm:"unionid"    ` // unionid
 	Nickname  string      `json:"nickname"  orm:"nickname"   ` // 昵称
