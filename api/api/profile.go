@@ -92,11 +92,11 @@ type ProfileMenuInfo struct {
 	Label    *string `json:"label,omitempty" dc:"标签。常用于前端组件"`
 	MenuId   *uint   `json:"menu_id,omitempty" dc:"菜单ID"`
 	MenuName *string `json:"menu_name,omitempty" dc:"名称"`
-	Pid      *uint   `json:"pid,omitempty" dc:"父ID"`
+	Pid      *uint   `json:"pid,omitempty" dc:"父级ID"`
 	IsLeaf   *uint   `json:"is_leaf,omitempty" dc:"叶子：0否 1是"`
 	Level    *uint   `json:"level,omitempty" dc:"层级"`
-	IdPath   *string `json:"id_path,omitempty" dc:"ID路径"`
 	NamePath *string `json:"name_path,omitempty" dc:"名称路径"`
+	IdPath   *string `json:"id_path,omitempty" dc:"ID路径"`
 	MenuIcon *string `json:"menu_icon,omitempty" dc:"图标"`
 	MenuUrl  *string `json:"menu_url,omitempty" dc:"链接"`
 	I18n     struct {

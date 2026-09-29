@@ -467,9 +467,9 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			tpl.Handle.Pid.Tid = v.FieldRaw
 		case internal.TypeNameIsLeaf: // is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			tpl.Handle.Pid.IsLeaf = v.FieldRaw
+			tpl.Handle.Pid.Tpl.IsLeafDefVal = gconv.String(v.Default)
 		case internal.TypeNameLevel: // level，且pid，id_path|idPath同时存在时（才）有效；	类型：int等类型；
 			tpl.Handle.Pid.Level = v.FieldRaw
-			tpl.Handle.Pid.Tpl.IsLeafDefVal = gconv.String(v.Default)
 		case internal.TypeNameNamePath: // name_path|namePath，且pid，id_path|idPath同时存在时（才）有效；	类型：varchar或text；
 			tpl.Handle.Pid.NamePath = v.FieldRaw
 		case internal.TypeNameIdPath: // id_path|idPath，且pid同时存在时（才）有效；	类型：varchar或text；

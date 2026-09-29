@@ -790,7 +790,7 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 				afterUpdateStrArr2 = append(afterUpdateStrArr2, `if pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() `+tpl.Handle.Pid.Tpl.PidJudge+` {
 							daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`] = pInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
 						}`)
-				updateParseArr = append(updateParseArr, `case `+"`"+childTidStr+"`"+`: //更新所有子孙级的顶级父ID。参数：顶级父ID
+				updateParseArr = append(updateParseArr, `case `+"`"+childTidStr+"`"+`: //更新所有子孙级的顶级ID。参数：顶级ID
 				daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`] = v`)
 			}
 			if tpl.Handle.Pid.Level != `` {
@@ -849,7 +849,7 @@ func getDaoField(tpl *myGenTpl, v myGenField) (daoField myGenDaoField) {
 			}
 			if tpl.Handle.Pid.Tid != `` {
 				afterUpdateStrArr5 = append(afterUpdateStrArr5, `if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) != oldInfo[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`].`+tpl.Handle.Pid.Tpl.PidGconvMethod+`() {
-							childUpdateInfo[`+"`"+childTidStr+"`"+`] = oldInfo[`+daoPath+`.Columns().`+tpl.Handle.Label.List[0].FieldCaseCamel+`]
+							childUpdateInfo[`+"`"+childTidStr+"`"+`] = oldInfo[`+daoPath+`.Columns().`+tpl.Handle.Id.List[0].FieldCaseCamel+`]
 							if gconv.`+tpl.Handle.Pid.Tpl.PidGconvMethod+`(daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]) `+tpl.Handle.Pid.Tpl.PidJudge+` {
 								childUpdateInfo[`+"`"+childTidStr+"`"+`] = daoModel.SaveData[`+daoPath+`.Columns().`+gstr.CaseCamel(tpl.Handle.Pid.Tid)+`]
 							}
