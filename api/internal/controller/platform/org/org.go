@@ -3,9 +3,11 @@ package org
 import (
 	"api/api"
 	apiOrg "api/api/platform/org"
+	daoAuth "api/internal/dao/auth"
 	daoOrg "api/internal/dao/org"
 	"api/internal/service"
 	"api/internal/utils"
+	"api/internal/utils/jbctx"
 	"context"
 	"slices"
 
@@ -50,7 +52,7 @@ func (controllerThis *Org) List(ctx context.Context, req *apiOrg.OrgListReq) (re
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `orgRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `orgRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -85,7 +87,7 @@ func (controllerThis *Org) Info(ctx context.Context, req *apiOrg.OrgInfoReq) (re
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `orgRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `orgRead`)
 	if err != nil {
 		return
 	}
@@ -112,7 +114,7 @@ func (controllerThis *Org) Create(ctx context.Context, req *apiOrg.OrgCreateReq)
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `orgCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `orgCreate`)
 	if err != nil {
 		return
 	}
@@ -138,7 +140,7 @@ func (controllerThis *Org) Update(ctx context.Context, req *apiOrg.OrgUpdateReq)
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `orgUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `orgUpdate`)
 	if err != nil {
 		return
 	}
@@ -159,7 +161,7 @@ func (controllerThis *Org) Delete(ctx context.Context, req *apiOrg.OrgDeleteReq)
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `orgDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `orgDelete`)
 	if err != nil {
 		return
 	}

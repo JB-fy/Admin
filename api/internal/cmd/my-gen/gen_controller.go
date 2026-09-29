@@ -48,6 +48,9 @@ func (controllerThis *myGenController) Unique() {
 func genController(_ context.Context, tpl *myGenTpl) {
 	controller := myGenController{}
 	controller.importDao = append(controller.importDao, `dao`+tpl.ModuleDirCaseCamel+` "api/internal/dao/`+tpl.ModuleDirCaseKebab+`"`)
+	if tpl.Option.IsAuthAction {
+		controller.importDao = append(controller.importDao, `daoAuth "api/internal/dao/auth"`)
+	}
 	if tpl.Option.LoginId != `` {
 		for _, loginId := range strings.Split(tpl.Option.LoginId, `,`) {
 			if tmpArr := strings.Split(loginId, `.`); len(tmpArr) == 4 && strings.HasPrefix(tmpArr[0], `dao`) {
@@ -219,7 +222,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) List(ctx context.Context, req 
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -269,7 +272,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Info(ctx context.Context, req 
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
 	if err != nil {
 		return
 	}
@@ -303,7 +306,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Create(ctx context.Context, re
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Create` + "`" + `)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Create` + "`" + `)
 	if err != nil {
 		return
 	}
@@ -338,7 +341,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Update(ctx context.Context, re
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Update` + "`" + `)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Update` + "`" + `)
 	if err != nil {
 		return
 	}
@@ -367,7 +370,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Delete(ctx context.Context, re
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Delete` + "`" + `)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Delete` + "`" + `)
 	if err != nil {
 		return
 	}
@@ -404,7 +407,7 @@ func (controllerThis *` + tpl.TableCaseCamel + `) Tree(ctx context.Context, req 
 		if tpl.Option.IsAuthAction {
 			tplController += `
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), ` + "`" + gstr.CaseCamelLower(tpl.LogicStructName) + `Read` + "`" + `)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}

@@ -6,6 +6,7 @@ import (
 	daoAuth "api/internal/dao/auth"
 	"api/internal/service"
 	"api/internal/utils"
+	"api/internal/utils/jbctx"
 	"context"
 	"slices"
 
@@ -50,7 +51,7 @@ func (controllerThis *Action) List(ctx context.Context, req *apiAuth.ActionListR
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `authActionRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authActionRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -85,7 +86,7 @@ func (controllerThis *Action) Info(ctx context.Context, req *apiAuth.ActionInfoR
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authActionRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authActionRead`)
 	if err != nil {
 		return
 	}
@@ -112,7 +113,7 @@ func (controllerThis *Action) Create(ctx context.Context, req *apiAuth.ActionCre
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authActionCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authActionCreate`)
 	if err != nil {
 		return
 	}
@@ -138,7 +139,7 @@ func (controllerThis *Action) Update(ctx context.Context, req *apiAuth.ActionUpd
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authActionUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authActionUpdate`)
 	if err != nil {
 		return
 	}
@@ -159,7 +160,7 @@ func (controllerThis *Action) Delete(ctx context.Context, req *apiAuth.ActionDel
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authActionDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authActionDelete`)
 	if err != nil {
 		return
 	}

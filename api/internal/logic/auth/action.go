@@ -4,7 +4,6 @@ import (
 	daoAuth "api/internal/dao/auth"
 	"api/internal/service"
 	"api/internal/utils"
-	"api/internal/utils/jbctx"
 	"context"
 
 	"github.com/gogf/gf/v2/frame/g"
@@ -78,11 +77,5 @@ func (logicThis *sAuthAction) Delete(ctx context.Context, filter map[string]any)
 	}
 
 	row, err = daoModelThis.HookDelete().DeleteAndGetAffected()
-	return
-}
-
-// 判断操作权限
-func (logicThis *sAuthAction) CheckAuth(ctx context.Context, actionIdArr ...string) (isAuth bool, err error) {
-	isAuth, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetSceneId(ctx).String(), jbctx.GetLoginInfo(ctx), actionIdArr...)
 	return
 }

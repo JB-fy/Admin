@@ -496,7 +496,8 @@ func (daoThis *actionDao) CacheGetActionIdArrOfSelf(ctx context.Context, sceneId
 	return
 }
 
-func (daoThis *actionDao) CheckAuth(ctx context.Context, sceneId string, loginInfo gdb.Record, actionIdArr ...string) (isAuth bool, err error) {
+func (daoThis *actionDao) CheckAuth(ctx context.Context, loginInfo gdb.Record, actionIdArr ...string) (isAuth bool, err error) {
+	sceneId := loginInfo[daoAdmin.Admin.Columns().SceneId].String()
 	if sceneId == consts.SCENE_ID_PLATFORM && loginInfo[daoAdmin.Admin.Columns().IsSuper].Uint8() == 1 { //平台超级管理员，无权限限制
 		isAuth = true
 		return

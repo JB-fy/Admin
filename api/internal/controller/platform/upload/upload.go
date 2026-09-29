@@ -3,9 +3,11 @@ package upload
 import (
 	"api/api"
 	apiUpload "api/api/platform/upload"
+	daoAuth "api/internal/dao/auth"
 	daoUpload "api/internal/dao/upload"
 	"api/internal/service"
 	"api/internal/utils"
+	"api/internal/utils/jbctx"
 	"context"
 	"slices"
 
@@ -50,7 +52,7 @@ func (controllerThis *Upload) List(ctx context.Context, req *apiUpload.UploadLis
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `uploadRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `uploadRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -85,7 +87,7 @@ func (controllerThis *Upload) Info(ctx context.Context, req *apiUpload.UploadInf
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `uploadRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `uploadRead`)
 	if err != nil {
 		return
 	}
@@ -112,7 +114,7 @@ func (controllerThis *Upload) Create(ctx context.Context, req *apiUpload.UploadC
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `uploadCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `uploadCreate`)
 	if err != nil {
 		return
 	}
@@ -138,7 +140,7 @@ func (controllerThis *Upload) Update(ctx context.Context, req *apiUpload.UploadU
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `uploadUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `uploadUpdate`)
 	if err != nil {
 		return
 	}
@@ -159,7 +161,7 @@ func (controllerThis *Upload) Delete(ctx context.Context, req *apiUpload.UploadD
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `uploadDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `uploadDelete`)
 	if err != nil {
 		return
 	}

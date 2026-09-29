@@ -3,9 +3,11 @@ package pay
 import (
 	"api/api"
 	apiPay "api/api/platform/pay"
+	daoAuth "api/internal/dao/auth"
 	daoPay "api/internal/dao/pay"
 	"api/internal/service"
 	"api/internal/utils"
+	"api/internal/utils/jbctx"
 	"context"
 	"slices"
 
@@ -50,7 +52,7 @@ func (controllerThis *Channel) List(ctx context.Context, req *apiPay.ChannelList
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `payChannelRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `payChannelRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -85,7 +87,7 @@ func (controllerThis *Channel) Info(ctx context.Context, req *apiPay.ChannelInfo
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `payChannelRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `payChannelRead`)
 	if err != nil {
 		return
 	}
@@ -112,7 +114,7 @@ func (controllerThis *Channel) Create(ctx context.Context, req *apiPay.ChannelCr
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `payChannelCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `payChannelCreate`)
 	if err != nil {
 		return
 	}
@@ -138,7 +140,7 @@ func (controllerThis *Channel) Update(ctx context.Context, req *apiPay.ChannelUp
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `payChannelUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `payChannelUpdate`)
 	if err != nil {
 		return
 	}
@@ -159,7 +161,7 @@ func (controllerThis *Channel) Delete(ctx context.Context, req *apiPay.ChannelDe
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `payChannelDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `payChannelDelete`)
 	if err != nil {
 		return
 	}

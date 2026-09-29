@@ -6,6 +6,7 @@ import (
 	daoAuth "api/internal/dao/auth"
 	"api/internal/service"
 	"api/internal/utils"
+	"api/internal/utils/jbctx"
 	"context"
 	"slices"
 
@@ -50,7 +51,7 @@ func (controllerThis *Scene) List(ctx context.Context, req *apiAuth.SceneListReq
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `authSceneRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authSceneRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -85,7 +86,7 @@ func (controllerThis *Scene) Info(ctx context.Context, req *apiAuth.SceneInfoReq
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authSceneRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authSceneRead`)
 	if err != nil {
 		return
 	}
@@ -112,7 +113,7 @@ func (controllerThis *Scene) Create(ctx context.Context, req *apiAuth.SceneCreat
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authSceneCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authSceneCreate`)
 	if err != nil {
 		return
 	}
@@ -138,7 +139,7 @@ func (controllerThis *Scene) Update(ctx context.Context, req *apiAuth.SceneUpdat
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authSceneUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authSceneUpdate`)
 	if err != nil {
 		return
 	}
@@ -159,7 +160,7 @@ func (controllerThis *Scene) Delete(ctx context.Context, req *apiAuth.SceneDelet
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `authSceneDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `authSceneDelete`)
 	if err != nil {
 		return
 	}

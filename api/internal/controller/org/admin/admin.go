@@ -4,6 +4,7 @@ import (
 	"api/api"
 	apiAdmin "api/api/org/admin"
 	daoAdmin "api/internal/dao/admin"
+	daoAuth "api/internal/dao/auth"
 	"api/internal/service"
 	"api/internal/utils"
 	"api/internal/utils/jbctx"
@@ -55,7 +56,7 @@ func (controllerThis *Admin) List(ctx context.Context, req *apiAdmin.AdminListRe
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `adminRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `adminRead`)
 	if !isAuth {
 		field = controllerThis.noAuthField
 	}
@@ -94,7 +95,7 @@ func (controllerThis *Admin) Info(ctx context.Context, req *apiAdmin.AdminInfoRe
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `adminRead`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `adminRead`)
 	if err != nil {
 		return
 	}
@@ -137,7 +138,7 @@ func (controllerThis *Admin) Create(ctx context.Context, req *apiAdmin.AdminCrea
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `adminCreate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `adminCreate`)
 	if err != nil {
 		return
 	}
@@ -179,7 +180,7 @@ func (controllerThis *Admin) Update(ctx context.Context, req *apiAdmin.AdminUpda
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `adminUpdate`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `adminUpdate`)
 	if err != nil {
 		return
 	}
@@ -205,7 +206,7 @@ func (controllerThis *Admin) Delete(ctx context.Context, req *apiAdmin.AdminDele
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	_, err = service.AuthAction().CheckAuth(ctx, `adminDelete`)
+	_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `adminDelete`)
 	if err != nil {
 		return
 	}

@@ -4,8 +4,8 @@ import (
 	"api/api"
 	apiConfig "api/api/org/config"
 	daoAdmin "api/internal/dao/admin"
+	daoAuth "api/internal/dao/auth"
 	daoConfig "api/internal/dao/config"
-	"api/internal/service"
 	"api/internal/utils"
 	"api/internal/utils/jbctx"
 	"context"
@@ -23,7 +23,7 @@ func NewConfig() *Config {
 // 获取
 func (controllerThis *Config) Get(ctx context.Context, req *apiConfig.ConfigGetReq) (res *apiConfig.ConfigGetRes, err error) {
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `configRead`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `configRead`)
 	if !isAuth {
 		actionIdSet := gset.NewStrSet()
 		for _, configKey := range *req.ConfigKeyArr {
@@ -32,7 +32,7 @@ func (controllerThis *Config) Get(ctx context.Context, req *apiConfig.ConfigGetR
 				actionIdSet.Add(`configCommonRead`)
 			}
 		}
-		_, err = service.AuthAction().CheckAuth(ctx, actionIdSet.Slice()...)
+		_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), actionIdSet.Slice()...)
 		if err != nil {
 			return
 		}
@@ -61,7 +61,7 @@ func (controllerThis *Config) Save(ctx context.Context, req *apiConfig.ConfigSav
 	/**--------参数处理 结束--------**/
 
 	/**--------权限验证 开始--------**/
-	isAuth, _ := service.AuthAction().CheckAuth(ctx, `configSave`)
+	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `configSave`)
 	if !isAuth {
 		actionIdSet := gset.NewStrSet()
 		for configKey := range config {
@@ -70,7 +70,7 @@ func (controllerThis *Config) Save(ctx context.Context, req *apiConfig.ConfigSav
 				actionIdSet.Add(`configCommonSave`)
 			}
 		}
-		_, err = service.AuthAction().CheckAuth(ctx, actionIdSet.Slice()...)
+		_, err = daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), actionIdSet.Slice()...)
 		if err != nil {
 			return
 		}
