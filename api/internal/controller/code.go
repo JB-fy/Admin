@@ -171,6 +171,6 @@ func (controllerThis *Code) Send(ctx context.Context, req *api.CodeSendReq) (res
 	if err != nil {
 		return
 	}
-	err = cache.Code.Set(ctx, sceneId, to, adminType, req.Scene, code, 5*time.Minute)
+	err = cache.Code.Set(ctx, sceneId, adminType, to, req.Scene, code, 5*time.Minute)
 	return
 }

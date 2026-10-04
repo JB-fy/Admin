@@ -61,7 +61,7 @@ func (controllerThis *Login) Salt(ctx context.Context, req *api.LoginSaltReq) (r
 		return
 	}
 	saltDynamic := grand.S(8)
-	err = cache.Salt.Set(ctx, sceneId, req.LoginName, req.AdminType, saltDynamic, 5*time.Second)
+	err = cache.Salt.Set(ctx, sceneId, req.AdminType, req.LoginName, saltDynamic, 5*time.Second)
 	if err != nil {
 		return
 	}
@@ -101,7 +101,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *api.LoginLoginReq) 
 			err = utils.NewErrorCode(ctx, 39990004, ``)
 			return
 		}
-		salt, _ := cache.Salt.Get(ctx, sceneId, req.LoginName, req.AdminType)
+		salt, _ := cache.Salt.Get(ctx, sceneId, req.AdminType, req.LoginName)
 		if salt == `` || gmd5.MustEncrypt(password+salt) != req.Password {
 			err = utils.NewErrorCode(ctx, 39990001, ``)
 			return
@@ -112,7 +112,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *api.LoginLoginReq) 
 			err = utils.NewErrorCode(ctx, 39991003, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, sceneId, phone, req.AdminType, 0) //场景：0登录(手机)
+		code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, phone, 0) //场景：0登录(手机)
 		if code == `` || code != req.SmsCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -123,7 +123,7 @@ func (controllerThis *Login) Login(ctx context.Context, req *api.LoginLoginReq) 
 			err = utils.NewErrorCode(ctx, 39991013, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, sceneId, email, req.AdminType, 10) //场景：10登录(邮箱)
+		code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, email, 10) //场景：10登录(邮箱)
 		if code == `` || code != req.EmailCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -144,7 +144,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 	sceneId := jbctx.GetSceneId(ctx).String()
 	data := g.Map{daoAdmin.Admin.Columns().SceneId: sceneId, daoAdmin.Admin.Columns().AdminType: req.AdminType}
 	if req.Phone != `` {
-		if code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 1); code == `` || code != req.SmsCode { //场景：1注册(手机)
+		if code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, req.Phone, 1); code == `` || code != req.SmsCode { //场景：1注册(手机)
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
@@ -156,7 +156,7 @@ func (controllerThis *Login) Register(ctx context.Context, req *api.LoginRegiste
 		data[daoAdmin.Admin.Columns().Nickname] = req.Phone[:3] + strings.Repeat(`*`, len(req.Phone)-7) + req.Phone[len(req.Phone)-4:]
 	}
 	if req.Email != `` {
-		if code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 11); code == `` || code != req.EmailCode { //场景：11注册(邮箱)
+		if code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, req.Email, 11); code == `` || code != req.EmailCode { //场景：11注册(邮箱)
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
 		}
@@ -204,7 +204,7 @@ func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *api.Logi
 			err = utils.NewErrorCode(ctx, 89990000, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, sceneId, req.Phone, req.AdminType, 2) //场景：2密码找回(手机)
+		code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, req.Phone, 2) //场景：2密码找回(手机)
 		if code == `` || code != req.SmsCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return
@@ -215,7 +215,7 @@ func (controllerThis *Login) PasswordRecovery(ctx context.Context, req *api.Logi
 			err = utils.NewErrorCode(ctx, 89990000, ``)
 			return
 		}
-		code, _ := cache.Code.Get(ctx, sceneId, req.Email, req.AdminType, 12) //场景：12密码找回(邮箱)
+		code, _ := cache.Code.Get(ctx, sceneId, req.AdminType, req.Email, 12) //场景：12密码找回(邮箱)
 		if code == `` || code != req.EmailCode {
 			err = utils.NewErrorCode(ctx, 39991999, ``)
 			return

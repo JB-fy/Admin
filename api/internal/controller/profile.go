@@ -85,7 +85,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991003, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), phone, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 3) //场景：3密码修改(手机)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), phone, 3) //场景：3密码修改(手机)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
@@ -99,7 +99,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991001, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), *req.Phone, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 4) //场景：4绑定(手机)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), *req.Phone, 4) //场景：4绑定(手机)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
@@ -111,7 +111,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991003, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), phone, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 5) //场景：5解绑(手机)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), phone, 5) //场景：5解绑(手机)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
@@ -124,7 +124,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991013, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), email, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 13) //场景：13密码修改(邮箱)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), email, 13) //场景：13密码修改(邮箱)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
@@ -138,7 +138,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991011, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), *req.Email, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 14) //场景：14绑定(邮箱)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), *req.Email, 14) //场景：14绑定(邮箱)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
@@ -150,7 +150,7 @@ func (controllerThis *Profile) Update(ctx context.Context, req *api.ProfileUpdat
 				err = utils.NewErrorCode(ctx, 39991013, ``)
 				return
 			}
-			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), email, loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), 15) //场景：15解绑(邮箱)
+			code, _ := cache.Code.Get(ctx, jbctx.GetSceneId(ctx).String(), loginInfo[daoAdmin.Admin.Columns().AdminType].Uint8(), email, 15) //场景：15解绑(邮箱)
 			if code == `` || code != gconv.String(v) {
 				err = utils.NewErrorCode(ctx, 39991999, ``)
 				return
