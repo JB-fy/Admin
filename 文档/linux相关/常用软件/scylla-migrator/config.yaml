@@ -1,0 +1,34 @@
+# docker run -it --rm --network host -v 目录/scylla-migrator/config.yaml:/app/config.yaml -v 目录/scylla-migrator:/app/savepoints scylladb/scylla-migrator:2.1.5 --conf spark.scylla.config=/app/config.yaml
+source:
+  type: cassandra
+  host: 节点IP
+  port: 节点端口
+  credentials:
+    username: 账号
+    password: 密码
+  # localDC: 多数据中心时才有用，用于选择速度较快的数据中心节点
+  keyspace: 键空间
+  table: 表名
+  consistencyLevel: LOCAL_QUORUM
+  connections: 8
+  preserveTimestamps: true
+  fetchSize: 1000
+  # splitCount: 256
+
+target:
+  type: cassandra
+  host: 节点IP
+  port: 节点端口
+  credentials:
+    username: 账号
+    password: 密码
+  # localDC: 多数据中心时才有用，用于选择速度较快的数据中心节点
+  keyspace: 键空间
+  table: 表名
+  consistencyLevel: LOCAL_QUORUM
+  connections: 16
+  stripTrailingZerosForDecimals: false
+
+savepoints:
+  path: /app/savepoints
+  intervalSeconds: 300
