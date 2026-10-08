@@ -1,4 +1,4 @@
-# docker run -it --rm --network host -v 目录/scylla-migrator/config.yaml:/app/config.yaml -v 目录/scylla-migrator:/app/savepoints scylladb/scylla-migrator:2.1.5 --conf spark.scylla.config=/app/config.yaml
+# docker run -it --rm --network host -v 目录/scylla-migrator/config.yaml:/app/config.yaml -v 目录/scylla-migrator/savepoints:/app/savepoints scylladb/scylla-migrator:2.1.5 --conf spark.scylla.config=/app/config.yaml
 source:
   type: cassandra
   host: 节点IP
