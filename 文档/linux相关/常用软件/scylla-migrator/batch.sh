@@ -49,7 +49,7 @@ target:
   # localDC: 多数据中心时才有用，用于选择速度较快的数据中心节点
   keyspace: 键空间
   table: $TABLE
-  consistencyLevel: LOCAL_QUORUM
+  consistencyLevel: ONE
   connections: 16
   stripTrailingZerosForDecimals: false
 
