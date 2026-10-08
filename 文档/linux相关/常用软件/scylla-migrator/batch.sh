@@ -70,6 +70,7 @@ EOF
     echo "  ✅ $TABLE 迁移完成"
   else
     echo "  ❌ $TABLE 迁移失败，退出码: $EXIT_CODE"
+    exit $EXIT_CODE
   fi
 done
 
