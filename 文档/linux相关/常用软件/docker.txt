@@ -166,13 +166,19 @@ docker run -d -p 9092:9092 -p 9093:9093 -v 配置/kafka_server_jaas.conf:/opt/ka
             # 云服务器设置--network host，且主机名不是IP时，会无法识别主机名，需修改/etc/hosts文件追加
                 当前服务器IP 服务器主机名(hostname查看)
 
+# rustfs
+docker run -d -p 9000:9000 -p 9001:9001 -v 数据:/data -e RUSTFS_ADDRESS=节点IP:9000 -e RUSTFS_ACCESS_KEY=账号(默认：rustfsadmin) -e RUSTFS_SECRET_KEY=密码(默认：rustfsadmin) -e RUSTFS_ADDRESS=":9000" -e RUSTFS_CONSOLE_ADDRESS=":9001"(启用内嵌Web控制台端口) -e RUSTFS_CONSOLE_ENABLE=true(启用内嵌Web控制台) -e RUSTFS_OBS_LOGGER_LEVEL=error -e RUSTFS_OBS_LOG_DIRECTORY=日志目录 -e RUSTFS_VOLUMES="http://节点{1...2}:9000/data/目录{0...1}"(线上环境不同目录建议挂载到不同硬盘) -e RUSTFS_UNSAFE_BYPASS_DISK_CHECK=true(单硬盘多目录部署需忽略硬盘检测) -e RUSTFS_SERVER_DOMAINS=域名 rustfs/rustfs
+    # 示例：docker run -d --name rustfs-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/rustfs/latest/data:/data -e RUSTFS_ACCESS_KEY=admin -e RUSTFS_SECRET_KEY=12345678 -e RUSTFS_VOLUMES="http://127.0.0.1:9000/data/rustfs{0...1}" -e RUSTFS_UNSAFE_BYPASS_DISK_CHECK=true rustfs/rustfs
+        # 注意事项
+            # 宿主机需先创建数据目录，并赋予写入权限
+                mkdir -p /home/jb/dev/tool/rustfs/latest/data && chmod -R 777 /home/jb/dev/tool/rustfs/latest/data
+            # 集群服务部署需修改每个节点的/etc/hosts
+                192.168.0.200 节点1
+                192.168.0.201 节点2
+
 # minio
 docker run -d -p 9000:9000 -p 9001:9001 -v 数据:/data -e MINIO_ROOT_USER=账号 -e MINIO_ROOT_PASSWORD=密码 minio/minio server --address 节点IP:9000 --console-address 节点IP:9001 /data（集群时列举所有节点：域名1/data 域名2/data ...）
     # 示例：docker run -d --name minio-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/minio/data:/data -e MINIO_ROOT_USER=admin -e MINIO_ROOT_PASSWORD=12345678 minio/minio:RELEASE.2025-04-22T22-12-26Z server --address :9000 --console-address :9001 /data
-
-# rustfs
-docker run -d -p 9000:9000 -v 数据:/data -e RUSTFS_ADDRESS=节点IP:9000 -e RUSTFS_ACCESS_KEY=账号(默认：rustfsadmin) -e RUSTFS_SECRET_KEY=密码(默认：rustfsadmin) -e RUSTFS_CONSOLE_ENABLE=true -e RUSTFS_SERVER_DOMAINS=域名 rustfs/rustfs
-    # 示例：docker run -d --name rustfs-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/rustfs/data:/data -e RUSTFS_ACCESS_KEY=admin -e RUSTFS_SECRET_KEY=12345678 rustfs/rustfs
 
 # gitlab
     # gitlab-ce（不建议用--network host。gitlab只带软件所用端口可能与当前服务器已安装软件冲突）
