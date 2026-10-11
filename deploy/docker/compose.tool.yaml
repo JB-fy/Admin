@@ -112,6 +112,28 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /server/tool/redis/8.10.1/data:/data
 
+  # rustfs-node:
+  #   image: rustfs/rustfs:1.0.1
+  #   container_name: rustfs-node
+  #   restart: unless-stopped
+  #   network_mode: host
+  #   # cpuset: 0-3
+  #   cpus: 4
+  #   mem_limit: 8g
+  #   memswap_limit: 8g
+  #   volumes:
+  #     - /etc/localtime:/etc/localtime:ro
+  #     - /server/tool/rustfs/1.0.1/data:/data # mkdir -p /server/tool/rustfs/1.0.1/data && chmod -R 777 /server/tool/rustfs/1.0.1/data && chown -R 10001:10001 /server/tool/rustfs/1.0.1/data
+  #   environment:
+  #     RUSTFS_ADDRESS: :9000
+  #     RUSTFS_CONSOLE_ADDRESS: :9001
+  #     RUSTFS_ACCESS_KEY: 账号
+  #     RUSTFS_SECRET_KEY: 密码
+  #     RUSTFS_VOLUMES: "http://节点IP:9000/data/{目录0...1} http://节点IP:9000/data/{目录0...1} http://节点IP:9000/data/{目录0...1}" #多硬盘才设置目录{0...1}，且每个节点必须相同
+  #     RUSTFS_OBS_LOGGER_LEVEL: error 
+  #     RUSTFS_OBS_LOG_STDOUT_ENABLED: true
+  #     # RUSTFS_SERVER_DOMAINS: 域名
+
   # scylladb-node:
   #   image: scylladb/scylla:2026.3.1
   #   container_name: scylladb-node
