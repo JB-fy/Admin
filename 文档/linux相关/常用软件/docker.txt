@@ -94,10 +94,10 @@ docker run -d -p 80:80 -v 配置:/etc/nginx/nginx.conf -v 静态文件:/usr/shar
 # certbot
 docker run -d -p 80:80 -v 证书:/etc/letsencrypt -v 日志:/var/log/letsencrypt -v 临时数据:/var/lib/letsencrypt certbot/certbot
     # 示例(证书生成)：docker run --rm -v /home/jb/dev/tool/certbot/latest/ssl:/etc/letsencrypt certbot/certbot certonly --webroot --webroot-path=/etc/letsencrypt --email 邮箱 --agree-tos --non-interactive -d 域名1 -d 域名2
-    # 示例(证书续期)：docker run --rm -v /home/jb/dev/app/admin/api/manifest/ssl:/etc/letsencrypt certbot/certbot:v5.8.0 renew --quiet
+    # 示例(证书续期)：docker run --rm -v /home/jb/dev/app/admin/deploy/ssl:/etc/letsencrypt certbot/certbot:v5.8.0 renew --quiet
         # 域名DNS解析服务器nginx需先设置
             location ^~ /.well-known/acme-challenge/ { #证书校验
-                root /home/jb/dev/app/admin/api/manifest/ssl; #证书生成或续期的服务器IP设置
+                root /home/jb/dev/app/admin/deploy/ssl; #证书生成或续期的服务器IP设置
                 # proxy_pass http://证书生成或续期的服务器IP:80; #当域名DNS解析多个IP服务器。其它没有执行证书生成或续期的服务器设置
                 # proxy_set_header Host $host;
                 # proxy_set_header X-Real-IP $remote_addr;
@@ -105,7 +105,7 @@ docker run -d -p 80:80 -v 证书:/etc/letsencrypt -v 日志:/var/log/letsencrypt
                 # proxy_set_header X-Forwarded-Proto $scheme;
             }
         # 多服务器部署时，同步证书到其它服务器并重启nginx
-            sshpass -p '密码' rsync -avzP /home/jb/dev/app/admin/api/manifest/ssl/ root@服务器IP:/server/app/p2p/api/manifest/ssl/ && docker exec nginx容器 nginx -s reload
+            sshpass -p '密码' rsync -avzP /home/jb/dev/app/admin/deploy/ssl/ root@服务器IP:/server/app/p2p/deploy/ssl/ && docker exec nginx容器 nginx -s reload
 
 # mysql
 docker run -d -p 3306:3306 -v 配置:/etc/mysql/conf.d -v 数据:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=密码 -e MYSQL_DATABASE=库名 -e MYSQL_USER=用户 -e MYSQL_PASSWORD=密码 mysql

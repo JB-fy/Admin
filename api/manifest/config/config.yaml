@@ -50,8 +50,8 @@ server:
   errorLogPattern: "error.log" # 异常错误日志文件格式。默认为"error-{Ymd}.log"
   address: ":20080"
   # httpsAddr: ":20443" # TLS/HTTPS配置，同时需要配置证书和密钥。默认关闭。配置格式同上。
-  # httpsCertPath: "manifest/ssl/ssl.crt" # TLS/HTTPS证书文件本地路径，建议使用绝对路径。默认关闭
-  # httpsKeyPath: "manifest/ssl/ssl.key" # TLS/HTTPS密钥文件本地路径，建议使用绝对路径。默认关闭
+  # httpsCertPath: "../deploy/ssl/live/jb.admin.com/fullchain.pem" # TLS/HTTPS证书文件本地路径，建议使用绝对路径。默认关闭
+  # httpsKeyPath: "../deploy/ssl/live/jb.admin.com/privkey.pem" # TLS/HTTPS密钥文件本地路径，建议使用绝对路径。默认关闭
   openapiPath: "/api.json"
   swaggerPath: "/swagger"
   serverAgent: "JB Admin" # 服务端Agent信息。默认为"GoFrame HTTP Server"。建议修改，防止暴露服务器所用技术
