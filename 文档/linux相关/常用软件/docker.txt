@@ -237,6 +237,8 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /home/jb/dev/app/admin/public:/home/jb/dev/app/admin/public
       - /home/jb/dev/app/admin/api/manifest:/home/jb/dev/app/admin/api/manifest
+      - /home/jb/dev/app/admin/deploy:/home/jb/dev/app/admin/deploy
+      - /home/jb/dev/app/admin/api/log:/home/jb/dev/app/admin/api/log
     # depends_on:
     #   - redis-alone
     #   - mysql-node

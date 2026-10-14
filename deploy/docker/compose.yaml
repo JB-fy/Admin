@@ -26,4 +26,5 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - /server/app/admin/public:/server/app/admin/public
       - /server/app/admin/api/manifest:/server/app/admin/api/manifest
+      - /server/app/admin/deploy:/server/app/admin/deploy
       - /server/app/admin/api/log:/server/app/admin/api/log
