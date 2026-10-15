@@ -183,7 +183,7 @@ docker run -d -p 9092:9092 -p 9093:9093 -v 配置/kafka_server_jaas.conf:/opt/ka
                 当前服务器IP 服务器主机名(hostname查看)
 
 # rustfs
-docker run -d -p 9000:9000 -p 9001:9001 --add-host 节点1:节点IP -v 数据:/data -e RUSTFS_ADDRESS=9000 -e RUSTFS_CONSOLE_ADDRESS=9001 -e RUSTFS_ACCESS_KEY=账号 -e RUSTFS_SECRET_KEY=密码 -e RUSTFS_VOLUMES="http://节点IP:9000/data/目录{0...1} http://节点IP:9000/data/目录{0...1}"(多硬盘才设置目录{0...1}，且每个节点必须相同) -e RUSTFS_SERVER_DOMAINS=域名 -e RUSTFS_OBS_LOGGER_LEVEL=error -e RUSTFS_OBS_LOG_STDOUT_ENABLED=true rustfs/rustfs
+docker run -d -p 9000:9000 -p 9001:9001 --add-host 节点1:节点IP -v 数据:/data -e RUSTFS_ADDRESS=:9000 -e RUSTFS_CONSOLE_ADDRESS=:9001 -e RUSTFS_ACCESS_KEY=账号 -e RUSTFS_SECRET_KEY=密码 -e RUSTFS_VOLUMES="http://节点IP:9000/data/目录{0...1} http://节点IP:9000/data/目录{0...1}"(多硬盘才设置目录{0...1}，且每个节点必须相同) -e RUSTFS_SERVER_DOMAINS=域名 -e RUSTFS_OBS_LOGGER_LEVEL=error -e RUSTFS_OBS_LOG_STDOUT_ENABLED=true rustfs/rustfs
     # 示例：docker run -d --name rustfs-alone --network host -v /etc/localtime:/etc/localtime:ro -v /home/jb/dev/tool/rustfs/latest/data:/data -e RUSTFS_ACCESS_KEY=admin -e RUSTFS_SECRET_KEY=123456 rustfs/rustfs
         # 注意事项
             # 宿主机需先创建数据目录，并赋予写入权限
