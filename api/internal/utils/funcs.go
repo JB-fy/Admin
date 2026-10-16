@@ -164,53 +164,6 @@ func FileReadLineByRemote(ctx context.Context, fileUrl string, callback func(lin
 	return FileReadLine(res.Body, callback)
 }
 
-// 十进制转其它进制
-func DecimalToBase(decimal int, base int) (numStr string /* , err error */) {
-	if base < 2 || base > 36 {
-		/* err = errors.New(`base必须是2~36进制`)
-		return */
-		panic(`base必须是2~36进制`)
-	}
-	if decimal == 0 {
-		numStr = `0`
-		return
-	}
-	chars := `0123456789abcdefghijklmnopqrstuvwxyz`
-	for decimal > 0 {
-		remainder := decimal % base
-		numStr = string(chars[remainder]) + numStr
-		decimal /= base
-	}
-	return
-}
-
-// 其它进制转十进制
-func BaseToDecimal(numStr string, base int) (decimal int /* , err error */) {
-	if base < 2 || base > 36 {
-		/* err = errors.New(`base必须是2~36进制`)
-		return */
-		panic(`base必须是2~36进制`)
-	}
-	if numStr == `` {
-		/* err = errors.New(`numStr不是符合base对应进制的字符串`)
-		return */
-		panic(`numStr不是符合base对应进制的字符串`)
-	}
-	chars := `0123456789abcdefghijklmnopqrstuvwxyz`
-	chars = chars[:base]
-	numStr = strings.ToLower(numStr)
-	for _, v := range numStr {
-		remainder := strings.IndexRune(chars, v)
-		if remainder == -1 {
-			/* err = errors.New(`numStr不是符合base对应进制的字符串`)
-			return */
-			panic(`numStr不是符合base对应进制的字符串`)
-		}
-		decimal = decimal*base + remainder
-	}
-	return
-}
-
 type MyInteger interface {
 	~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr
 }
