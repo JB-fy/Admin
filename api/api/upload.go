@@ -65,12 +65,12 @@ type UploadNotifyReq struct {
 	CommonHeaderReq
 	UploadId uint `json:"upload_id" v:"required|between:1,4294967295" in:"path" dc:"上传ID"`
 	// 本地上传请求参数
-	Dir    string            `json:"dir" v:"required" dc:"上传目录"`
-	Expire string            `json:"expire" v:"required" dc:"过期时间"`
-	Rand   string            `json:"rand" v:"required" dc:"随机字符串"`
-	Sign   string            `json:"sign" v:"required" dc:"签名"`
+	Dir    string            `json:"dir" v:"" dc:"上传目录"`    //required
+	Expire string            `json:"expire" v:"" dc:"过期时间"` //required
+	Rand   string            `json:"rand" v:"" dc:"随机字符串"`  //required
+	Sign   string            `json:"sign" v:"" dc:"签名"`     //required
 	Key    string            `json:"key" v:"" dc:"文件名称"`
-	File   *ghttp.UploadFile `json:"file" v:"required" dc:"上传文件"`
+	File   *ghttp.UploadFile `json:"file" v:"" dc:"上传文件"` //required
 }
 
 type UploadNotifyRes struct {
