@@ -42,10 +42,6 @@ func NewHandler(ctx context.Context, scene string, uploadId uint) model.Handler 
 	return handlerObj
 }
 
-func (handlerThis *Handler) Upload(r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
-	return handlerThis.upload.Upload(handlerThis.Ctx, r)
-}
-
 func (handlerThis *Handler) Sign() (signInfo model.SignInfo, err error) {
 	return handlerThis.upload.Sign(handlerThis.Ctx, handlerThis.createUploadParam())
 }

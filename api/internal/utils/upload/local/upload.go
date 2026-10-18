@@ -6,6 +6,7 @@ import (
 	"api/internal/utils/upload/model"
 	"context"
 	"errors"
+	"fmt"
 	"image"
 	_ "image/gif"
 	_ "image/jpeg"
@@ -51,8 +52,40 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	return obj
 }
 
-// 本地上传
-func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
+// 获取签名（H5直传用）
+func (uploadThis *Upload) Sign(ctx context.Context, param model.UploadParam) (signInfo model.SignInfo, err error) {
+	signInfo = model.SignInfo{
+		UploadUrl: uploadThis.getUrl(ctx),
+		Dir:       param.Dir,
+		Expire:    param.Expire,
+		IsRes:     1,
+	}
+
+	uploadData := map[string]any{
+		`dir`:      param.Dir,
+		`expire`:   param.Expire,
+		`min_size`: param.MinSize,
+		`max_size`: param.MaxSize,
+		`rand`:     grand.S(8),
+	}
+	uploadData[`sign`] = uploadThis.sign(uploadData)
+
+	signInfo.UploadData = uploadData
+	return
+}
+
+// 获取配置信息（APP直传前调用）
+func (uploadThis *Upload) Config(ctx context.Context, param model.UploadParam) (config map[string]any, err error) {
+	return
+}
+
+// 获取Sts Token（APP直传用）
+func (uploadThis *Upload) Sts(ctx context.Context, param model.UploadParam) (stsInfo map[string]any, err error) {
+	return
+}
+
+// 回调
+func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
 	dir := r.Get(`dir`).String()
 	expire := r.Get(`expire`).Int64()
 	minSize := r.Get(`min_size`).Int64()
@@ -66,12 +99,11 @@ func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyI
 		return
 	}
 	signData := map[string]any{
-		`upload_id`: uploadThis.UploadId,
-		`dir`:       dir,
-		`expire`:    expire,
-		`min_size`:  minSize,
-		`max_size`:  maxSize,
-		`rand`:      rand,
+		`dir`:      dir,
+		`expire`:   expire,
+		`min_size`: minSize,
+		`max_size`: maxSize,
+		`rand`:     rand,
 	}
 	if sign != uploadThis.sign(signData) {
 		err = errors.New(`签名错误`)
@@ -116,7 +148,7 @@ func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyI
 	notifyInfo.Size = gconv.Uint(file.Size)
 
 	notifyInfo.Url = uploadThis.getFileUrlPrefix(ctx) + `/` + dir + filename
-	//有时文件信息放地址后面，一起保存在数据库中会更好。比如：苹果手机做瀑布流时需要知道图片宽高，这时就能直接从地址中解析获取
+	// 有时文件信息放地址后面，一起保存在数据库中会更好。比如：苹果手机做瀑布流时需要知道图片宽高，这时就能直接从地址中解析获取
 	urlQueryArr := []string{}
 	if notifyInfo.Width > 0 {
 		urlQueryArr = append(urlQueryArr, `w=`+gconv.String(notifyInfo.Width))
@@ -127,50 +159,14 @@ func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyI
 	if notifyInfo.Size > 0 {
 		urlQueryArr = append(urlQueryArr, `s=`+gconv.String(notifyInfo.Size))
 	}
-	/* if notifyInfo.MimeType != `` {
-		urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
-	} */
+	/*
+		 if notifyInfo.MimeType != `` {
+			urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
+		}
+	*/
 	if len(urlQueryArr) > 0 {
 		notifyInfo.Url += `?` + strings.Join(urlQueryArr, `&`)
 	}
-	return
-}
-
-// 获取签名（H5直传用）
-func (uploadThis *Upload) Sign(ctx context.Context, param model.UploadParam) (signInfo model.SignInfo, err error) {
-	signInfo = model.SignInfo{
-		UploadUrl: uploadThis.getUrl(ctx),
-		Dir:       param.Dir,
-		Expire:    param.Expire,
-		IsRes:     1,
-	}
-
-	uploadData := map[string]any{
-		`upload_id`: uploadThis.UploadId,
-		`dir`:       param.Dir,
-		`expire`:    param.Expire,
-		`min_size`:  param.MinSize,
-		`max_size`:  param.MaxSize,
-		`rand`:      grand.S(8),
-	}
-	uploadData[`sign`] = uploadThis.sign(uploadData)
-
-	signInfo.UploadData = uploadData
-	return
-}
-
-// 获取配置信息（APP直传前调用）
-func (uploadThis *Upload) Config(ctx context.Context, param model.UploadParam) (config map[string]any, err error) {
-	return
-}
-
-// 获取Sts Token（APP直传用）
-func (uploadThis *Upload) Sts(ctx context.Context, param model.UploadParam) (stsInfo map[string]any, err error) {
-	return
-}
-
-// 回调
-func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
 	return
 }
 
@@ -206,7 +202,7 @@ func (uploadThis *Upload) getUrl(ctx context.Context) string {
 	if uploadThis.Url != `` {
 		return uploadThis.Url
 	}
-	apiPath := `/upload/upload`
+	apiPath := fmt.Sprintf(`/upload/notify/%d`, uploadThis.UploadId)
 	if utils.IsDev(ctx) {
 		return utils.GetRequestUrl(ctx, 20) + apiPath
 	}

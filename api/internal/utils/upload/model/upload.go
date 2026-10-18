@@ -9,7 +9,6 @@ import (
 type UploadFunc func(ctx context.Context, config map[string]any) Upload
 
 type Upload interface {
-	Upload(ctx context.Context, r *ghttp.Request) (notifyInfo NotifyInfo, err error)  // 本地上传
 	Sign(ctx context.Context, param UploadParam) (signInfo SignInfo, err error)       // 获取签名（H5直传用）
 	Config(ctx context.Context, param UploadParam) (config map[string]any, err error) // 获取配置信息（APP直传前调用）
 	Sts(ctx context.Context, param UploadParam) (stsInfo map[string]any, err error)   // 获取Sts Token（APP直传用）

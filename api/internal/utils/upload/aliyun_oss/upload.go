@@ -56,11 +56,6 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	return obj
 }
 
-// 本地上传
-func (uploadThis *Upload) Upload(ctx context.Context, r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
-	return
-}
-
 // 获取签名（H5直传用）
 func (uploadThis *Upload) Sign(ctx context.Context, param model.UploadParam) (signInfo model.SignInfo, err error) {
 	bucketHost := uploadThis.getBucketHost()

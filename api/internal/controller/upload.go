@@ -15,22 +15,6 @@ func NewUpload() *Upload {
 	return &Upload{}
 }
 
-// 本地上传
-func (controllerThis *Upload) Upload(ctx context.Context, req *api.UploadUploadReq) (res *api.UploadNotifyRes, err error) {
-	notifyInfo, err := upload.NewHandler(ctx, ``, req.UploadId).Upload(g.RequestFromCtx(ctx))
-	if err != nil {
-		return
-	}
-	res = &api.UploadNotifyRes{
-		Url:      notifyInfo.Url,
-		Width:    notifyInfo.Width,
-		Height:   notifyInfo.Height,
-		Size:     notifyInfo.Size,
-		MimeType: notifyInfo.MimeType,
-	}
-	return
-}
-
 // 获取签名（H5直传用）
 func (controllerThis *Upload) Sign(ctx context.Context, req *api.UploadSignReq) (res *api.UploadSignRes, err error) {
 	signInfo, err := upload.NewHandler(ctx, req.Scene, 0).Sign()

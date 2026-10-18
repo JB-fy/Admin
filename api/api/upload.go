@@ -5,21 +5,6 @@ import (
 	"github.com/gogf/gf/v2/net/ghttp"
 )
 
-/*--------上传本地 开始--------*/
-type UploadUploadReq struct {
-	g.Meta `path:"/upload" method:"post" tags:"上传" sm:"上传本地"`
-	CommonHeaderReq
-	UploadId uint              `json:"upload_id" v:"required|between:1,4294967295" dc:"上传ID"`
-	Dir      string            `json:"dir" v:"required" dc:"上传目录"`
-	Expire   string            `json:"expire" v:"required" dc:"过期时间"`
-	Rand     string            `json:"rand" v:"required" dc:"随机字符串"`
-	Sign     string            `json:"sign" v:"required" dc:"签名"`
-	Key      string            `json:"key" v:"" dc:"文件名称"`
-	File     *ghttp.UploadFile `json:"file" v:"required" dc:"上传文件"`
-}
-
-/*--------上传本地 结束--------*/
-
 /*--------获取签名（H5直传用） 开始--------*/
 type UploadSignReq struct {
 	g.Meta `path:"/sign" method:"post" tags:"上传" sm:"获取签名（H5直传用）"`
@@ -54,7 +39,7 @@ type UploadConfigRes struct {
 	CallbackBodyType string `json:"callbackBodyType,omitempty" dc:"回调方式"`
 }
 
-/*--------获取Sts 获取配置信息（APP直传前调用） 结束--------*/
+/*--------获取配置信息（APP直传前调用） 结束--------*/
 
 /*--------获取Sts Token（APP直传用） 开始--------*/
 type UploadStsReq struct { //阿里云的APP SDK通过设置地址来获取Sts Token。请求方式必须是GET
@@ -79,6 +64,13 @@ type UploadNotifyReq struct {
 	g.Meta `path:"/notify/:upload_id" method:"get,post" tags:"上传" sm:"回调"`
 	CommonHeaderReq
 	UploadId uint `json:"upload_id" v:"required|between:1,4294967295" in:"path" dc:"上传ID"`
+	// 本地上传请求参数
+	Dir    string            `json:"dir" v:"required" dc:"上传目录"`
+	Expire string            `json:"expire" v:"required" dc:"过期时间"`
+	Rand   string            `json:"rand" v:"required" dc:"随机字符串"`
+	Sign   string            `json:"sign" v:"required" dc:"签名"`
+	Key    string            `json:"key" v:"" dc:"文件名称"`
+	File   *ghttp.UploadFile `json:"file" v:"required" dc:"上传文件"`
 }
 
 type UploadNotifyRes struct {
