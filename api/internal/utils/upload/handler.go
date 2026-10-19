@@ -34,12 +34,12 @@ func NewHandler(ctx context.Context, scene string, uploadId uint) model.Handler 
 		uploadType = uploadTypeDef
 	}
 	switch uploadType {
-	case 0:
-	case 1:
+	case 0: //本地
+	case 10: //开源OSS
+	case 20: //阿里云OSS
 		if gconv.Bool(config[`is_notify`]) {
 			config[`callback_url`], _ = url.JoinPath(utils.GetRequestUrl(handlerObj.Ctx, 0), `upload/notify`, uploadInfo[daoUpload.Upload.Columns().UploadId].String())
 		}
-	case 10:
 	}
 	handlerObj.upload = NewUpload(ctx, uploadType, config)
 	return handlerObj
@@ -61,7 +61,7 @@ func (handlerThis *Handler) createUploadParam() (param model.UploadParam) {
 		Expire:  gtime.Now().Unix() + 60*60,
 		MinSize: 0,
 		MaxSize: 100 * 1024 * 1024 * 1024,
-		Type:    1,
+		Type:    10,
 	} */
 	default:
 		param = model.UploadParam{

@@ -12,7 +12,7 @@ type UploadInfo struct {
 	Id           *uint       `json:"id,omitempty" dc:"ID"`
 	Label        *string     `json:"label,omitempty" dc:"标签。常用于前端组件"`
 	UploadId     *uint       `json:"upload_id,omitempty" dc:"上传ID"`
-	UploadType   *uint       `json:"upload_type,omitempty" dc:"类型：0本地 1阿里云OSS"`
+	UploadType   *uint       `json:"upload_type,omitempty" dc:"类型：0本地 10开源OSS 20阿里云OSS"`
 	UploadConfig *string     `json:"upload_config,omitempty" dc:"配置。JSON格式，根据类型设置"`
 	Remark       *string     `json:"remark,omitempty" dc:"备注"`
 	IsDefault    *uint       `json:"is_default,omitempty" dc:"默认：0否 1是"`
@@ -29,7 +29,7 @@ type UploadFilter struct {
 	TimeRangeStart *gtime.Time `json:"time_range_start,omitempty" v:"date-format:Y-m-d H:i:s" dc:"开始时间：YYYY-mm-dd HH:ii:ss"`
 	TimeRangeEnd   *gtime.Time `json:"time_range_end,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`
 	UploadId       *uint       `json:"upload_id,omitempty" v:"between:1,4294967295" dc:"上传ID"`
-	UploadType     *uint       `json:"upload_type,omitempty" v:"in:0,1" dc:"类型：0本地 1阿里云OSS"`
+	UploadType     *uint       `json:"upload_type,omitempty" v:"in:0,10,20" dc:"类型：0本地 10开源OSS 20阿里云OSS"`
 	IsDefault      *uint       `json:"is_default,omitempty" v:"in:0,1" dc:"默认：0否 1是"`
 }
 
@@ -64,7 +64,7 @@ type UploadInfoRes struct {
 
 /*--------新增 开始--------*/
 type UploadCreateData struct {
-	UploadType   *uint   `json:"upload_type,omitempty" v:"required|in:0,1" dc:"类型：0本地 1阿里云OSS"`
+	UploadType   *uint   `json:"upload_type,omitempty" v:"required|in:0,10,20" dc:"类型：0本地 10开源OSS 20阿里云OSS"`
 	UploadConfig *string `json:"upload_config,omitempty" v:"required|json" dc:"配置。JSON格式，根据类型设置"`
 	Remark       *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
 	IsDefault    *uint   `json:"is_default,omitempty" v:"in:0,1" dc:"默认：0否 1是"`
@@ -80,7 +80,7 @@ type UploadCreateReq struct {
 
 /*--------修改 开始--------*/
 type UploadUpdateData struct {
-	UploadType   *uint   `json:"upload_type,omitempty" v:"in:0,1" dc:"类型：0本地 1阿里云OSS"`
+	UploadType   *uint   `json:"upload_type,omitempty" v:"in:0,10,20" dc:"类型：0本地 10开源OSS 20阿里云OSS"`
 	UploadConfig *string `json:"upload_config,omitempty" v:"json" dc:"配置。JSON格式，根据类型设置"`
 	Remark       *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
 	IsDefault    *uint   `json:"is_default,omitempty" v:"in:0,1" dc:"默认：0否 1是"`

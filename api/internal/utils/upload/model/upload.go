@@ -25,6 +25,7 @@ type TokenInfo struct {
 	Url    string         `json:"url,omitempty" dc:"地址。Type=10时，即为OSS系统的Endpoint"`
 	Data   map[string]any `json:"data,omitempty" dc:"数据。根据type类型返回不同数据"`
 	Bucket string         `json:"bucket,omitempty" dc:"桶"`
+	Region string         `json:"region,omitempty" dc:"区域"`
 	Name   string         `json:"name,omitempty" dc:"文件字段名。Type=0时，url接口文件上传所用的字段名"`
 	Host   string         `json:"host,omitempty" dc:"域名(前端无法获取上传文件访问地址时，用于和目录拼接形成文件访问地址)"`
 	Dir    string         `json:"dir,omitempty" dc:"目录"`

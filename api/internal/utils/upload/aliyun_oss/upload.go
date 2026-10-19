@@ -33,9 +33,9 @@ type Upload struct {
 	Host            string `json:"host"`
 	Endpoint        string `json:"endpoint"`
 	Bucket          string `json:"bucket"`
+	RoleArn         string `json:"role_arn"`
 	AccessKeyId     string `json:"access_key_id"`
 	AccessKeySecret string `json:"access_key_secret"`
-	RoleArn         string `json:"role_arn"`
 	CallbackUrl     string `json:"callback_url"`
 	client          *sts20150401.Client
 }
@@ -43,7 +43,7 @@ type Upload struct {
 func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	obj := &Upload{}
 	gconv.Struct(config, obj)
-	if obj.Host == `` || obj.Endpoint == `` || obj.Bucket == `` || obj.AccessKeyId == `` || obj.AccessKeySecret == `` || obj.RoleArn == `` || obj.CallbackUrl == `` {
+	if obj.Host == `` || obj.Endpoint == `` || obj.Bucket == `` || obj.RoleArn == `` || obj.AccessKeyId == `` || obj.AccessKeySecret == `` {
 		panic(`缺少配置：上传-阿里云OSS`)
 	}
 	var err error

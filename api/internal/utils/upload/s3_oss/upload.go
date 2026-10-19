@@ -53,6 +53,7 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
 	tokenInfo = model.TokenInfo{
 		Bucket: uploadThis.Bucket,
+		Region: uploadThis.Region,
 		Dir:    param.Dir,
 		Expire: param.Expire,
 		Type:   10, //固定10，不支持Http上传

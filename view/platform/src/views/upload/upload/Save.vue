@@ -12,42 +12,60 @@ const saveForm = reactive({
         upload_type: 0,
         ...saveCommon.data,
         upload_config_0: (() => {
-            const uploadConfig0: { [propName: string]: any } = {}
+            const uploadConfigTmp: { [propName: string]: any } = {}
             if (saveCommon.data.upload_type == 0) {
-                uploadConfig0.sign_key = uploadConfig.sign_key
+                uploadConfigTmp.sign_key = uploadConfig.sign_key
                 delete uploadConfig.sign_key
-                uploadConfig0.url = uploadConfig.url
+                uploadConfigTmp.url = uploadConfig.url
                 delete uploadConfig.url
-                uploadConfig0.file_save_dir = uploadConfig.file_save_dir
+                uploadConfigTmp.file_save_dir = uploadConfig.file_save_dir
                 delete uploadConfig.file_save_dir
-                uploadConfig0.is_cluster = uploadConfig.is_cluster
+                uploadConfigTmp.is_cluster = uploadConfig.is_cluster
                 delete uploadConfig.is_cluster
-                uploadConfig0.server_list = uploadConfig.server_list ?? []
+                uploadConfigTmp.server_list = uploadConfig.server_list ?? []
                 delete uploadConfig.server_list
-                uploadConfig0.is_same_server = uploadConfig.is_same_server
+                uploadConfigTmp.is_same_server = uploadConfig.is_same_server
                 delete uploadConfig.is_same_server
             }
-            return uploadConfig0
+            return uploadConfigTmp
         })(),
-        upload_config_1: (() => {
-            const uploadConfig1: { [propName: string]: any } = {}
-            if (saveCommon.data.upload_type == 1) {
-                uploadConfig1.host = uploadConfig.host
-                delete uploadConfig.host
-                uploadConfig1.bucket = uploadConfig.bucket
-                delete uploadConfig.bucket
-                uploadConfig1.access_key_id = uploadConfig.access_key_id
-                delete uploadConfig.access_key_id
-                uploadConfig1.access_key_secret = uploadConfig.access_key_secret
-                delete uploadConfig.access_key_secret
-                uploadConfig1.endpoint = uploadConfig.endpoint
+        upload_config_10: (() => {
+            const uploadConfigTmp: { [propName: string]: any } = {}
+            if (saveCommon.data.upload_type == 10) {
+                uploadConfigTmp.endpoint = uploadConfig.endpoint
                 delete uploadConfig.endpoint
-                uploadConfig1.role_arn = uploadConfig.role_arn
+                uploadConfigTmp.bucket = uploadConfig.bucket
+                delete uploadConfig.bucket
+                uploadConfigTmp.region = uploadConfig.region
+                delete uploadConfig.region
+                uploadConfigTmp.role_arn = uploadConfig.role_arn
                 delete uploadConfig.role_arn
-                uploadConfig1.is_notify = uploadConfig.is_notify
+                uploadConfigTmp.access_key_id = uploadConfig.access_key_id
+                delete uploadConfig.access_key_id
+                uploadConfigTmp.access_key_secret = uploadConfig.access_key_secret
+                delete uploadConfig.access_key_secret
+            }
+            return uploadConfigTmp
+        })(),
+        upload_config_20: (() => {
+            const uploadConfigTmp: { [propName: string]: any } = {}
+            if (saveCommon.data.upload_type == 20) {
+                uploadConfigTmp.host = uploadConfig.host
+                delete uploadConfig.host
+                uploadConfigTmp.endpoint = uploadConfig.endpoint
+                delete uploadConfig.endpoint
+                uploadConfigTmp.bucket = uploadConfig.bucket
+                delete uploadConfig.bucket
+                uploadConfigTmp.role_arn = uploadConfig.role_arn
+                delete uploadConfig.role_arn
+                uploadConfigTmp.access_key_id = uploadConfig.access_key_id
+                delete uploadConfig.access_key_id
+                uploadConfigTmp.access_key_secret = uploadConfig.access_key_secret
+                delete uploadConfig.access_key_secret
+                uploadConfigTmp.is_notify = uploadConfig.is_notify
                 delete uploadConfig.is_notify
             }
-            return uploadConfig1
+            return uploadConfigTmp
         })(),
         upload_config: Object.keys(uploadConfig).length > 0 ? JSON.stringify(uploadConfig) : undefined,
     } as { [propName: string]: any },
@@ -91,25 +109,49 @@ const saveForm = reactive({
             },
         ],
         'upload_config_0.is_same_server': [{ type: 'enum', trigger: 'change', enum: (tm('common.status.whether') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
-        'upload_config_1.host': [
-            { required: computed((): boolean => (saveForm.data.upload_type == 1 ? true : false)), message: t('validation.required') },
+        'upload_config_10.endpoint': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
             { type: 'url', trigger: 'blur', message: t('validation.url') },
         ],
-        'upload_config_1.bucket': [
-            { required: computed((): boolean => (saveForm.data.upload_type == 1 ? true : false)), message: t('validation.required') },
+        'upload_config_10.bucket': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
             { type: 'string', trigger: 'blur', message: t('validation.input') },
         ],
-        'upload_config_1.access_key_id': [
-            { required: computed((): boolean => (saveForm.data.upload_type == 1 ? true : false)), message: t('validation.required') },
+        'upload_config_10.region': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
+            { type: 'string', trigger: 'blur', message: t('validation.input') },
+        ],
+        'upload_config_10.role_arn': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
+            { type: 'string', trigger: 'blur', message: t('validation.input') },
+        ],
+        'upload_config_10.access_key_id': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
             { type: 'string', trigger: 'blur', pattern: /^[\p{L}\p{N}_-]+$/u, message: t('validation.alpha_dash') },
         ],
-        'upload_config_1.access_key_secret': [
-            { required: computed((): boolean => (saveForm.data.upload_type == 1 ? true : false)), message: t('validation.required') },
+        'upload_config_10.access_key_secret': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 10 ? true : false)), message: t('validation.required') },
             { type: 'string', trigger: 'blur', pattern: /^[\p{L}\p{N}_-]+$/u, message: t('validation.alpha_dash') },
         ],
-        'upload_config_1.endpoint': [{ type: 'string', trigger: 'blur', message: t('validation.input') }],
-        'upload_config_1.role_arn': [{ type: 'string', trigger: 'blur', message: t('validation.input') }],
-        'upload_config_1.is_notify': [{ type: 'enum', trigger: 'change', enum: (tm('common.status.whether') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
+        'upload_config_20.host': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 20 ? true : false)), message: t('validation.required') },
+            { type: 'url', trigger: 'blur', message: t('validation.url') },
+        ],
+        'upload_config_20.endpoint': [{ type: 'string', trigger: 'blur', message: t('validation.input') }],
+        'upload_config_20.bucket': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 20 ? true : false)), message: t('validation.required') },
+            { type: 'string', trigger: 'blur', message: t('validation.input') },
+        ],
+        'upload_config_20.role_arn': [{ type: 'string', trigger: 'blur', message: t('validation.input') }],
+        'upload_config_20.access_key_id': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 20 ? true : false)), message: t('validation.required') },
+            { type: 'string', trigger: 'blur', pattern: /^[\p{L}\p{N}_-]+$/u, message: t('validation.alpha_dash') },
+        ],
+        'upload_config_20.access_key_secret': [
+            { required: computed((): boolean => (saveForm.data.upload_type == 20 ? true : false)), message: t('validation.required') },
+            { type: 'string', trigger: 'blur', pattern: /^[\p{L}\p{N}_-]+$/u, message: t('validation.alpha_dash') },
+        ],
+        'upload_config_20.is_notify': [{ type: 'enum', trigger: 'change', enum: (tm('common.status.whether') as { value: any; label: string }[]).map((item) => item.value), message: t('validation.select') }],
         upload_config: [
             // { required: true, message: t('validation.required') },
             {
@@ -237,35 +279,55 @@ const saveDrawer = reactive({
                         </el-form-item>
                     </template>
                 </template>
-                <template v-else-if="saveForm.data.upload_type == 1">
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.host')" prop="upload_config_1.host">
-                        <el-input v-model="saveForm.data.upload_config_1.host" :placeholder="t('upload.upload.name.upload_config_1.host')" :clearable="true" style="max-width: 300px" />
-                        <el-alert :title="t('upload.upload.tip.upload_config_1.host')" type="info" :show-icon="true" :closable="false" />
+                <template v-else-if="saveForm.data.upload_type == 10">
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.endpoint')" prop="upload_config_10.endpoint">
+                        <el-input v-model="saveForm.data.upload_config_10.endpoint" :placeholder="t('upload.upload.name.upload_config_10.endpoint')" :clearable="true" />
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.bucket')" prop="upload_config_1.bucket">
-                        <el-input v-model="saveForm.data.upload_config_1.bucket" :placeholder="t('upload.upload.name.upload_config_1.bucket')" :clearable="true" />
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.bucket')" prop="upload_config_10.bucket">
+                        <el-input v-model="saveForm.data.upload_config_10.bucket" :placeholder="t('upload.upload.name.upload_config_10.bucket')" :clearable="true" />
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.access_key_id')" prop="upload_config_1.access_key_id">
-                        <el-input v-model="saveForm.data.upload_config_1.access_key_id" :placeholder="t('upload.upload.name.upload_config_1.access_key_id')" :clearable="true" />
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.region')" prop="upload_config_10.region">
+                        <el-input v-model="saveForm.data.upload_config_10.region" :placeholder="t('upload.upload.name.upload_config_10.region')" :clearable="true" />
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.access_key_secret')" prop="upload_config_1.access_key_secret">
-                        <el-input v-model="saveForm.data.upload_config_1.access_key_secret" :placeholder="t('upload.upload.name.upload_config_1.access_key_secret')" :clearable="true" />
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.role_arn')" prop="upload_config_10.role_arn">
+                        <el-input v-model="saveForm.data.upload_config_10.role_arn" :placeholder="t('upload.upload.name.upload_config_10.role_arn')" :clearable="true" />
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.endpoint')" prop="upload_config_1.endpoint">
-                        <el-input v-model="saveForm.data.upload_config_1.endpoint" :placeholder="t('upload.upload.name.upload_config_1.endpoint')" :clearable="true" style="max-width: 300px" />
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.access_key_id')" prop="upload_config_10.access_key_id">
+                        <el-input v-model="saveForm.data.upload_config_10.access_key_id" :placeholder="t('upload.upload.name.upload_config_10.access_key_id')" :clearable="true" />
+                    </el-form-item>
+                    <el-form-item :label="t('upload.upload.name.upload_config_10.access_key_secret')" prop="upload_config_10.access_key_secret">
+                        <el-input v-model="saveForm.data.upload_config_10.access_key_secret" :placeholder="t('upload.upload.name.upload_config_10.access_key_secret')" :clearable="true" />
+                    </el-form-item>
+                </template>
+                <template v-else-if="saveForm.data.upload_type == 20">
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.host')" prop="upload_config_20.host">
+                        <el-input v-model="saveForm.data.upload_config_20.host" :placeholder="t('upload.upload.name.upload_config_20.host')" :clearable="true" style="max-width: 300px" />
+                        <el-alert :title="t('upload.upload.tip.upload_config_20.host')" type="info" :show-icon="true" :closable="false" />
+                    </el-form-item>
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.endpoint')" prop="upload_config_20.endpoint">
+                        <el-input v-model="saveForm.data.upload_config_20.endpoint" :placeholder="t('upload.upload.name.upload_config_20.endpoint')" :clearable="true" style="max-width: 300px" />
                         <el-alert type="info" :show-icon="true" :closable="false">
                             <template #title>
-                                <span v-html="t('upload.upload.tip.upload_config_1.endpoint')"></span>
+                                <span v-html="t('upload.upload.tip.upload_config_20.endpoint')"></span>
                             </template>
                         </el-alert>
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.role_arn')" prop="upload_config_1.role_arn">
-                        <el-input v-model="saveForm.data.upload_config_1.role_arn" :placeholder="t('upload.upload.name.upload_config_1.role_arn')" :clearable="true" style="max-width: 300px" />
-                        <el-alert :title="t('upload.upload.tip.upload_config_1.role_arn')" type="info" :show-icon="true" :closable="false" />
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.bucket')" prop="upload_config_20.bucket">
+                        <el-input v-model="saveForm.data.upload_config_20.bucket" :placeholder="t('upload.upload.name.upload_config_20.bucket')" :clearable="true" />
                     </el-form-item>
-                    <el-form-item :label="t('upload.upload.name.upload_config_1.is_notify')" prop="upload_config_1.is_notify">
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.role_arn')" prop="upload_config_20.role_arn">
+                        <el-input v-model="saveForm.data.upload_config_20.role_arn" :placeholder="t('upload.upload.name.upload_config_20.role_arn')" :clearable="true" style="max-width: 300px" />
+                        <el-alert :title="t('upload.upload.tip.upload_config_20.role_arn')" type="info" :show-icon="true" :closable="false" />
+                    </el-form-item>
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.access_key_id')" prop="upload_config_20.access_key_id">
+                        <el-input v-model="saveForm.data.upload_config_20.access_key_id" :placeholder="t('upload.upload.name.upload_config_20.access_key_id')" :clearable="true" />
+                    </el-form-item>
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.access_key_secret')" prop="upload_config_20.access_key_secret">
+                        <el-input v-model="saveForm.data.upload_config_20.access_key_secret" :placeholder="t('upload.upload.name.upload_config_20.access_key_secret')" :clearable="true" />
+                    </el-form-item>
+                    <el-form-item :label="t('upload.upload.name.upload_config_20.is_notify')" prop="upload_config_20.is_notify">
                         <el-switch
-                            v-model="saveForm.data.upload_config_1.is_notify"
+                            v-model="saveForm.data.upload_config_20.is_notify"
                             :active-value="(tm('common.status.whether') as any[])[1].value"
                             :inactive-value="(tm('common.status.whether') as any[])[0].value"
                             :active-text="(tm('common.status.whether') as any[])[1].label"
