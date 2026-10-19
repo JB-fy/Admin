@@ -24,6 +24,7 @@ import (
 	sts20150401 "github.com/alibabacloud-go/sts-20150401/v2/client"
 	"github.com/alibabacloud-go/tea/tea"
 	"github.com/gogf/gf/v2/net/ghttp"
+	"github.com/gogf/gf/v2/os/gtime"
 	"github.com/gogf/gf/v2/util/gconv"
 )
 
@@ -56,64 +57,66 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	return obj
 }
 
-// 获取签名（H5直传用）
-func (uploadThis *Upload) Sign(ctx context.Context, param model.UploadParam) (signInfo model.SignInfo, err error) {
+// 获取Token
+func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
+	if param.Type == 1 {
+		result, errTmp := utils.CreateStsToken(uploadThis.client, &sts20150401.AssumeRoleRequest{
+			DurationSeconds: tea.Int64(param.Expire - gtime.Now().Unix()),
+			Policy:          tea.String(`{"Statement": [{"Action": ["oss:PutObject","oss:ListParts","oss:AbortMultipartUpload"],"Effect": "Allow","Resource": ["acs:oss:*:*:` + uploadThis.Bucket + `/` + param.Dir + `*"]}],"Version": "1"}`),
+			RoleArn:         tea.String(uploadThis.RoleArn),
+			RoleSessionName: tea.String(`sts_token_to_oss`),
+		})
+		if errTmp != nil {
+			err = errTmp
+			return
+		}
+		tokenInfo = model.TokenInfo{
+			Url: uploadThis.Host,
+			Data: map[string]any{ //StsToken上传的数据格式请参考model.TokenInfo内的文字说明
+				`access_id`:     *result.Body.Credentials.AccessKeyId,
+				`access_secret`: *result.Body.Credentials.AccessKeySecret,
+				`access_token`:  *result.Body.Credentials.SecurityToken,
+				`expiration`:    *result.Body.Credentials.Expiration,
+			},
+			Host:   uploadThis.getBucketHost(),
+			Bucket: uploadThis.Bucket,
+			Dir:    param.Dir,
+			Expire: param.Expire,
+			IsRes:  0,
+		}
+		if uploadThis.CallbackUrl != `` { //是否回调
+			tokenInfo.Data[`callback_url`] = uploadThis.CallbackUrl
+			tokenInfo.Data[`callback_body`] = `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`
+			tokenInfo.Data[`callback_body_type`] = `application/x-www-form-urlencoded`
+		}
+		return
+	}
 	bucketHost := uploadThis.getBucketHost()
-
-	signInfo = model.SignInfo{
-		UploadUrl: bucketHost,
-		Host:      bucketHost,
-		Dir:       param.Dir,
-		Expire:    param.Expire,
-		IsRes:     0,
-	}
-
 	policyBase64 := uploadThis.createPolicyBase64(param)
-	uploadData := map[string]any{
-		`OSSAccessKeyId`:        uploadThis.AccessKeyId,
-		`policy`:                string(policyBase64),
-		`signature`:             uploadThis.sign(policyBase64),
-		`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
+	tokenInfo = model.TokenInfo{
+		Url: bucketHost,
+		Data: map[string]any{
+			`OSSAccessKeyId`:        uploadThis.AccessKeyId,
+			`policy`:                string(policyBase64),
+			`signature`:             uploadThis.sign(policyBase64),
+			`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
+		},
+		Name:   `file`,
+		Host:   bucketHost,
+		Bucket: uploadThis.Bucket,
+		Dir:    param.Dir,
+		Expire: param.Expire,
+		IsRes:  0,
 	}
-	//是否回调
-	if uploadThis.CallbackUrl != `` {
-		callbackStr, _ := json.Marshal(map[string]any{
+	if uploadThis.CallbackUrl != `` { //是否回调
+		callback, _ := json.Marshal(map[string]any{
 			`callbackUrl`:      uploadThis.CallbackUrl,
 			`callbackBody`:     `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`,
 			`callbackBodyType`: `application/x-www-form-urlencoded`,
 		})
-		uploadData[`callback`] = base64.StdEncoding.EncodeToString(callbackStr)
-		signInfo.IsRes = 1
+		tokenInfo.Data[`callback`] = base64.StdEncoding.EncodeToString(callback)
+		tokenInfo.IsRes = 1
 	}
-
-	signInfo.UploadData = uploadData
-	return
-}
-
-// 获取配置信息（APP直传前调用）
-func (uploadThis *Upload) Config(ctx context.Context, param model.UploadParam) (config map[string]any, err error) {
-	config = map[string]any{
-		`endpoint`: uploadThis.Host,
-		`bucket`:   uploadThis.Bucket,
-		`dir`:      param.Dir,
-	}
-	//是否回调
-	if uploadThis.CallbackUrl != `` {
-		config[`callbackUrl`] = uploadThis.CallbackUrl
-		config[`callbackBody`] = `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`
-		config[`callbackBodyType`] = `application/x-www-form-urlencoded`
-	}
-	return
-}
-
-// 获取Sts Token（APP直传用）
-func (uploadThis *Upload) Sts(ctx context.Context, param model.UploadParam) (stsInfo map[string]any, err error) {
-	stsInfo, err = utils.CreateStsToken(uploadThis.client, &sts20150401.AssumeRoleRequest{
-		DurationSeconds: tea.Int64(param.ExpireTime),
-		Policy:          tea.String(`{"Statement": [{"Action": ["oss:PutObject","oss:ListParts","oss:AbortMultipartUpload"],"Effect": "Allow","Resource": ["acs:oss:*:*:` + uploadThis.Bucket + `/` + param.Dir + `*"]}],"Version": "1"}`),
-		RoleArn:         tea.String(uploadThis.RoleArn),
-		RoleSessionName: tea.String(`sts_token_to_oss`),
-	})
 	return
 }
 

@@ -39,7 +39,7 @@ func NewVod(ctx context.Context, config map[string]any) model.Vod {
 
 // 获取Sts Token
 func (vodThis *Vod) Sts(ctx context.Context, param model.VodParam) (stsInfo map[string]any, err error) {
-	stsInfo, err = utils.CreateStsToken(vodThis.client, &sts20150401.AssumeRoleRequest{
+	result, err := utils.CreateStsToken(vodThis.client, &sts20150401.AssumeRoleRequest{
 		DurationSeconds: tea.Int64(param.ExpireTime),
 		//写入权限：{"Statement": [{"Action": ["oss:PutObject","oss:ListParts","oss:AbortMultipartUpload"],"Effect": "Allow","Resource": ["acs:oss:*:*:$BUCKET_NAME/$OBJECT_PREFIX*"]}],"Version": "1"}
 		//读取权限：{"Statement": [{"Action": ["oss:GetObject"],"Effect": "Allow","Resource": ["acs:oss:*:*:$BUCKET_NAME/$OBJECT_PREFIX*"]}],"Version": "1"}
@@ -47,5 +47,16 @@ func (vodThis *Vod) Sts(ctx context.Context, param model.VodParam) (stsInfo map[
 		RoleArn:         tea.String(vodThis.RoleArn),
 		RoleSessionName: tea.String(`sts_token_to_vod`),
 	})
+	if err != nil {
+		return
+	}
+	stsInfo = map[string]any{
+		`StatusCode`:      *result.StatusCode,
+		`RequestId`:       *result.Body.RequestId,
+		`AccessKeyId`:     *result.Body.Credentials.AccessKeyId,
+		`AccessKeySecret`: *result.Body.Credentials.AccessKeySecret,
+		`Expiration`:      *result.Body.Credentials.Expiration,
+		`SecurityToken`:   *result.Body.Credentials.SecurityToken,
+	}
 	return
 }

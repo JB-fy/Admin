@@ -52,35 +52,23 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	return obj
 }
 
-// 获取签名（H5直传用）
-func (uploadThis *Upload) Sign(ctx context.Context, param model.UploadParam) (signInfo model.SignInfo, err error) {
-	signInfo = model.SignInfo{
-		UploadUrl: uploadThis.getUrl(ctx),
-		Dir:       param.Dir,
-		Expire:    param.Expire,
-		IsRes:     1,
+// 获取Token
+func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
+	tokenInfo = model.TokenInfo{
+		Url: uploadThis.getUrl(ctx),
+		Data: map[string]any{
+			`dir`:      param.Dir,
+			`expire`:   param.Expire,
+			`min_size`: param.MinSize,
+			`max_size`: param.MaxSize,
+			`rand`:     grand.S(8),
+		},
+		Name:   `file`,
+		Dir:    param.Dir,
+		Expire: param.Expire,
+		IsRes:  1,
 	}
-
-	uploadData := map[string]any{
-		`dir`:      param.Dir,
-		`expire`:   param.Expire,
-		`min_size`: param.MinSize,
-		`max_size`: param.MaxSize,
-		`rand`:     grand.S(8),
-	}
-	uploadData[`sign`] = uploadThis.sign(uploadData)
-
-	signInfo.UploadData = uploadData
-	return
-}
-
-// 获取配置信息（APP直传前调用）
-func (uploadThis *Upload) Config(ctx context.Context, param model.UploadParam) (config map[string]any, err error) {
-	return
-}
-
-// 获取Sts Token（APP直传用）
-func (uploadThis *Upload) Sts(ctx context.Context, param model.UploadParam) (stsInfo map[string]any, err error) {
+	tokenInfo.Data[`sign`] = uploadThis.sign(tokenInfo.Data)
 	return
 }
 
@@ -159,11 +147,9 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 	if notifyInfo.Size > 0 {
 		urlQueryArr = append(urlQueryArr, `s=`+gconv.String(notifyInfo.Size))
 	}
-	/*
-		 if notifyInfo.MimeType != `` {
-			urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
-		}
-	*/
+	/* if notifyInfo.MimeType != `` {
+		urlQueryArr = append(urlQueryArr, `m=`+notifyInfo.MimeType)
+	} */
 	if len(urlQueryArr) > 0 {
 		notifyInfo.Url += `?` + strings.Join(urlQueryArr, `&`)
 	}

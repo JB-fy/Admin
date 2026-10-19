@@ -2,7 +2,6 @@ package controller
 
 import (
 	"api/api"
-	"api/internal/utils"
 	"api/internal/utils/upload"
 	"context"
 
@@ -15,55 +14,16 @@ func NewUpload() *Upload {
 	return &Upload{}
 }
 
-// 获取签名（H5直传用）
-func (controllerThis *Upload) Sign(ctx context.Context, req *api.UploadSignReq) (res *api.UploadSignRes, err error) {
-	signInfo, err := upload.NewHandler(ctx, req.Scene, 0).Sign()
-	if err != nil {
-		return
-	}
-	res = &api.UploadSignRes{
-		UploadUrl:  signInfo.UploadUrl,
-		UploadData: signInfo.UploadData,
-		Host:       signInfo.Host,
-		Dir:        signInfo.Dir,
-		Expire:     signInfo.Expire,
-		IsRes:      signInfo.IsRes,
-	}
-	return
-}
-
-// 获取配置信息（APP直传前调用）
-func (controllerThis *Upload) Config(ctx context.Context, req *api.UploadConfigReq) (res *api.UploadConfigRes, err error) {
-	config, err := upload.NewHandler(ctx, req.Scene, 0).Config()
-	if err != nil {
-		return
-	}
-	utils.HttpWriteJson(ctx, config, 0, ``)
-	return
-}
-
-// 获取Sts Token（APP直传用）
-func (controllerThis *Upload) Sts(ctx context.Context, req *api.UploadStsReq) (res *api.UploadStsRes, err error) {
-	stsInfo, err := upload.NewHandler(ctx, req.Scene, 0).Sts()
-	if err != nil {
-		return
-	}
-	g.RequestFromCtx(ctx).Response.WriteJson(stsInfo)
+// 获取Token
+func (controllerThis *Upload) Token(ctx context.Context, req *api.UploadTokenReq) (res *api.UploadTokenRes, err error) {
+	res = &api.UploadTokenRes{}
+	res.TokenInfo, err = upload.NewHandler(ctx, req.Scene, 0).Token()
 	return
 }
 
 // 回调
 func (controllerThis *Upload) Notify(ctx context.Context, req *api.UploadNotifyReq) (res *api.UploadNotifyRes, err error) {
-	notifyInfo, err := upload.NewHandler(ctx, ``, req.UploadId).Notify(g.RequestFromCtx(ctx))
-	if err != nil {
-		return
-	}
-	res = &api.UploadNotifyRes{
-		Url:      notifyInfo.Url,
-		Width:    notifyInfo.Width,
-		Height:   notifyInfo.Height,
-		Size:     notifyInfo.Size,
-		MimeType: notifyInfo.MimeType,
-	}
+	res = &api.UploadNotifyRes{}
+	res.NotifyInfo, err = upload.NewHandler(ctx, ``, req.UploadId).Notify(g.RequestFromCtx(ctx))
 	return
 }

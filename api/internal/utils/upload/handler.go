@@ -42,16 +42,8 @@ func NewHandler(ctx context.Context, scene string, uploadId uint) model.Handler 
 	return handlerObj
 }
 
-func (handlerThis *Handler) Sign() (signInfo model.SignInfo, err error) {
-	return handlerThis.upload.Sign(handlerThis.Ctx, handlerThis.createUploadParam())
-}
-
-func (handlerThis *Handler) Config() (config map[string]any, err error) {
-	return handlerThis.upload.Config(handlerThis.Ctx, handlerThis.createUploadParam())
-}
-
-func (handlerThis *Handler) Sts() (stsInfo map[string]any, err error) {
-	return handlerThis.upload.Sts(handlerThis.Ctx, handlerThis.createUploadParam())
+func (handlerThis *Handler) Token() (tokenInfo model.TokenInfo, err error) {
+	return handlerThis.upload.Token(handlerThis.Ctx, handlerThis.createUploadParam())
 }
 
 func (handlerThis *Handler) Notify(r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
@@ -60,13 +52,20 @@ func (handlerThis *Handler) Notify(r *ghttp.Request) (notifyInfo model.NotifyInf
 
 func (handlerThis *Handler) createUploadParam() (param model.UploadParam) {
 	switch handlerThis.Scene {
+	/* case `stsToken`:
+	param = model.UploadParam{
+		Dir:     `upload/` + gtime.Now().Format(`Ymd`) + `/`,
+		Expire:  gtime.Now().Unix() + 60*60,
+		MinSize: 0,
+		MaxSize: 100 * 1024 * 1024 * 1024,
+		Type:    1,
+	} */
 	default:
 		param = model.UploadParam{
-			Dir:        `upload/` + gtime.Now().Format(`Ymd`) + `/`,
-			Expire:     gtime.Now().Unix() + 15*60,
-			ExpireTime: 15 * 60,
-			MinSize:    0,
-			MaxSize:    1024 * 1024 * 1024,
+			Dir:     `upload/` + gtime.Now().Format(`Ymd`) + `/`,
+			Expire:  gtime.Now().Unix() + 15*60,
+			MinSize: 0,
+			MaxSize: 1024 * 1024 * 1024,
 		}
 	}
 	/* loginInfo := jbctx.GetLoginInfo(handlerThis.Ctx)

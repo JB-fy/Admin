@@ -17,9 +17,7 @@ func InitRouterCommon(ctx context.Context, s *ghttp.Server) {
 	s.Group(`/upload`, func(group *ghttp.RouterGroup) {
 		controllerThis := controller.NewUpload()
 		group.Bind(
-			// controllerThis.Sign,   //建议在场景内验证登录token后才可调用
-			// controllerThis.Config, //建议在场景内验证登录token后才可调用
-			controllerThis.Sts,
+			// controllerThis.Token, //建议在场景内验证登录token后才可调用
 			controllerThis.Notify,
 		)
 		/* group.Group(``, func(group *ghttp.RouterGroup) {

@@ -42,9 +42,7 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 			})
 
 			group.Group(`/upload`, func(group *ghttp.RouterGroup) {
-				controllerThis := controller.NewUpload()
-				group.Bind(controllerThis.Sign)
-				group.Bind(controllerThis.Config)
+				group.Bind(controller.NewUpload().Token)
 			})
 
 			group.Group(`/pay`, func(group *ghttp.RouterGroup) {

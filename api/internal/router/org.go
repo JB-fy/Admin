@@ -40,8 +40,7 @@ func InitRouterOrg(ctx context.Context, s *ghttp.Server) {
 			})
 
 			group.Group(`/upload`, func(group *ghttp.RouterGroup) {
-				controllerThis := controller.NewUpload()
-				group.Bind(controllerThis.Sign)
+				group.Bind(controller.NewUpload().Token)
 			})
 
 			group.Group(`/auth`, func(group *ghttp.RouterGroup) {
