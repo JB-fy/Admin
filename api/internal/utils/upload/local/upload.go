@@ -66,6 +66,7 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 		Name:   `file`,
 		Dir:    param.Dir,
 		Expire: param.Expire,
+		Type:   0, //固定0，不支持StsToken上传
 		IsRes:  1,
 	}
 	tokenInfo.Data[`sign`] = uploadThis.sign(tokenInfo.Data)

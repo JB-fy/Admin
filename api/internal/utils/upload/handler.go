@@ -5,6 +5,8 @@ import (
 	"api/internal/utils"
 	"api/internal/utils/upload/model"
 	"context"
+	"net/url"
+	"path/filepath"
 
 	"github.com/gogf/gf/v2/net/ghttp"
 	"github.com/gogf/gf/v2/os/gtime"
@@ -35,8 +37,9 @@ func NewHandler(ctx context.Context, scene string, uploadId uint) model.Handler 
 	case 0:
 	case 1:
 		if gconv.Bool(config[`is_notify`]) {
-			config[`callback_url`] = utils.GetRequestUrl(handlerObj.Ctx, 0) + `/upload/notify/` + uploadInfo[daoUpload.Upload.Columns().UploadId].String()
+			config[`callback_url`], _ = url.JoinPath(utils.GetRequestUrl(handlerObj.Ctx, 0), `upload/notify`, uploadInfo[daoUpload.Upload.Columns().UploadId].String())
 		}
+	case 10:
 	}
 	handlerObj.upload = NewUpload(ctx, uploadType, config)
 	return handlerObj
@@ -62,7 +65,7 @@ func (handlerThis *Handler) createUploadParam() (param model.UploadParam) {
 	} */
 	default:
 		param = model.UploadParam{
-			Dir:     `upload/` + gtime.Now().Format(`Ymd`) + `/`,
+			Dir:     filepath.Join(`upload`, gtime.Now().Format(`Ymd`)) + `/`,
 			Expire:  gtime.Now().Unix() + 15*60,
 			MinSize: 0,
 			MaxSize: 1024 * 1024 * 1024,

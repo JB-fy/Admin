@@ -16,6 +16,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -30,10 +31,10 @@ import (
 
 type Upload struct {
 	Host            string `json:"host"`
+	Endpoint        string `json:"endpoint"`
 	Bucket          string `json:"bucket"`
 	AccessKeyId     string `json:"access_key_id"`
 	AccessKeySecret string `json:"access_key_secret"`
-	Endpoint        string `json:"endpoint"`
 	RoleArn         string `json:"role_arn"`
 	CallbackUrl     string `json:"callback_url"`
 	client          *sts20150401.Client
@@ -42,7 +43,7 @@ type Upload struct {
 func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 	obj := &Upload{}
 	gconv.Struct(config, obj)
-	if obj.Host == `` || obj.Bucket == `` || obj.AccessKeyId == `` || obj.AccessKeySecret == `` || obj.CallbackUrl == `` || obj.Endpoint == `` || obj.RoleArn == `` {
+	if obj.Host == `` || obj.Endpoint == `` || obj.Bucket == `` || obj.AccessKeyId == `` || obj.AccessKeySecret == `` || obj.RoleArn == `` || obj.CallbackUrl == `` {
 		panic(`缺少配置：上传-阿里云OSS`)
 	}
 	var err error
@@ -59,55 +60,49 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 
 // 获取Token
 func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
-	if param.Type == 1 {
+	tokenInfo = model.TokenInfo{
+		Bucket: uploadThis.Bucket,
+		Host:   uploadThis.getBucketHost(),
+		Dir:    param.Dir,
+		Expire: param.Expire,
+		Type:   param.Type,
+		IsRes:  0,
+	}
+	if tokenInfo.Type == 10 {
 		result, errTmp := utils.CreateStsToken(uploadThis.client, &sts20150401.AssumeRoleRequest{
-			DurationSeconds: tea.Int64(param.Expire - gtime.Now().Unix()),
-			Policy:          tea.String(`{"Statement": [{"Action": ["oss:PutObject","oss:ListParts","oss:AbortMultipartUpload"],"Effect": "Allow","Resource": ["acs:oss:*:*:` + uploadThis.Bucket + `/` + param.Dir + `*"]}],"Version": "1"}`),
+			DurationSeconds: tea.Int64(tokenInfo.Expire - gtime.Now().Unix()),
+			Policy:          tea.String(fmt.Sprintf(`{"Version": "1", "Statement": [{"Effect": "Allow", "Action": ["oss:PutObject", "oss:ListParts", "oss:AbortMultipartUpload"], "Resource": ["acs:oss:*:*:%s/*"]}]}`, filepath.Join(uploadThis.Bucket, tokenInfo.Dir))),
 			RoleArn:         tea.String(uploadThis.RoleArn),
-			RoleSessionName: tea.String(`sts_token_to_oss`),
+			RoleSessionName: tea.String(`sts_token`),
 		})
 		if errTmp != nil {
 			err = errTmp
 			return
 		}
-		tokenInfo = model.TokenInfo{
-			Url: uploadThis.Host,
-			Data: map[string]any{ //StsToken上传的数据格式请参考model.TokenInfo内的文字说明
-				`access_id`:     *result.Body.Credentials.AccessKeyId,
-				`access_secret`: *result.Body.Credentials.AccessKeySecret,
-				`access_token`:  *result.Body.Credentials.SecurityToken,
-				`expiration`:    *result.Body.Credentials.Expiration,
-			},
-			Host:   uploadThis.getBucketHost(),
-			Bucket: uploadThis.Bucket,
-			Dir:    param.Dir,
-			Expire: param.Expire,
-			IsRes:  0,
+		tokenInfo.Url = uploadThis.Host
+		tokenInfo.Data = map[string]any{ //StsToken上传的数据格式请参考model.TokenInfo内的文字说明
+			`access_id`:     *result.Body.Credentials.AccessKeyId,
+			`access_secret`: *result.Body.Credentials.AccessKeySecret,
+			`access_token`:  *result.Body.Credentials.SecurityToken,
+			`expiration`:    *result.Body.Credentials.Expiration,
 		}
 		if uploadThis.CallbackUrl != `` { //是否回调
 			tokenInfo.Data[`callback_url`] = uploadThis.CallbackUrl
 			tokenInfo.Data[`callback_body`] = `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`
 			tokenInfo.Data[`callback_body_type`] = `application/x-www-form-urlencoded`
+			// tokenInfo.IsRes = 1
 		}
 		return
 	}
-	bucketHost := uploadThis.getBucketHost()
+	tokenInfo.Url = tokenInfo.Host
 	policyBase64 := uploadThis.createPolicyBase64(param)
-	tokenInfo = model.TokenInfo{
-		Url: bucketHost,
-		Data: map[string]any{
-			`OSSAccessKeyId`:        uploadThis.AccessKeyId,
-			`policy`:                string(policyBase64),
-			`signature`:             uploadThis.sign(policyBase64),
-			`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
-		},
-		Name:   `file`,
-		Host:   bucketHost,
-		Bucket: uploadThis.Bucket,
-		Dir:    param.Dir,
-		Expire: param.Expire,
-		IsRes:  0,
+	tokenInfo.Data = map[string]any{
+		`OSSAccessKeyId`:        uploadThis.AccessKeyId,
+		`policy`:                string(policyBase64),
+		`signature`:             uploadThis.sign(policyBase64),
+		`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
 	}
+	tokenInfo.Name = `file`
 	if uploadThis.CallbackUrl != `` { //是否回调
 		callback, _ := json.Marshal(map[string]any{
 			`callbackUrl`:      uploadThis.CallbackUrl,
@@ -209,7 +204,15 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 	return
 }
 
-// 生成签名（web前端直传用）
+// 获取bucketHost
+func (uploadThis *Upload) getBucketHost() string {
+	scheme := `https://`
+	if !strings.HasPrefix(uploadThis.Host, scheme) {
+		scheme = `http://`
+	}
+	return strings.Replace(uploadThis.Host, scheme, scheme+uploadThis.Bucket+`.`, 1)
+}
+
 func (uploadThis *Upload) sign(policyBase64 string) (sign string) {
 	h := hmac.New(sha1.New, []byte(uploadThis.AccessKeySecret))
 	h.Write([]byte(policyBase64))
@@ -217,7 +220,6 @@ func (uploadThis *Upload) sign(policyBase64 string) (sign string) {
 	return
 }
 
-// 生成PolicyBase64（web前端直传用）
 func (uploadThis *Upload) createPolicyBase64(param model.UploadParam) (policyBase64 string) {
 	policyMap := map[string]any{
 		`expiration`: uploadThis.getGmtIso8601(param.Expire),
@@ -230,15 +232,6 @@ func (uploadThis *Upload) createPolicyBase64(param model.UploadParam) (policyBas
 	policyBase64 = base64.StdEncoding.EncodeToString(policyStr)
 	// policy = string(policy)
 	return
-}
-
-// 获取bucketHost
-func (uploadThis *Upload) getBucketHost() string {
-	scheme := `https://`
-	if !strings.HasPrefix(uploadThis.Host, scheme) {
-		scheme = `http://`
-	}
-	return strings.Replace(uploadThis.Host, scheme, scheme+uploadThis.Bucket+`.`, 1)
 }
 
 func (uploadThis *Upload) getGmtIso8601(expireEnd int64) string {

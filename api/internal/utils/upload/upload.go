@@ -4,6 +4,7 @@ import (
 	"api/internal/utils/upload/aliyun_oss"
 	"api/internal/utils/upload/local"
 	"api/internal/utils/upload/model"
+	"api/internal/utils/upload/s3_oss"
 	"context"
 	"sync"
 
@@ -16,8 +17,9 @@ var (
 	uploadMap     sync.Map
 	uploadSfg     singleflight.Group
 	uploadFuncMap = map[uint]model.UploadFunc{
-		0: local.NewUpload,
-		1: aliyun_oss.NewUpload,
+		0:  local.NewUpload,
+		1:  aliyun_oss.NewUpload,
+		10: s3_oss.NewUpload,
 	}
 	uploadTypeDef uint = 0
 )
