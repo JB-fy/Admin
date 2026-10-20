@@ -63,11 +63,13 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 			`max_size`: param.MaxSize,
 			`rand`:     grand.S(8),
 		},
-		Name:   `file`,
-		Dir:    param.Dir,
-		Expire: param.Expire,
-		Type:   0, //固定0，不支持StsToken上传
-		IsRes:  1,
+		Method:  `post`,
+		FileKey: `file`,
+		PathKey: `key`,
+		Dir:     param.Dir,
+		Expire:  param.Expire,
+		Type:    0, //固定0，不支持StsToken上传
+		IsRes:   1,
 	}
 	tokenInfo.Data[`sign`] = uploadThis.sign(tokenInfo.Data)
 	return
@@ -80,7 +82,7 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 	minSize := r.Get(`min_size`).Int64()
 	maxSize := r.Get(`max_size`).Int64()
 	rand := r.Get(`rand`).String()
-	key := r.Get(`key`).String()
+	key := r.Get(`key`).String() //必须与上面PathKey一致
 	sign := r.Get(`sign`).String()
 
 	if time.Now().Unix() > expire {
@@ -99,7 +101,7 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 		return
 	}
 
-	file := r.GetUploadFile(`file`)
+	file := r.GetUploadFile(`file`) //必须与上面FileKey一致
 	if minSize > 0 && minSize > file.Size {
 		err = errors.New(`文件不能小于` + gconv.String(minSize/(1024*1024)) + `MB`)
 		return

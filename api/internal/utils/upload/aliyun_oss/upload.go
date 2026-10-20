@@ -102,7 +102,9 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 		`signature`:             uploadThis.sign(policyBase64),
 		`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
 	}
-	tokenInfo.Name = `file`
+	tokenInfo.Method = `post`
+	tokenInfo.FileKey = `file`
+	tokenInfo.PathKey = `key`
 	if uploadThis.CallbackUrl != `` { //是否回调
 		callback, _ := json.Marshal(map[string]any{
 			`callbackUrl`:      uploadThis.CallbackUrl,
