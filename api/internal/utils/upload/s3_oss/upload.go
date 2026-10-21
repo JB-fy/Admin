@@ -52,18 +52,15 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 // 获取Token
 func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
 	tokenInfo = model.TokenInfo{
-		Bucket: uploadThis.Bucket,
-		Region: uploadThis.Region,
 		Dir:    param.Dir,
 		Expire: param.Expire,
-		Type:   10, //固定10，不支持Http上传
-		IsRes:  0,
+		Type:   param.Type,
 	}
 	tokenInfo.Host, _ = url.JoinPath(uploadThis.Endpoint, uploadThis.Bucket)
 	if tokenInfo.Type == 10 {
 		stsClient := sts.NewFromConfig(uploadThis.config)
-		respSts, errTmp := stsClient.AssumeRole(ctx, &sts.AssumeRoleInput{
-			RoleArn:         aws.String(uploadThis.RoleArn),
+		res, errTmp := stsClient.AssumeRole(ctx, &sts.AssumeRoleInput{
+			RoleArn:         &uploadThis.RoleArn,
 			RoleSessionName: aws.String(`sts_token`),
 			DurationSeconds: aws.Int32(int32(tokenInfo.Expire - gtime.Now().Unix())),
 			Policy:          aws.String(fmt.Sprintf(`{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::%s/*"]}]}`, filepath.Join(uploadThis.Bucket, tokenInfo.Dir))),
@@ -72,23 +69,34 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 			err = errTmp
 			return
 		}
-		tokenInfo.Url = uploadThis.Endpoint
-		tokenInfo.Data = map[string]any{ //StsToken上传的数据格式请参考model.TokenInfo内的文字说明
-			`access_id`:     respSts.Credentials.AccessKeyId,
-			`access_secret`: respSts.Credentials.SecretAccessKey,
-			`access_token`:  respSts.Credentials.SessionToken,
-			`expiration`:    respSts.Credentials.Expiration,
+		tokenInfo.Sts = &model.Sts{
+			Endpoint:     uploadThis.Endpoint,
+			Bucket:       uploadThis.Bucket,
+			Region:       uploadThis.Region,
+			AccessId:     *res.Credentials.AccessKeyId,
+			AccessSecret: *res.Credentials.SecretAccessKey,
+			AccessToken:  *res.Credentials.SessionToken,
+			Expiration:   res.Credentials.Expiration.String(),
 		}
 		return
 	}
+	tokenInfo.Name = strconv.FormatInt(gtime.Now().UnixNano(), 36) + strings.ToLower(grand.S(6)) /* +`.png` */
 	client := s3.NewFromConfig(uploadThis.config, func(o *s3.Options) { o.UsePathStyle = true }) // 生成预签名直传地址。只能固定到key对应的位置，也就是只能传一个文件
-	resp, err := s3.NewPresignClient(client).PresignPutObject(ctx, &s3.PutObjectInput{Bucket: aws.String(uploadThis.Bucket), Key: aws.String(filepath.Join(tokenInfo.Dir, strings.ToLower(strconv.FormatInt(gtime.Now().UnixNano(), 36)+grand.S(6)) /* + `.jpg` */))}, s3.WithPresignExpires(time.Duration(param.Expire-gtime.Now().Unix())*time.Second))
+	res, err := s3.NewPresignClient(client).PresignPutObject(ctx, &s3.PutObjectInput{Bucket: &uploadThis.Bucket, Key: aws.String(filepath.Join(tokenInfo.Dir, tokenInfo.Name))}, s3.WithPresignExpires(time.Duration(param.Expire-gtime.Now().Unix())*time.Second))
 	filepath.Join(tokenInfo.Dir, tokenInfo.Dir)
 	if err != nil {
 		return
 	}
-	tokenInfo.Url = resp.URL
-	// tokenInfo.Menthod = resp.Method
+	tokenInfo.Http = &model.Http{
+		Url:    res.URL,
+		Method: strings.ToLower(res.Method),
+		// Headers: res.SignedHeader,
+		// FileKey:  `file`,
+		// PathKey:  ``,
+		// Data:     map[string]any{},
+		// IsNotify: 0,
+		IsNotify: 0,
+	}
 	return
 }
 

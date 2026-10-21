@@ -61,15 +61,13 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 // 获取Token
 func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
 	tokenInfo = model.TokenInfo{
-		Bucket: uploadThis.Bucket,
 		Host:   uploadThis.getBucketHost(),
 		Dir:    param.Dir,
 		Expire: param.Expire,
 		Type:   param.Type,
-		IsRes:  0,
 	}
 	if tokenInfo.Type == 10 {
-		result, errTmp := utils.CreateStsToken(uploadThis.client, &sts20150401.AssumeRoleRequest{
+		res, errTmp := utils.CreateStsToken(uploadThis.client, &sts20150401.AssumeRoleRequest{
 			DurationSeconds: tea.Int64(tokenInfo.Expire - gtime.Now().Unix()),
 			Policy:          tea.String(fmt.Sprintf(`{"Version": "1", "Statement": [{"Effect": "Allow", "Action": ["oss:PutObject", "oss:ListParts", "oss:AbortMultipartUpload"], "Resource": ["acs:oss:*:*:%s/*"]}]}`, filepath.Join(uploadThis.Bucket, tokenInfo.Dir))),
 			RoleArn:         tea.String(uploadThis.RoleArn),
@@ -79,40 +77,44 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 			err = errTmp
 			return
 		}
-		tokenInfo.Url = uploadThis.Host
-		tokenInfo.Data = map[string]any{ //StsToken上传的数据格式请参考model.TokenInfo内的文字说明
-			`access_id`:     *result.Body.Credentials.AccessKeyId,
-			`access_secret`: *result.Body.Credentials.AccessKeySecret,
-			`access_token`:  *result.Body.Credentials.SecurityToken,
-			`expiration`:    *result.Body.Credentials.Expiration,
+		tokenInfo.Sts = &model.Sts{
+			Endpoint: uploadThis.Host,
+			Bucket:   uploadThis.Bucket,
+			// Region:       uploadThis.Region,
+			AccessId:     *res.Body.Credentials.AccessKeyId,
+			AccessSecret: *res.Body.Credentials.AccessKeySecret,
+			AccessToken:  *res.Body.Credentials.SecurityToken,
+			Expiration:   *res.Body.Credentials.Expiration,
 		}
-		if uploadThis.CallbackUrl != `` { //是否回调
-			tokenInfo.Data[`callback_url`] = uploadThis.CallbackUrl
-			tokenInfo.Data[`callback_body`] = `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`
-			tokenInfo.Data[`callback_body_type`] = `application/x-www-form-urlencoded`
-			// tokenInfo.IsRes = 1
+		if uploadThis.CallbackUrl != `` {
+			tokenInfo.Sts.CallbackUrl = uploadThis.CallbackUrl
+			tokenInfo.Sts.CallbackBody = `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`
+			tokenInfo.Sts.CallbackBodyType = `application/x-www-form-urlencoded`
 		}
 		return
 	}
-	tokenInfo.Url = tokenInfo.Host
+	tokenInfo.Http = &model.Http{
+		Url:     tokenInfo.Host,
+		Method:  `post`,
+		FileKey: `file`,
+		PathKey: `key`,
+		Data:    map[string]any{},
+	}
 	policyBase64 := uploadThis.createPolicyBase64(param)
-	tokenInfo.Data = map[string]any{
+	tokenInfo.Http.Data = map[string]any{
 		`OSSAccessKeyId`:        uploadThis.AccessKeyId,
 		`policy`:                string(policyBase64),
 		`signature`:             uploadThis.sign(policyBase64),
 		`success_action_status`: `200`, //让服务端返回200,不然，默认会返回204
 	}
-	tokenInfo.Method = `post`
-	tokenInfo.FileKey = `file`
-	tokenInfo.PathKey = `key`
 	if uploadThis.CallbackUrl != `` { //是否回调
 		callback, _ := json.Marshal(map[string]any{
 			`callbackUrl`:      uploadThis.CallbackUrl,
 			`callbackBody`:     `filename=${object}&size=${size}&mime_type=${mimeType}&height=${imageInfo.height}&width=${imageInfo.width}`,
 			`callbackBodyType`: `application/x-www-form-urlencoded`,
 		})
-		tokenInfo.Data[`callback`] = base64.StdEncoding.EncodeToString(callback)
-		tokenInfo.IsRes = 1
+		tokenInfo.Http.Data[`callback`] = base64.StdEncoding.EncodeToString(callback)
+		tokenInfo.Http.IsNotify = 1
 	}
 	return
 }

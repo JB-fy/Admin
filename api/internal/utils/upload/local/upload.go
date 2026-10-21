@@ -55,34 +55,41 @@ func NewUpload(ctx context.Context, config map[string]any) model.Upload {
 // 获取Token
 func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (tokenInfo model.TokenInfo, err error) {
 	tokenInfo = model.TokenInfo{
-		Url: uploadThis.getUrl(ctx),
-		Data: map[string]any{
-			`dir`:      param.Dir,
-			`expire`:   param.Expire,
-			`min_size`: param.MinSize,
-			`max_size`: param.MaxSize,
-			`rand`:     grand.S(8),
+		// Host:   ``, //无法确定所用上传服务器(比如有nginx代理)，故以Http请求返回地址为准
+		Dir:    param.Dir,
+		Expire: param.Expire,
+		Type:   0, //固定0，不支持StsToken上传
+		Http: &model.Http{
+			Url:     uploadThis.getUrl(ctx),
+			Method:  `post`,
+			FileKey: `file`,
+			PathKey: `key`,
+			Data: map[string]any{
+				`file_key`: `file`,
+				`path_key`: `key`,
+				`dir`:      param.Dir,
+				`expire`:   param.Expire,
+				`min_size`: param.MinSize,
+				`max_size`: param.MaxSize,
+				`rand`:     grand.S(8),
+			},
+			IsNotify: 1,
 		},
-		Method:  `post`,
-		FileKey: `file`,
-		PathKey: `key`,
-		Dir:     param.Dir,
-		Expire:  param.Expire,
-		Type:    0, //固定0，不支持StsToken上传
-		IsRes:   1,
 	}
-	tokenInfo.Data[`sign`] = uploadThis.sign(tokenInfo.Data)
+	tokenInfo.Http.Data[`sign`] = uploadThis.sign(tokenInfo.Http.Data)
 	return
 }
 
 // 回调
 func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
+	fileKey := r.Get(`file_key`).String()
+	pathKey := r.Get(`path_key`).String()
 	dir := r.Get(`dir`).String()
 	expire := r.Get(`expire`).Int64()
 	minSize := r.Get(`min_size`).Int64()
 	maxSize := r.Get(`max_size`).Int64()
 	rand := r.Get(`rand`).String()
-	key := r.Get(`key`).String() //必须与上面PathKey一致
+	key := r.Get(pathKey).String()
 	sign := r.Get(`sign`).String()
 
 	if time.Now().Unix() > expire {
@@ -90,6 +97,8 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 		return
 	}
 	signData := map[string]any{
+		`file_key`: fileKey,
+		`path_key`: pathKey,
 		`dir`:      dir,
 		`expire`:   expire,
 		`min_size`: minSize,
@@ -100,8 +109,7 @@ func (uploadThis *Upload) Notify(ctx context.Context, r *ghttp.Request) (notifyI
 		err = errors.New(`签名错误`)
 		return
 	}
-
-	file := r.GetUploadFile(`file`) //必须与上面FileKey一致
+	file := r.GetUploadFile(fileKey)
 	if minSize > 0 && minSize > file.Size {
 		err = errors.New(`文件不能小于` + gconv.String(minSize/(1024*1024)) + `MB`)
 		return
