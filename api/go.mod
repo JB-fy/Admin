@@ -1,8 +1,8 @@
 module api
 
-go 1.24
+go 1.26
 
-toolchain go1.24.3
+toolchain go1.26.7
 
 require (
 	github.com/IBM/sarama v1.45.2
@@ -18,9 +18,9 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/sts v1.51.4
 	github.com/fatih/color v1.18.0
 	github.com/gocql/gocql v1.7.0
-	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.9.6
-	github.com/gogf/gf/contrib/drivers/pgsql/v2 v2.9.6
-	github.com/gogf/gf/v2 v2.9.6
+	github.com/gogf/gf/contrib/drivers/mysql/v2 v2.10.3
+	github.com/gogf/gf/contrib/drivers/pgsql/v2 v2.10.3
+	github.com/gogf/gf/v2 v2.10.3
 	github.com/golang-jwt/jwt/v5 v5.0.0
 	github.com/patrickmn/go-cache v2.1.0+incompatible
 	github.com/redis/go-redis/v9 v9.7.0
