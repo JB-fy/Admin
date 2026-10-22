@@ -45,18 +45,19 @@ func NewHandler(ctx context.Context, scene string, uploadId uint) model.Handler 
 	return handlerObj
 }
 
-func (handlerThis *Handler) Token() (tokenInfo model.TokenInfo, err error) {
-	return handlerThis.upload.Token(handlerThis.Ctx, handlerThis.createUploadParam())
+func (handlerThis *Handler) Token(suffix string) (tokenInfo model.TokenInfo, err error) {
+	return handlerThis.upload.Token(handlerThis.Ctx, handlerThis.createUploadParam(suffix))
 }
 
 func (handlerThis *Handler) Notify(r *ghttp.Request) (notifyInfo model.NotifyInfo, err error) {
 	return handlerThis.upload.Notify(handlerThis.Ctx, r)
 }
 
-func (handlerThis *Handler) createUploadParam() (param model.UploadParam) {
+func (handlerThis *Handler) createUploadParam(suffix string) (param model.UploadParam) {
 	switch handlerThis.Scene {
 	/* case `stsToken`:
 	param = model.UploadParam{
+		Suffix:  suffix,
 		Dir:     `upload/` + gtime.Now().Format(`Ymd`) + `/`,
 		Expire:  gtime.Now().Unix() + 60*60,
 		MinSize: 0,
@@ -65,6 +66,7 @@ func (handlerThis *Handler) createUploadParam() (param model.UploadParam) {
 	} */
 	default:
 		param = model.UploadParam{
+			Suffix:  suffix,
 			Dir:     filepath.Join(`upload`, gtime.Now().Format(`Ymd`)) + `/`,
 			Expire:  gtime.Now().Unix() + 15*60,
 			MinSize: 0,

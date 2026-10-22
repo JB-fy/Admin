@@ -5,12 +5,13 @@
 <my-upload v-model="saveForm.data.avatar" :api="{ data: { scene: '指定上传场景' } }" accept="video/*" size="small" />
 
 直接手动上传文件到指定接口
-    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{ isSignApi: false, code: '接口地址' }" name="接口字段名" :data="其它接口参数" />
-    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{ isSignApi: false }" name="接口字段名" />
+    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{ code: '接口地址' }" name="接口字段名" :data="其它接口参数" />
+    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{}" name="接口字段名" />
 提交按钮执行
     await saveForm.uploadRef.submit('接口地址(比组件地址优先级高)', 其它接口参数(比组件data优先级高), true) -->
 <!-------- 使用示例 结束-------->
 <script setup lang="tsx">
+import axios from 'axios'
 import clipboard3 from 'vue-clipboard3'
 import type { UploadRequestHandler, UploadRequestOptions } from 'element-plus'
 import { S3Client } from '@aws-sdk/client-s3'
@@ -29,8 +30,7 @@ const props = defineProps({
         type: [String, Array],
     },
     /**
-     * 接口。格式：{ isSignApi: true, code: string, data: Object }
-     *      isSignApi：非必须。是否签名Api。默认true，false则表示直接上传指定接口
+     * 接口。格式：{ code: string, data: Object }
      *      code：非必须。接口标识。参考common/utils/common.js文件内request方法的参数说明
      *      data：非必须。接口函数所需参数。格式：{ [propName: string]: any }
      */
@@ -166,7 +166,6 @@ const showTypeMap: { [propName: string]: string } = {
 }
 
 const upload = reactive({
-    id: ('my-upload_' + new Date().getTime() + '_' + randomInt(1000, 9999)) as string, //用于判断组件是否已经销毁，防止倒计时重复执行
     ref: null as any,
     value: ((): any => {
         if (attrs.multiple) {
@@ -210,102 +209,99 @@ const upload = reactive({
         }
         return classStr
     }),
-    action: (attrs.action as string) ?? '',
-    headers: (attrs.headers as { [propName: string]: any }) ?? {},
-    method: (attrs.method as string) ?? 'post',
-    data: (attrs.data as { [propName: string]: any }) ?? {},
-    name: (attrs.name as string) ?? 'file',
-    autoUpload: (attrs.autoUpload ?? true) as boolean,
-    tokenInfo: {} as { [propName: string]: any }, //缓存的token信息。示例：{ url: "https://xxxxx.com/upload", data: {...}, host: "https://xxxxx.com", dir: "common/20221231/", expire: 1672471578, is_res: 1 }
-    httpRequest: undefined as UploadRequestHandler | undefined,
-    initHttp: async () => {
-        if (!upload.api.isSignApi) {
-            upload.action = getHttpBaseUrl() + upload.api.code
-            upload.headers[import.meta.env.VITE_LANGUAGE_NAME] = getLanguage()
-            upload.headers[import.meta.env.VITE_ACCESS_TOKEN_HTTP_NAME] = getAccessToken()
-            upload.autoUpload = false
+    tokenInfo: {} as { [propName: string]: any }, //缓存的token信息。示例：{ host: "https://xxxxx.com", dir: "common/20221231/", expire: 1672471578, type: 0, http: {...}, sts: {...} }
+    httpRequest: (attrs['http-request'] ?? attrs.httpRequest) as UploadRequestHandler | undefined,
+    init: async () => {
+        if (attrs.action) {
             return
         }
-        const tokenInfo = await upload.api.getTokenInfo()
-        if (tokenInfo && Object.keys(tokenInfo).length) {
-            upload.tokenInfo = { ...tokenInfo }
-            switch (upload.tokenInfo.type) {
+        upload.httpRequest = async (option: UploadRequestOptions) => {
+            let fileSuffix = option.file.name.slice(option.file.name.lastIndexOf('.'))
+            const tokenInfo = await upload.api.getTokenInfo(fileSuffix)
+            // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
+            let fileName = tokenInfo.name
+            if (!fileName) {
+                fileName = option.file.uid.toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
+                /* //https才能调用
+                if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                    fileName = crypto.randomUUID() + fileSuffix
+                } */
+            }
+            fileName = tokenInfo.dir + fileName
+            let resData: { [propName: string]: any } = {}
+            switch (tokenInfo?.type) {
                 case 10:
-                    upload.httpRequest = async (option: UploadRequestOptions) => {
-                        // (option.file as any).saveInfo = upload.createSaveInfo(option.file)
-                        const uploader = new Upload({
-                            client: new S3Client({
-                                endpoint: upload.tokenInfo.url,
-                                region: upload.tokenInfo.region,
-                                credentials: { accessKeyId: upload.tokenInfo.data.access_id, secretAccessKey: upload.tokenInfo.data.access_secret, sessionToken: upload.tokenInfo.data.access_token },
-                                forcePathStyle: true,
-                            }),
-                            params: { Bucket: upload.tokenInfo.bucket, Key: (option.file as any).saveInfo.fileName, Body: option.file },
-                        })
-                        uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
-                        const result = await uploader.done()
-                        const res = { code: 0, msg: t('common.success'), data: { url: result.Location } }
-                        option.onSuccess(res)
-                        return res
-                    }
+                    const uploader = new Upload({
+                        client: new S3Client({
+                            endpoint: tokenInfo.sts.endpoint,
+                            region: tokenInfo.sts.region,
+                            credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
+                            forcePathStyle: true,
+                        }),
+                        params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: option.file },
+                    })
+                    uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
+                    const result = await uploader.done()
+                    resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
                     break
                 default:
-                    upload.action = upload.tokenInfo.url
-                    upload.tokenInfo.method && (upload.method = upload.tokenInfo.method)
-                    upload.data = { ...upload.tokenInfo.data }
-                    upload.tokenInfo.file_key && (upload.name = upload.tokenInfo.file_key)
-                /* // 这个方式会丢失进度条。需修改request方法支持onProgress事件
-                    upload.httpRequest = async (option: UploadRequestOptions) => {
-                        const formData = new FormData()
-                        Object.entries(upload.tokenInfo.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) && value.length ? formData.append(key, ...value) : formData.append(key, value)))
-                        formData.append(option.filename, option.file, option.file.name)
-                        const res = await request(upload.tokenInfo.url, formData, false, false, `post`)
-                        return res
-                    } */
+                    let data: any = option.file
+                    if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
+                        data = new FormData()
+                        if (tokenInfo.http?.path_key) {
+                            data.append(tokenInfo.http?.path_key, fileName)
+                        }
+                        Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
+                        data.append(tokenInfo.http?.file_key ?? 'file', option.file, option.file.name)
+                    }
+                    const res = await axios.request({
+                        url: tokenInfo.http.url,
+                        method: tokenInfo.http.method,
+                        headers: tokenInfo.http.headers,
+                        data: data,
+                        onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                    })
+                    if (tokenInfo.http?.is_notify) {
+                        resData = res.data
+                    } else {
+                        resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
+                    }
             }
-            //授权失效前，重新获取授权, 提前bufferTime更新，防止使用时失效
-            let bufferTime = 10 * 1000 //缓冲时间
-            let timeout = upload.tokenInfo.expire * 1000 - new Date().getTime() - bufferTime
-            setTimeout(() => {
-                //组件销毁后，倒计时还会继续执行。如果用户点击新增|编辑|复制等按钮多次，将会创建多个倒计时
-                //upload.initHttp()
-                //判断元素是否还存在，防止组件销毁后，倒计时却还在重复执行
-                document.getElementById(upload.id) && upload.initHttp()
-            }, timeout)
-        }
-    },
-    //生成保存文件名和访问地址（访问地址在上传没有返回文件地址时使用。目前只在阿里云oss上传未设置回调时有用）
-    createSaveInfo: (rawFile: any) => {
-        let fileName = rawFile.uid.toString(36) + '_' + randomInt(10000000, 99999999).toString(36)
-        /* //https才能调用
-        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-            fileName = crypto.randomUUID()
-        } */
-        fileName = upload.tokenInfo.dir + fileName + rawFile.name.slice(rawFile.name.lastIndexOf('.'))
-        let url = upload.tokenInfo.host + '/' + fileName
-        return {
-            fileName: fileName,
-            url: url,
+            option.onSuccess(resData)
+            return resData
         }
     },
     api: {
-        loading: false,
-        isSignApi: props.api?.isSignApi ?? true,
         code: props.api?.code ?? t('config.VITE_HTTP_API_PREFIX') + '/upload/token',
         data: { ...props.api?.data },
-        getTokenInfo: async () => {
-            if (upload.api.loading) {
-                return
+        tokenInfo: {} as { [propName: string]: any },
+        tokenInfoPromise: undefined as Promise<{ [propName: string]: any }> | undefined,
+        getTokenInfo: async (fileSuffix: string = ''): Promise<{ [propName: string]: any }> => {
+            if (upload.api.tokenInfo.name) {
+                const res = await request(upload.api.code, { suffix: fileSuffix, ...upload.api.data })
+                return res.data
             }
-            upload.api.loading = true
-            let tokenInfo = {}
-            try {
-                const res = await request(upload.api.code, upload.api.data)
-                tokenInfo = res.data
-            } finally {
-                upload.api.loading = false
+            if (upload.api.tokenInfo && Object.keys(upload.api.tokenInfo).length && upload.api.tokenInfo.expire * 1000 - new Date().getTime() - 10 * 1000 > 0) {
+                return upload.api.tokenInfo
             }
-            return tokenInfo
+            if (upload.api.tokenInfoPromise) {
+                return upload.api.tokenInfoPromise.then(async (tokenInfo) => {
+                    if (tokenInfo.name) {
+                        const res = await request(upload.api.code, { suffix: fileSuffix, ...upload.api.data })
+                        return res.data
+                    }
+                    return tokenInfo
+                })
+            }
+            upload.api.tokenInfoPromise = request(upload.api.code, { suffix: fileSuffix, ...upload.api.data })
+                .then((res) => {
+                    upload.api.tokenInfo = res.data
+                    return res.data
+                })
+                .finally(() => {
+                    upload.api.tokenInfoPromise = undefined
+                })
+            return upload.api.tokenInfoPromise
         },
     },
     beforeUpload: async (rawFile: any) => {
@@ -317,20 +313,13 @@ const upload = reactive({
             ElMessage.error(t('common.tip.notWithinFileSize'))
             return false
         }
-        if (!upload.api.isSignApi) {
-            return
-        }
-        rawFile.saveInfo = upload.createSaveInfo(rawFile)
-        if (upload.tokenInfo.type == 0) {
-            upload.data[upload.tokenInfo.path_key] = rawFile.saveInfo.fileName //这是文件的保存地址，必须唯一，否则会覆盖服务器同名文件
-        }
     },
     onPreview: (file: any) => {
         imageViewer.initialIndex = imageViewer.urlList.indexOf(file.url)
         imageViewer.visible = true
     },
     onRemove: (file: any) => {
-        if (!upload.api.isSignApi) {
+        if (attrs.action) {
             return
         }
         if (attrs.multiple) {
@@ -342,33 +331,29 @@ const upload = reactive({
         emits('change')
     },
     onSuccess: (res: any, file: any, fileList: any) => {
-        if (!upload.api.isSignApi) {
+        if (attrs.action) {
             if (res.code !== 0) {
                 ElMessage.error(t('common.tip.uploadFail') + '(' + (res.msg ?? res) + ')')
                 return
             }
             return
         }
-        if (upload.tokenInfo?.is_res) {
-            //如有回调服务器且有报错，则默认失败
-            if (res.code !== 0) {
-                ElMessage.error(t('common.tip.uploadFail') + '(' + (res.msg ?? res) + ')')
-                fileList.splice(fileList.indexOf(file), 1)
-                return
-            }
-            file.raw.saveInfo.url = res.data.url //有返回以服务器返回地址为准
+        if (res.code !== 0) {
+            ElMessage.error(t('common.tip.uploadFail') + '(' + (res.msg ?? res) + ')')
+            fileList.splice(fileList.indexOf(file), 1)
+            return
         }
         if (attrs.multiple) {
-            upload.value.push(file.raw.saveInfo.url)
+            upload.value.push(res.data.url)
         } else {
-            upload.value = file.raw.saveInfo.url
+            upload.value = res.data.url
             upload.fileList = [file]
         }
         emits('update:modelValue', upload.value)
         emits('change')
     },
     onError: (err: Error /* , file: any, fileList: any */) => ElMessage.error(t('common.tip.uploadFail') + '(' + err.message + ')'),
-    getUrl: (file: any): string => (file?.response === undefined ? file.url : file.raw.saveInfo.url),
+    getUrl: (file: any): string => file?.response?.data?.url ?? file.url,
     copyUrl: (file: any) =>
         toClipboard(upload.getUrl(file))
             .then(() => ElMessage.success(t('common.copy') + t('common.success')))
@@ -398,7 +383,7 @@ const imageViewer = reactive({
     close: () => (imageViewer.visible = false),
 })
 
-upload.initHttp() //初始化签名信息
+upload.init() //初始化
 
 /* const exposedMethods = {} as { [propName: string]: any }
 Object.keys(upload.ref).forEach(key => {
@@ -409,33 +394,38 @@ Object.keys(upload.ref).forEach(key => {
 defineExpose(exposedMethods) */
 defineExpose({
     isExistFile: computed(() => (upload.fileList.length == 0 ? false : true)),
-    submit: async (apiCode: string = '', data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true, method: string = 'post', headers: { [propName: string]: any } = {}) => {
-        if (apiCode != '') {
-            upload.api.code = apiCode
-            upload.action = getHttpBaseUrl() + upload.api.code
-        }
-        if (Object.keys(data).length > 0) {
-            upload.data = {}
-            Object.entries(data).forEach(([key, value]) => {
-                if (value === undefined || value === null) {
-                    return
-                }
-                upload.data[key] = Array.isArray(value) || value instanceof Object ? jsonEncode(value) : value //数组，对象等复杂参数直接转json发送
-            })
-        }
+    submit: async () => {
         if (upload.fileList.length == 0) {
-            await request(upload.api.code, upload.data, isSuccessTip, isErrorHandle, method, headers) //文件非必填时，直接请求
+            await request(attrs.action as string, attrs.data as { [propName: string]: any }, false, true, attrs.method as string, attrs.headers as { [propName: string]: any }) //文件非必填时，直接请求
+            return
+        }
+        if (!attrs.action || (attrs['auto-upload'] ?? attrs.autoUpload)) {
             return
         }
         return new Promise((resolve, reject) => {
             upload.httpRequest = async (option: UploadRequestOptions) => {
-                const formData = new FormData()
-                Object.entries(option.data).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => formData.append(key, v)) : formData.append(key, value)))
-                formData.append(option.filename, option.file, option.file.name)
+                const data = new FormData()
+                Object.entries(option.data).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
+                data.append(option.filename, option.file, option.file.name)
                 try {
-                    const res = await request(upload.api.code, formData, isSuccessTip, isErrorHandle, method, headers)
+                    /* // 会丢失进度条
+                    const res = await request(attrs.action as string, data, true, false, attrs.method as string, attrs.headers as { [propName: string]: any })
                     resolve(res)
-                    return res
+                    return res */
+                    const res = await axios.request({
+                        baseURL: getHttpBaseUrl(),
+                        url: attrs.action as string,
+                        method: (attrs.method ?? 'post') as string,
+                        headers: {
+                            [import.meta.env.VITE_LANGUAGE_NAME]: getLanguage(),
+                            [import.meta.env.VITE_ACCESS_TOKEN_HTTP_NAME]: getAccessToken(),
+                            ...(attrs.headers as { [propName: string]: any }),
+                        },
+                        data: data,
+                        onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                    })
+                    resolve(res.data)
+                    return res.data
                 } catch (error) {
                     reject(error)
                     throw error
@@ -448,9 +438,9 @@ defineExpose({
 </script>
 
 <template>
-    <div :id="upload.id">
+    <div>
         <el-upload
-            v-if="['text' , 'picture'].includes($attrs.listType as string)"
+            v-if="['text' , 'picture'].includes(($attrs['list-type'] ?? $attrs.listType) as string)"
             :ref="(el: any) => upload.ref = el"
             v-model:file-list="upload.fileList"
             :before-upload="upload.beforeUpload"
@@ -459,12 +449,6 @@ defineExpose({
             :on-remove="upload.onRemove"
             :on-preview="upload.onPreview"
             v-bind="$attrs"
-            :action="upload.action"
-            :headers="upload.headers"
-            :method="upload.method"
-            :data="upload.data"
-            :name="upload.name"
-            :auto-upload="upload.autoUpload"
             :http-request="upload.httpRequest"
         >
             <template #default>
@@ -491,12 +475,6 @@ defineExpose({
             :on-remove="upload.onRemove"
             :on-preview="upload.onPreview"
             v-bind="$attrs"
-            :action="upload.action"
-            :headers="upload.headers"
-            :method="upload.method"
-            :data="upload.data"
-            :name="upload.name"
-            :auto-upload="upload.autoUpload"
             :http-request="upload.httpRequest"
             list-type="picture-card"
             :drag="true"
@@ -544,7 +522,7 @@ defineExpose({
                         <template v-if="size == 'small'">
                             <span class="el-upload-list__item-actions">
                                 <span v-if="file?.response === undefined" @click="upload.download(file)"><autoicon-ep-download /></span>
-                                <span v-if="upload.api.isSignApi" @click="upload.copyUrl(file)"><autoicon-ep-document-copy /></span>
+                                <span v-if="!$attrs.action" @click="upload.copyUrl(file)"><autoicon-ep-document-copy /></span>
                             </span>
                             <el-icon v-if="!$attrs.disabled" class="el-icon--close" @click="upload.ref.handleRemove(file)"><autoicon-ep-close /></el-icon>
                         </template>
@@ -560,7 +538,7 @@ defineExpose({
                                 <span v-if="upload.showType(file) == 'image'" @click="upload.onPreview(file)"><autoicon-ep-zoom-in /></span>
                                 <!-- 刚上传的文件没必要给下载按钮 -->
                                 <span v-else-if="file?.response === undefined" @click="upload.download(file)"><autoicon-ep-download /></span>
-                                <span v-if="upload.api.isSignApi" @click="upload.copyUrl(file)"><autoicon-ep-document-copy /></span>
+                                <span v-if="!$attrs.action" @click="upload.copyUrl(file)"><autoicon-ep-document-copy /></span>
                                 <span v-if="!$attrs.disabled" @click="upload.ref.handleRemove(file)"><autoicon-ep-delete /></span>
                             </span>
                         </template>

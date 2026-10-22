@@ -14,6 +14,7 @@ type Upload interface {
 }
 
 type UploadParam struct {
+	Suffix  string `json:"suffix,omitempty" dc:"后缀"`
 	Dir     string `json:"dir,omitempty" dc:"目录"`
 	Expire  int64  `json:"expire,omitempty" dc:"过期时间戳。单位:秒"`
 	MinSize int    `json:"min_size,omitempty" dc:"限制上传的文件大小。单位:字节"`

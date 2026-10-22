@@ -80,8 +80,12 @@ func (uploadThis *Upload) Token(ctx context.Context, param model.UploadParam) (t
 		}
 		return
 	}
-	tokenInfo.Name = strconv.FormatInt(gtime.Now().UnixNano(), 36) + strings.ToLower(grand.S(6)) /* +`.png` */
-	client := s3.NewFromConfig(uploadThis.config, func(o *s3.Options) { o.UsePathStyle = true }) // 生成预签名直传地址。只能固定到key对应的位置，也就是只能传一个文件
+	point := `.`
+	if param.Suffix != `` && strings.HasPrefix(param.Suffix, `.`) {
+		point = ``
+	}
+	tokenInfo.Name = fmt.Sprintf(`%s_%s%s%s`, strconv.FormatInt(gtime.Now().UnixNano(), 36), strings.ToLower(grand.S(6)), point, param.Suffix)
+	client := s3.NewFromConfig(uploadThis.config, func(o *s3.Options) { o.UsePathStyle = true }) // 生成预签名上传地址。只能固定到key对应的位置，也就是只能传一个文件
 	res, err := s3.NewPresignClient(client).PresignPutObject(ctx, &s3.PutObjectInput{Bucket: &uploadThis.Bucket, Key: aws.String(filepath.Join(tokenInfo.Dir, tokenInfo.Name))}, s3.WithPresignExpires(time.Duration(param.Expire-gtime.Now().Unix())*time.Second))
 	filepath.Join(tokenInfo.Dir, tokenInfo.Dir)
 	if err != nil {

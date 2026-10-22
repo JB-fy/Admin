@@ -17,7 +17,7 @@ func NewUpload() *Upload {
 // 获取Token
 func (controllerThis *Upload) Token(ctx context.Context, req *api.UploadTokenReq) (res *api.UploadTokenRes, err error) {
 	res = &api.UploadTokenRes{}
-	res.TokenInfo, err = upload.NewHandler(ctx, req.Scene, 0).Token()
+	res.TokenInfo, err = upload.NewHandler(ctx, req.Scene, 0).Token(req.Suffix)
 	return
 }
 

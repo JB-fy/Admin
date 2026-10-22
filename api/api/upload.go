@@ -11,7 +11,8 @@ import (
 type UploadTokenReq struct {
 	g.Meta `path:"/token" method:"get,post" tags:"上传" sm:"获取Token"`
 	CommonHeaderReq
-	Scene string `json:"scene" v:"" dc:"上传场景"`
+	Scene  string `json:"scene" v:"" dc:"上传场景"`
+	Suffix string `json:"suffix" v:"" dc:"文件后缀。OSS预签名上传地址会固定文件名，需保留文件后缀时必填"`
 }
 
 type UploadTokenRes struct {
