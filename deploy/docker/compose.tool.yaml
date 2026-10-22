@@ -1,7 +1,8 @@
 # # 安装教程:
 #   # 上传文件
 #     docker部署文件:compose.tool.yaml
-#     nginx配置文件:nginx.conf和项目名.conf。注意IP，域名和ssl文件名需修改
+#     nginx配置文件:nginx.conf,项目名.conf,项目名.location。注意IP，域名和ssl文件名需修改
+#     ssl证书:fullchain.pem和privkey.pem
 
 #   # 服务器执行以下命令
 #     # nginx需要

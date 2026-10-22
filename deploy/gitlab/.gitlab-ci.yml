@@ -36,7 +36,7 @@ buildVuePlatform:
     # - npm config set registry=https://registry.npm.taobao.org/  # 更改镜像源
   script:
     - (cd ./view/platform && npm install && npm run build-only)
-    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "rm -rf $REMOTE_DIR/public/admin/platform && mkdir -p $REMOTE_DIR/public/admin/platform"; done  # 注意：非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
+    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "rm -rf $REMOTE_DIR/public/admin/platform && mkdir -p $REMOTE_DIR/public/admin/platform"; done  # 注意:非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
     - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do scp -r ./public/admin/platform $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/public/admin; done
 
 buildVueOrg:
@@ -62,7 +62,7 @@ buildVueOrg:
     # - npm config set registry=https://registry.npm.taobao.org/  # 更改镜像源
   script:
     - (cd ./view/org && npm install && npm run build-only)
-    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "rm -rf $REMOTE_DIR/public/admin/org && mkdir -p $REMOTE_DIR/public/admin/org"; done  # 注意：非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
+    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "rm -rf $REMOTE_DIR/public/admin/org && mkdir -p $REMOTE_DIR/public/admin/org"; done  # 注意:非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
     - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do scp -r ./public/admin/org $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/public/admin; done
 
 buildGo:
@@ -113,8 +113,8 @@ buildDocker:
     - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh-keyscan -H $REMOTE_SERVER >> ~/.ssh/known_hosts; done
     - chmod 644 ~/.ssh/known_hosts
   script:
-    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_DIR/deploy/docker && mkdir -p $REMOTE_DIR/api/manifest && mkdir -p $REMOTE_DIR/public/upload && chmod -R 777 $REMOTE_DIR"; done # 注意：非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
-    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do scp -r ./api/manifest $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/api && scp ./deploy/docker/compose.yaml $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/deploy/docker && scp -r ./deploy/ssl $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/deploy; done
+    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "mkdir -p $REMOTE_DIR/deploy/docker && mkdir -p $REMOTE_DIR/api/manifest && mkdir -p $REMOTE_DIR/public/upload && chmod -R 777 $REMOTE_DIR"; done # 注意:非root用户连接ssh，使用mkdir会报无权限，增加sudo执行则需输入密码。故必须手动执行
+    - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do scp -r ./api/manifest $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/api && scp ./deploy/docker/compose.yaml $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/deploy/docker; done # 手动续期ssl证书追加:&& scp -r ./deploy/ssl $REMOTE_USER@$REMOTE_SERVER:$REMOTE_DIR/deploy
     - for REMOTE_SERVER in $REMOTE_SERVER_ARR; do ssh $REMOTE_USER@$REMOTE_SERVER "echo -e \"SERVER_LOCAL_IP=\$(hostname -I | awk '{printf \"%s\", \$1}')\nSERVER_NETWORK_IP=\$(curl -s --max-time 3 http://ip.3322.net || curl -s --max-time 3 http://ip.qaros.com || curl -s --max-time 3 ifconfig.me || curl -s --max-time 3 https://ipinfo.io/ip || curl -s --max-time 3 https://checkip.amazonaws.com || curl -s --max-time 3 https://icanhazip.com || curl -s --max-time 3 https://api.ipify.org)\" > $REMOTE_DIR/api/.env"; done
     # - for REMOTE_SERVER in $REMOTE_SERVER_ARR_FW; do ssh $REMOTE_USER@$REMOTE_SERVER "mv $REMOTE_DIR/api/manifest/config/config.xxxx.yaml $REMOTE_DIR/api/manifest/config/config.prod.yaml"; done # 重命名配置文件
     - docker build -t $APP_NAME -f ./deploy/docker/Dockerfile . && docker save -o $APP_NAME.tar $APP_NAME
