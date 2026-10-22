@@ -1,6 +1,7 @@
 /* common.ts与functions.ts的区别：
 common.ts：基于当前框架封装的常用函数（与框架耦合）
 functions.ts：基于原生js封装的常用函数（不与框架耦合） */
+import type { AxiosRequestConfig } from 'axios'
 
 /**
  * 获取请求基础地址
@@ -41,7 +42,7 @@ try {
  * @returns
  */
 const apiList = batchImport(import.meta.glob('@/api/**/*.ts', { eager: true }), 0, 10) //放外面。这样每次调用都不要重新加载了
-export const request = async (apiCode: string, data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true, method: string = 'post', headers: { [propName: string]: any } = {}): Promise<any> => {
+export const request = async (apiCode: string, data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true, config: AxiosRequestConfig): Promise<any> => {
     const apiCodeList: string[] = apiCode.split('/')
     if (apiCodeList[0] === '') {
         apiCodeList.shift()
@@ -59,7 +60,7 @@ export const request = async (apiCode: string, data: { [propName: string]: any }
         if (typeof apiMethod === 'function') {
             res = await apiMethod(data)
         } else {
-            res = await http({ url: apiCode, method: method, headers: headers, data: data })
+            res = await http({ method: 'post', ...config, url: apiCode, data: data })
         }
         if (isSuccessTip) {
             ElMessage.success(res.msg)

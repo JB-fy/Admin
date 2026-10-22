@@ -2,13 +2,12 @@
 <!-- accept示例：image/*; video/*; audio/*; text/*; application/*; .png,.xls,.pdf,.apk,.ipa等 -->
 <!-- <my-upload v-model="saveForm.data.avatar" accept="image/*" :multiple="true" />
 
-<my-upload v-model="saveForm.data.avatar" :api="{ data: { scene: '指定上传场景' } }" accept="video/*" size="small" />
+<my-upload v-model="saveForm.data.avatar" :scene="指定上传场景" accept="video/*" size="small" />
 
 直接手动上传文件到指定接口
-    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{ code: '接口地址' }" name="接口字段名" :data="其它接口参数" />
-    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :api="{}" name="接口字段名" />
+    <my-upload :ref="(el: any) => saveForm.uploadRef = el" :action="t('config.VITE_HTTP_API_PREFIX') + '接口地址'" :data="接口参数" name="接口字段名" :auto-upload="false" />
 提交按钮执行
-    await saveForm.uploadRef.submit('接口地址(比组件地址优先级高)', 其它接口参数(比组件data优先级高), true) -->
+    await saveForm.uploadRef.submit(接口参数-比组件data优先级高, true, false) -->
 <!-------- 使用示例 结束-------->
 <script setup lang="tsx">
 import axios from 'axios'
@@ -29,13 +28,9 @@ const props = defineProps({
         //单选传字符串，多选传数组
         type: [String, Array],
     },
-    /**
-     * 接口。格式：{ code: string, data: Object }
-     *      code：非必须。接口标识。参考common/utils/common.js文件内request方法的参数说明
-     *      data：非必须。接口函数所需参数。格式：{ [propName: string]: any }
-     */
-    api: {
-        type: Object,
+    scene: {
+        // 上传场景
+        type: String,
     },
     maxSize: {
         //需要限制文件大小时使用，单位：字节。示例：100 * 1024 * 1024
@@ -272,8 +267,8 @@ const upload = reactive({
         }
     },
     api: {
-        code: props.api?.code ?? t('config.VITE_HTTP_API_PREFIX') + '/upload/token',
-        data: { ...props.api?.data },
+        code: t('config.VITE_HTTP_API_PREFIX') + '/upload/token',
+        data: { scene: props.scene },
         tokenInfo: {} as { [propName: string]: any },
         tokenInfoPromise: undefined as Promise<{ [propName: string]: any }> | undefined,
         getTokenInfo: async (fileSuffix: string = ''): Promise<{ [propName: string]: any }> => {
@@ -394,45 +389,39 @@ Object.keys(upload.ref).forEach(key => {
 defineExpose(exposedMethods) */
 defineExpose({
     isExistFile: computed(() => (upload.fileList.length == 0 ? false : true)),
-    submit: async () => {
+    submit: async (data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true) => {
         if (upload.fileList.length == 0) {
-            await request(attrs.action as string, attrs.data as { [propName: string]: any }, false, true, attrs.method as string, attrs.headers as { [propName: string]: any }) //文件非必填时，直接请求
+            await request(attrs.action as string, { ...(attrs.data as { [propName: string]: any }), ...data }, isSuccessTip, isErrorHandle, { method: (attrs.method as string) ?? 'post', headers: attrs.headers as { [propName: string]: any } }) //文件非必填时，直接请求
             return
         }
-        if (!attrs.action || (attrs['auto-upload'] ?? attrs.autoUpload)) {
+        if (!attrs.action || (attrs['auto-upload'] ?? attrs.autoUpload ?? true)) {
             return
         }
-        return new Promise((resolve, reject) => {
-            upload.httpRequest = async (option: UploadRequestOptions) => {
-                const data = new FormData()
-                Object.entries(option.data).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
-                data.append(option.filename, option.file, option.file.name)
-                try {
-                    /* // 会丢失进度条
-                    const res = await request(attrs.action as string, data, true, false, attrs.method as string, attrs.headers as { [propName: string]: any })
-                    resolve(res)
-                    return res */
-                    const res = await axios.request({
-                        baseURL: getHttpBaseUrl(),
-                        url: attrs.action as string,
-                        method: (attrs.method ?? 'post') as string,
-                        headers: {
-                            [import.meta.env.VITE_LANGUAGE_NAME]: getLanguage(),
-                            [import.meta.env.VITE_ACCESS_TOKEN_HTTP_NAME]: getAccessToken(),
-                            ...(attrs.headers as { [propName: string]: any }),
-                        },
-                        data: data,
-                        onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
-                    })
-                    resolve(res.data)
-                    return res.data
-                } catch (error) {
-                    reject(error)
-                    throw error
+        if (upload.fileList.length == 1) {
+            // 只有一个文件手动提交时，这样才能让提交按钮实现loading状态(原因:upload.ref.submit()会立即返回结果)
+            return new Promise((resolve, reject) => {
+                upload.httpRequest = async (option: UploadRequestOptions) => {
+                    const formData = new FormData()
+                    Object.entries({ ...option.data, ...data }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => formData.append(key, v)) : formData.append(key, value)))
+                    formData.append(option.filename, option.file, option.file.name)
+                    try {
+                        const res = await request(attrs.action as string, formData, isSuccessTip, isErrorHandle, {
+                            method: (attrs.method as string) ?? 'post',
+                            headers: attrs.headers as { [propName: string]: any },
+                            onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                        })
+                        resolve(res)
+                        return res
+                    } catch (error) {
+                        reject(error)
+                        throw error
+                    }
                 }
-            }
-            upload.ref.submit()
-        })
+                upload.ref.submit()
+            })
+        }
+        upload.ref.submit()
+        return
     },
 })
 </script>

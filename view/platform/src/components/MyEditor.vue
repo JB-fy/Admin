@@ -37,7 +37,7 @@ const myEditor = reactive({
                 const filename = blobInfo.filename()
                 data.key = myEditor.signInfo.dir + blobInfo.id() + '_' + randomInt(1000, 9999) + filename.slice(filename.lastIndexOf('.'))
                 data.file = blobInfo.blob()
-                request(myEditor.signInfo.upload_url, data, false, false, 'post', { 'Content-Type': 'multipart/form-data' })
+                request(myEditor.signInfo.upload_url, data, false, false, { headers: { 'Content-Type': 'multipart/form-data' } })
                     .then((res) => resolve(myEditor.signInfo?.is_res ? res.data.url : myEditor.signInfo.host + '/' + data.key))
                     .catch(() => reject(t('common.tip.uploadFail')))
             })
