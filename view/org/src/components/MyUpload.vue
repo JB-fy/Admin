@@ -10,11 +10,12 @@
     await saveForm.uploadRef.submit(接口参数-比组件data优先级高, true, false) -->
 <!-------- 使用示例 结束-------->
 <script setup lang="tsx">
-import axios from 'axios'
-import clipboard3 from 'vue-clipboard3'
 import type { UploadRequestHandler, UploadRequestOptions } from 'element-plus'
+import type { AxiosRequestConfig } from 'axios'
+import axios from 'axios'
 import { S3Client } from '@aws-sdk/client-s3'
 import { Upload } from '@aws-sdk/lib-storage'
+import clipboard3 from 'vue-clipboard3'
 
 const { toClipboard } = clipboard3()
 const { t } = useI18n()
@@ -389,13 +390,17 @@ Object.keys(upload.ref).forEach(key => {
 defineExpose(exposedMethods) */
 defineExpose({
     isExistFile: computed(() => (upload.fileList.length == 0 ? false : true)),
-    submit: async (data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true) => {
+    submit: async (apiCode: string = '', data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true, config: AxiosRequestConfig = {}) => {
         if (!attrs.action || (attrs['auto-upload'] ?? attrs.autoUpload ?? true)) {
             return
         }
         switch (upload.fileList.length) {
             case 0: //文件非必填时，直接请求
-                await request(attrs.action as string, { ...(attrs.data as { [propName: string]: any }), ...data }, isSuccessTip, isErrorHandle, { method: (attrs.method as string) ?? 'post', headers: attrs.headers as { [propName: string]: any } }) //文件非必填时，直接请求
+                await request(apiCode ? apiCode : (attrs.action as string), { ...(attrs.data as { [propName: string]: any }), ...data }, isSuccessTip, isErrorHandle, {
+                    method: (attrs.method as string) ?? 'post',
+                    headers: attrs.headers as { [propName: string]: any },
+                    ...config,
+                }) //文件非必填时，直接请求
                 return
             case 1: // 只有一个文件手动提交时，这样才能让提交按钮实现loading状态(原因:upload.ref.submit()会立即返回结果)
                 return new Promise((resolve, reject) => {
@@ -404,10 +409,11 @@ defineExpose({
                         Object.entries({ ...option.data, ...data }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => formData.append(key, v)) : formData.append(key, value)))
                         formData.append(option.filename, option.file, option.file.name)
                         try {
-                            const res = await request(attrs.action as string, formData, isSuccessTip, isErrorHandle, {
+                            const res = await request(apiCode ? apiCode : (attrs.action as string), formData, isSuccessTip, isErrorHandle, {
                                 method: (attrs.method as string) ?? 'post',
                                 headers: attrs.headers as { [propName: string]: any },
                                 onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                                ...config,
                             })
                             resolve(res)
                             return res
