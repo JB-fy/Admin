@@ -390,38 +390,38 @@ defineExpose(exposedMethods) */
 defineExpose({
     isExistFile: computed(() => (upload.fileList.length == 0 ? false : true)),
     submit: async (data: { [propName: string]: any } = {}, isSuccessTip: boolean = false, isErrorHandle: boolean = true) => {
-        if (upload.fileList.length == 0) {
-            await request(attrs.action as string, { ...(attrs.data as { [propName: string]: any }), ...data }, isSuccessTip, isErrorHandle, { method: (attrs.method as string) ?? 'post', headers: attrs.headers as { [propName: string]: any } }) //文件非必填时，直接请求
-            return
-        }
         if (!attrs.action || (attrs['auto-upload'] ?? attrs.autoUpload ?? true)) {
             return
         }
-        if (upload.fileList.length == 1) {
-            // 只有一个文件手动提交时，这样才能让提交按钮实现loading状态(原因:upload.ref.submit()会立即返回结果)
-            return new Promise((resolve, reject) => {
-                upload.httpRequest = async (option: UploadRequestOptions) => {
-                    const formData = new FormData()
-                    Object.entries({ ...option.data, ...data }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => formData.append(key, v)) : formData.append(key, value)))
-                    formData.append(option.filename, option.file, option.file.name)
-                    try {
-                        const res = await request(attrs.action as string, formData, isSuccessTip, isErrorHandle, {
-                            method: (attrs.method as string) ?? 'post',
-                            headers: attrs.headers as { [propName: string]: any },
-                            onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
-                        })
-                        resolve(res)
-                        return res
-                    } catch (error) {
-                        reject(error)
-                        throw error
+        switch (upload.fileList.length) {
+            case 0: //文件非必填时，直接请求
+                await request(attrs.action as string, { ...(attrs.data as { [propName: string]: any }), ...data }, isSuccessTip, isErrorHandle, { method: (attrs.method as string) ?? 'post', headers: attrs.headers as { [propName: string]: any } }) //文件非必填时，直接请求
+                return
+            case 1: // 只有一个文件手动提交时，这样才能让提交按钮实现loading状态(原因:upload.ref.submit()会立即返回结果)
+                return new Promise((resolve, reject) => {
+                    upload.httpRequest = async (option: UploadRequestOptions) => {
+                        const formData = new FormData()
+                        Object.entries({ ...option.data, ...data }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => formData.append(key, v)) : formData.append(key, value)))
+                        formData.append(option.filename, option.file, option.file.name)
+                        try {
+                            const res = await request(attrs.action as string, formData, isSuccessTip, isErrorHandle, {
+                                method: (attrs.method as string) ?? 'post',
+                                headers: attrs.headers as { [propName: string]: any },
+                                onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                            })
+                            resolve(res)
+                            return res
+                        } catch (error) {
+                            reject(error)
+                            throw error
+                        }
                     }
-                }
+                    upload.ref.submit()
+                })
+            default:
                 upload.ref.submit()
-            })
+                return
         }
-        upload.ref.submit()
-        return
     },
 })
 </script>
