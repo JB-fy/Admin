@@ -21,6 +21,10 @@ services:
     container_name: admin
     restart: unless-stopped
     network_mode: host
+    # cpus: 4
+    mem_limit: 4g
+    # mem_reservation: 3g
+    # memswap_limit: 4g
     env_file: /server/app/admin/api/.env
     volumes:
       - /etc/localtime:/etc/localtime:ro
