@@ -23,9 +23,9 @@ func initGenv(ctx context.Context) {
 		genv.Set(consts.ENV_SERVER_LOCAL_IP, serverLocalIp) //设置服务器内网ip
 	}
 
-	/* daoPlatform.Server.CtxDaoModel(ctx).Data(g.Map{
-		daoPlatform.Server.Columns().NetworkIp: serverNetworkIp,
-		daoPlatform.Server.Columns().LocalIp:   serverLocalIp,
-	}).OnConflict(daoPlatform.Server.Columns().NetworkIp).Save() */
+	/* daoServer.Server.CtxDaoModel(ctx).Data(g.Map{
+		daoServer.Server.Columns().NetworkIp: serverNetworkIp,
+		daoServer.Server.Columns().LocalIp:   serverLocalIp,
+	}).OnConflict(daoServer.Server.Columns().NetworkIp).Save() */
 	/**--------记录当前服务器IP 结束--------**/
 }
