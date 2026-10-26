@@ -307,9 +307,9 @@ func (controllerThis *Login) OneClick(ctx context.Context, req *api.LoginOneClic
 func (controllerThis *Login) register(ctx context.Context, sceneId string, adminType uint8, data map[string]any) (adminId int64, err error) {
 	switch sceneId {
 	case consts.SCENE_ID_PLATFORM:
+		data[daoAdmin.Admin.Columns().IsSuper] = 0 //不允许注册超级管理员
 		switch adminType {
 		case 0: //默认
-			data[daoAdmin.Admin.Columns().IsSuper] = 0                                                                          //不允许注册超级管理员
 			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_platform_def`).Uints() //默认角色
 		default:
 			err = utils.NewErrorCode(ctx, 39999995, ``)
@@ -317,9 +317,9 @@ func (controllerThis *Login) register(ctx context.Context, sceneId string, admin
 		}
 		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
 	case consts.SCENE_ID_APP:
+		data[daoAdmin.Admin.Columns().IsSuper] = 1 //只允许注册超级管理员
 		switch adminType {
 		case 0: //默认
-			data[daoAdmin.Admin.Columns().IsSuper] = 1 //只允许注册超级管理员
 			// data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_app_def`).Uints() //默认角色
 		default:
 			err = utils.NewErrorCode(ctx, 39999995, ``)
@@ -327,9 +327,9 @@ func (controllerThis *Login) register(ctx context.Context, sceneId string, admin
 		}
 		adminId, err = daoAdmin.Admin.CtxDaoModel(ctx).HookInsert(data).InsertAndGetId()
 	case consts.SCENE_ID_ORG:
+		data[daoAdmin.Admin.Columns().IsSuper] = 1 //只允许注册超级管理员
 		switch adminType {
 		case 0: //默认
-			data[daoAdmin.Admin.Columns().IsSuper] = 1                                                                     //只允许注册超级管理员
 			data[`role_id_arr`] = daoConfig.Config.Get(ctx, consts.SCENE_ID_PLATFORM, 0, `role_id_arr_of_org_def`).Uints() //默认角色
 		default:
 			err = utils.NewErrorCode(ctx, 39999995, ``)
