@@ -2,7 +2,7 @@ package initialize
 
 import (
 	"api/internal/consts"
-	// daoPlatform "api/internal/dao/platform"
+	// daoServer "api/internal/dao/server"
 	"api/internal/utils"
 	"context"
 	"os"
