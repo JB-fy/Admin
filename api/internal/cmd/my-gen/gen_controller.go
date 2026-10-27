@@ -541,7 +541,7 @@ func getControllerExtendMiddleMany(tplEM handleExtendMiddle) (controller myGenCo
 		}
 	} else {
 		controller.update = append(controller.update, `if len(req.`+gstr.CaseCamel(tplEM.FieldVar)+`) == 0 && req.`+gstr.CaseCamel(tplEM.FieldVar)+` != nil {
-		data[`+"`"+tplEM.FieldVar+"`"+`] = g.List{}
+		data[`+"`"+tplEM.FieldVar+"`"+`] = []map[string]any{}
 	}`)
 	}
 	return
