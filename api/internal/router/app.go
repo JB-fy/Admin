@@ -37,10 +37,6 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 		group.Group(``, func(group *ghttp.RouterGroup) {
 			group.Middleware(middleware.SceneLoginOfAdmin(true, `AppToken`))
 
-			group.Group(`/profile`, func(group *ghttp.RouterGroup) {
-				group.Bind(controller.NewProfile())
-			})
-
 			group.Group(`/upload`, func(group *ghttp.RouterGroup) {
 				group.Bind(controller.NewUpload().Token)
 			})
@@ -52,6 +48,10 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 					controllerThis.Create,
 					controllerThis.Pay,
 				)
+			})
+
+			group.Group(`/profile`, func(group *ghttp.RouterGroup) {
+				group.Bind(controller.NewProfile())
 			})
 
 			/*--------后端路由自动代码生成锚点（不允许修改和删除，否则将不能自动生成路由）--------*/
