@@ -1,9 +1,12 @@
 <!-------- 使用示例 开始-------->
 <!-- <my-editor v-model="saveForm.data.content" />
 
-<my-editor v-model="saveForm.data.content" :api="{ param: { type: 'common' } }" :init="{width: '375px'}" :disabled="true" /> -->
+<my-editor v-model="saveForm.data.content" :scene="指定上传场景" :init="{width: '375px'}" :disabled="true" /> -->
 <!-------- 使用示例 结束-------->
 <script setup lang="tsx">
+import axios from 'axios'
+import { S3Client } from '@aws-sdk/client-s3'
+import { Upload } from '@aws-sdk/lib-storage'
 import editor from '@tinymce/tinymce-vue'
 
 const { t } = useI18n()
@@ -11,18 +14,13 @@ const languageStore = useLanguageStore()
 defineOptions({ inheritAttrs: false })
 const model = defineModel()
 const props = defineProps({
-    /**
-     * 接口。格式：{ code: string, param: Object }
-     *      code：非必须。接口标识。参考common/utils/common.js文件内request方法的参数说明
-     *      param：非必须。接口函数所需参数。格式：{ [propName: string]: any }
-     */
-    api: {
-        type: Object,
+    scene: {
+        // 上传场景
+        type: String,
     },
 })
 
 const myEditor = reactive({
-    id: ('my_editor_' + new Date().getTime() + '_' + randomInt(1000, 9999)) as string, //用于判断组件是否已经销毁，防止倒计时重复执行
     init: {
         width: '100%',
         // height: 'auto',
@@ -32,14 +30,63 @@ const myEditor = reactive({
         toolbar: 'undo redo | styles formatselect | bold italic | alignleft aligncenter alignright outdent indent bullist numlist | image fullscreen help',
         branding: false, // 右下角Tiny技术支持信息是否显示
         images_upload_handler: (blobInfo: any) => {
-            return new Promise((resolve, reject) => {
-                let data: { [propName: string]: any } = { ...myEditor.signInfo.upload_data }
-                const filename = blobInfo.filename()
-                data.key = myEditor.signInfo.dir + blobInfo.id() + '_' + randomInt(1000, 9999) + filename.slice(filename.lastIndexOf('.'))
-                data.file = blobInfo.blob()
-                request(myEditor.signInfo.upload_url, data, false, false, { headers: { 'Content-Type': 'multipart/form-data' } })
-                    .then((res) => resolve(myEditor.signInfo?.is_res ? res.data.url : myEditor.signInfo.host + '/' + data.key))
-                    .catch(() => reject(t('common.tip.uploadFail')))
+            return new Promise(async (resolve, reject) => {
+                let fileSuffix = blobInfo.filename().slice(blobInfo.filename().lastIndexOf('.'))
+                const tokenInfo = await myEditor.api.getTokenInfo(fileSuffix)
+                // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
+                let fileName = tokenInfo.name
+                if (!fileName) {
+                    fileName = blobInfo.id().toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
+                    /* //https才能调用
+                    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                        fileName = crypto.randomUUID() + fileSuffix
+                    } */
+                }
+                fileName = tokenInfo.dir + fileName
+                let resData: { [propName: string]: any } = {}
+                switch (tokenInfo?.type) {
+                    case 10:
+                        const uploader = new Upload({
+                            client: new S3Client({
+                                endpoint: tokenInfo.sts.endpoint,
+                                region: tokenInfo.sts.region,
+                                credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
+                                forcePathStyle: true,
+                            }),
+                            params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: blobInfo.blob() },
+                        })
+                        // uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
+                        const result = await uploader.done()
+                        resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
+                        break
+                    default:
+                        let data: any = blobInfo.blob()
+                        if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
+                            data = new FormData()
+                            if (tokenInfo.http?.path_key) {
+                                data.append(tokenInfo.http?.path_key, fileName)
+                            }
+                            Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
+                            data.append(tokenInfo.http?.file_key ?? 'file', blobInfo.blob(), blobInfo.filename())
+                        }
+                        const res = await axios.request({
+                            url: tokenInfo.http.url,
+                            method: tokenInfo.http.method,
+                            headers: tokenInfo.http.headers,
+                            data: data,
+                            // onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                        })
+                        if (tokenInfo.http?.is_notify) {
+                            resData = res.data
+                        } else {
+                            resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
+                        }
+                }
+                if (resData.code === 0) {
+                    resolve(resData.data.url)
+                } else {
+                    reject(t('common.tip.uploadFail'))
+                }
             })
         },
         /* file_picker_callback: (callback: any, value: any, meta: any) => {
@@ -48,49 +95,45 @@ const myEditor = reactive({
             console.log(meta)
         } */
     },
-    signInfo: {} as { [propName: string]: any }, //缓存的签名信息。示例：{ upload_url: "https://xxxxx.com/upload", upload_data: {...}, host: "https://xxxxx.com", dir: "common/20221231/", expire: 1672471578, is_res: 1 }
-    initSignInfo: async () => {
-        const signInfo = await myEditor.api.getSignInfo()
-        if (signInfo && Object.keys(signInfo).length) {
-            myEditor.signInfo = { ...signInfo }
-
-            //授权失效前，重新获取授权, 提前bufferTime更新，防止使用时失效
-            let bufferTime = 10 * 1000 //缓冲时间
-            let timeout = myEditor.signInfo.expire * 1000 - new Date().getTime() - bufferTime
-            setTimeout(() => {
-                //组件销毁后，倒计时还会继续执行。如果用户点击新增|编辑|复制等按钮多次，将会创建多个倒计时
-                //myEditor.initSignInfo()
-                //判断元素是否还存在，防止组件销毁后，倒计时却还在重复执行
-                document.getElementById(myEditor.id) && myEditor.initSignInfo()
-            }, timeout)
-        }
-    },
+    tokenInfo: {} as { [propName: string]: any }, //缓存的token信息。示例：{ host: "https://xxxxx.com", dir: "common/20221231/", expire: 1672471578, type: 0, http: {...}, sts: {...} }
     api: {
-        loading: false,
-        code: props.api?.code ?? t('config.VITE_HTTP_API_PREFIX') + '/upload/sign',
-        param: { ...props.api?.param },
-        getSignInfo: async () => {
-            if (myEditor.api.loading) {
-                return
+        code: t('config.VITE_HTTP_API_PREFIX') + '/upload/token',
+        data: { scene: props.scene },
+        tokenInfo: {} as { [propName: string]: any },
+        tokenInfoPromise: undefined as Promise<{ [propName: string]: any }> | undefined,
+        getTokenInfo: async (fileSuffix: string = ''): Promise<{ [propName: string]: any }> => {
+            if (myEditor.api.tokenInfo.name) {
+                const res = await request(myEditor.api.code, { suffix: fileSuffix, ...myEditor.api.data })
+                return res.data
             }
-            myEditor.api.loading = true
-            let signInfo = {}
-            try {
-                const res = await request(myEditor.api.code, myEditor.api.param)
-                signInfo = res.data
-            } finally {
-                myEditor.api.loading = false
+            if (myEditor.api.tokenInfo && Object.keys(myEditor.api.tokenInfo).length && myEditor.api.tokenInfo.expire * 1000 - new Date().getTime() - 10 * 1000 > 0) {
+                return myEditor.api.tokenInfo
             }
-            return signInfo
+            if (myEditor.api.tokenInfoPromise) {
+                return myEditor.api.tokenInfoPromise.then(async (tokenInfo) => {
+                    if (tokenInfo.name) {
+                        const res = await request(myEditor.api.code, { suffix: fileSuffix, ...myEditor.api.data })
+                        return res.data
+                    }
+                    return tokenInfo
+                })
+            }
+            myEditor.api.tokenInfoPromise = request(myEditor.api.code, { suffix: fileSuffix, ...myEditor.api.data })
+                .then((res) => {
+                    myEditor.api.tokenInfo = res.data
+                    return res.data
+                })
+                .finally(() => {
+                    myEditor.api.tokenInfoPromise = undefined
+                })
+            return myEditor.api.tokenInfoPromise
         },
     },
 })
-
-myEditor.initSignInfo() //初始化签名信息
 </script>
 
 <template>
-    <editor :id="myEditor.id" v-model="model" v-bind="$attrs" :init="{ ...myEditor.init, ...($attrs.init ?? {}) }" />
+    <editor v-model="model" v-bind="$attrs" :init="{ ...myEditor.init, ...($attrs.init ?? {}) }" />
 </template>
 
 <!-- <style scoped> -->
