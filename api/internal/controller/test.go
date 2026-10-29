@@ -135,9 +135,9 @@ func (c *Test) Test(ctx context.Context, req *api.TestReq) (res *api.TestRes, er
 	// g.RequestFromCtx(ctx).GetClientIp() // xxx.xxx.xxx.xxx。常用于WEB编程，如HTTP
 	// g.RequestFromCtx(ctx).GetRemoteIp() // xxx.xxx.xxx.xxx。常用于网络编程，如TCP或UDP
 
-	// g.RequestFromCtx(ctx).GetUrl()         // http://jb.admin.com:20080/testMeta?a=1&b=2
+	// g.RequestFromCtx(ctx).GetUrl()         // http://jb.admin.com:40080/testMeta?a=1&b=2
 	// g.RequestFromCtx(ctx).GetHost()        // jb.admin.com
-	// g.RequestFromCtx(ctx).Host             // jb.admin.com:20080
+	// g.RequestFromCtx(ctx).Host             // jb.admin.com:40080
 	// g.RequestFromCtx(ctx).RequestURI       // /testMeta?a=1&b=2
 	// g.RequestFromCtx(ctx).URL.String()     // /testMeta?a=1&b=2
 	// g.RequestFromCtx(ctx).URL              // /testMeta?a=1&b=2
