@@ -46,6 +46,9 @@ func NewHttpClient(ctx context.Context, configOpt ...HttpClientConfig) (obj *Htt
 	if !ok {
 		objTmp, _, _ = httpClientSfg.Do(key, func() (obj any, err error) {
 			client := g.Client()
+			if transport, ok := client.Client.Transport.(*http.Transport); ok {
+				transport.ResponseHeaderTimeout = 0 //g.Client()默认设置30秒，如果config.Timeout大于30秒基本等于无效
+			}
 			client.SetTimeout(config.Timeout)
 			client.SetHeaderMap(config.Header)
 			client.SetProxy(config.ProxyUrl)
