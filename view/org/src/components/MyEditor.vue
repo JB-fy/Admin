@@ -31,61 +31,65 @@ const myEditor = reactive({
         branding: false, // 右下角Tiny技术支持信息是否显示
         images_upload_handler: (blobInfo: any) => {
             return new Promise(async (resolve, reject) => {
-                let fileSuffix = blobInfo.filename().slice(blobInfo.filename().lastIndexOf('.'))
-                const tokenInfo = await myEditor.api.getTokenInfo(fileSuffix)
-                // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
-                let fileName = tokenInfo.name
-                if (!fileName) {
-                    fileName = blobInfo.id().toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
-                    /* //https才能调用
-                    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-                        fileName = crypto.randomUUID() + fileSuffix
-                    } */
-                }
-                fileName = tokenInfo.dir + fileName
-                let resData: { [propName: string]: any } = {}
-                switch (tokenInfo?.type) {
-                    case 10:
-                        const uploader = new Upload({
-                            client: new S3Client({
-                                endpoint: tokenInfo.sts.endpoint,
-                                region: tokenInfo.sts.region,
-                                credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
-                                forcePathStyle: true,
-                            }),
-                            params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: blobInfo.blob() },
-                        })
-                        // uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
-                        const result = await uploader.done()
-                        resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
-                        break
-                    default:
-                        let data: any = blobInfo.blob()
-                        if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
-                            data = new FormData()
-                            if (tokenInfo.http?.path_key) {
-                                data.append(tokenInfo.http?.path_key, fileName)
+                try {
+                    let fileSuffix = blobInfo.filename().slice(blobInfo.filename().lastIndexOf('.'))
+                    const tokenInfo = await myEditor.api.getTokenInfo(fileSuffix)
+                    // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
+                    let fileName = tokenInfo.name
+                    if (!fileName) {
+                        fileName = blobInfo.id().toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
+                        /* //https才能调用
+                        if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+                            fileName = crypto.randomUUID() + fileSuffix
+                        } */
+                    }
+                    fileName = tokenInfo.dir + fileName
+                    let resData: { [propName: string]: any } = {}
+                    switch (tokenInfo?.type) {
+                        case 10:
+                            const uploader = new Upload({
+                                client: new S3Client({
+                                    endpoint: tokenInfo.sts.endpoint,
+                                    region: tokenInfo.sts.region,
+                                    credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
+                                    forcePathStyle: true,
+                                }),
+                                params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: blobInfo.blob() },
+                            })
+                            // uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
+                            const result = await uploader.done()
+                            resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
+                            break
+                        default:
+                            let data: any = blobInfo.blob()
+                            if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
+                                data = new FormData()
+                                if (tokenInfo.http?.path_key) {
+                                    data.append(tokenInfo.http?.path_key, fileName)
+                                }
+                                Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
+                                data.append(tokenInfo.http?.file_key ?? 'file', blobInfo.blob(), blobInfo.filename())
                             }
-                            Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
-                            data.append(tokenInfo.http?.file_key ?? 'file', blobInfo.blob(), blobInfo.filename())
-                        }
-                        const res = await axios.request({
-                            url: tokenInfo.http.url,
-                            method: tokenInfo.http.method,
-                            headers: tokenInfo.http.headers,
-                            data: data,
-                            // onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
-                        })
-                        if (tokenInfo.http?.is_notify) {
-                            resData = res.data
-                        } else {
-                            resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
-                        }
-                }
-                if (resData.code === 0) {
+                            const res = await axios.request({
+                                url: tokenInfo.http.url,
+                                method: tokenInfo.http.method,
+                                headers: tokenInfo.http.headers,
+                                data: data,
+                                // onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                            })
+                            if (tokenInfo.http?.is_notify) {
+                                resData = res.data
+                            } else {
+                                resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
+                            }
+                    }
+                    if (resData.code !== 0) {
+                        reject(resData.msg ?? t('common.tip.uploadFail'))
+                        return
+                    }
                     resolve(resData.data.url)
-                } else {
-                    reject(t('common.tip.uploadFail'))
+                } catch (error) {
+                    reject(error)
                 }
             })
         },

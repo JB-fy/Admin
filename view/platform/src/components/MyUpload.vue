@@ -206,67 +206,63 @@ const upload = reactive({
         return classStr
     }),
     tokenInfo: {} as { [propName: string]: any }, //缓存的token信息。示例：{ host: "https://xxxxx.com", dir: "common/20221231/", expire: 1672471578, type: 0, http: {...}, sts: {...} }
-    httpRequest: (attrs['http-request'] ?? attrs.httpRequest) as UploadRequestHandler | undefined,
-    init: async () => {
-        if (attrs.action) {
-            return
-        }
-        upload.httpRequest = async (option: UploadRequestOptions) => {
-            let fileSuffix = option.file.name.slice(option.file.name.lastIndexOf('.'))
-            const tokenInfo = await upload.api.getTokenInfo(fileSuffix)
-            // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
-            let fileName = tokenInfo.name
-            if (!fileName) {
-                fileName = option.file.uid.toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
-                /* //https才能调用
+    httpRequest: (attrs.action
+        ? (attrs['http-request'] ?? attrs.httpRequest)
+        : async (option: UploadRequestOptions) => {
+              let fileSuffix = option.file.name.slice(option.file.name.lastIndexOf('.'))
+              const tokenInfo = await upload.api.getTokenInfo(fileSuffix)
+              // await new Promise((resolve) => setTimeout(resolve, randomInt(0, 3000)))
+              let fileName = tokenInfo.name
+              if (!fileName) {
+                  fileName = option.file.uid.toString(36) + '_' + randomInt(10000000, 99999999).toString(36) + fileSuffix
+                  /* //https才能调用
                 if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
                     fileName = crypto.randomUUID() + fileSuffix
                 } */
-            }
-            fileName = tokenInfo.dir + fileName
-            let resData: { [propName: string]: any } = {}
-            switch (tokenInfo?.type) {
-                case 10:
-                    const uploader = new Upload({
-                        client: new S3Client({
-                            endpoint: tokenInfo.sts.endpoint,
-                            region: tokenInfo.sts.region,
-                            credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
-                            forcePathStyle: true,
-                        }),
-                        params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: option.file },
-                    })
-                    uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
-                    const result = await uploader.done()
-                    resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
-                    break
-                default:
-                    let data: any = option.file
-                    if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
-                        data = new FormData()
-                        if (tokenInfo.http?.path_key) {
-                            data.append(tokenInfo.http?.path_key, fileName)
-                        }
-                        Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
-                        data.append(tokenInfo.http?.file_key ?? 'file', option.file, option.file.name)
-                    }
-                    const res = await axios.request({
-                        url: tokenInfo.http.url,
-                        method: tokenInfo.http.method,
-                        headers: tokenInfo.http.headers,
-                        data: data,
-                        onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
-                    })
-                    if (tokenInfo.http?.is_notify) {
-                        resData = res.data
-                    } else {
-                        resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
-                    }
-            }
-            option.onSuccess(resData)
-            return resData
-        }
-    },
+              }
+              fileName = tokenInfo.dir + fileName
+              let resData: { [propName: string]: any } = {}
+              switch (tokenInfo?.type) {
+                  case 10:
+                      const uploader = new Upload({
+                          client: new S3Client({
+                              endpoint: tokenInfo.sts.endpoint,
+                              region: tokenInfo.sts.region,
+                              credentials: { accessKeyId: tokenInfo.sts.access_id, secretAccessKey: tokenInfo.sts.access_secret, sessionToken: tokenInfo.sts.access_token },
+                              forcePathStyle: true,
+                          }),
+                          params: { Bucket: tokenInfo.sts.bucket, Key: fileName, Body: option.file },
+                      })
+                      uploader.on('httpUploadProgress', (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any))
+                      const result = await uploader.done()
+                      resData = { code: 0, msg: t('common.success'), data: { url: result.Location } }
+                      break
+                  default:
+                      let data: any = option.file
+                      if (tokenInfo.http?.path_key || (tokenInfo.http?.data && Object.keys(tokenInfo.http?.data).length)) {
+                          data = new FormData()
+                          if (tokenInfo.http?.path_key) {
+                              data.append(tokenInfo.http?.path_key, fileName)
+                          }
+                          Object.entries(tokenInfo.http.data as { [propName: string]: any }).forEach(([key, value]) => (Array.isArray(value) ? value.forEach((v) => data.append(key, v)) : data.append(key, value)))
+                          data.append(tokenInfo.http?.file_key ?? 'file', option.file, option.file.name)
+                      }
+                      const res = await axios.request({
+                          url: tokenInfo.http.url,
+                          method: tokenInfo.http.method,
+                          headers: tokenInfo.http.headers,
+                          data: data,
+                          onUploadProgress: (p: any) => option.onProgress({ percent: Math.round((p.loaded / p.total) * 100) } as any),
+                      })
+                      if (tokenInfo.http?.is_notify) {
+                          resData = res.data
+                      } else {
+                          resData = { code: 0, msg: t('common.success'), data: { url: tokenInfo.host + '/' + fileName } }
+                      }
+              }
+              option.onSuccess(resData)
+              return resData
+          }) as UploadRequestHandler | undefined,
     api: {
         code: t('config.VITE_HTTP_API_PREFIX') + '/upload/token',
         data: { scene: props.scene },
@@ -327,16 +323,12 @@ const upload = reactive({
         emits('change')
     },
     onSuccess: (res: any, file: any, fileList: any) => {
-        if (attrs.action) {
-            if (res.code !== 0) {
-                ElMessage.error(t('common.tip.uploadFail') + '(' + (res.msg ?? res) + ')')
-                return
-            }
+        if (res.code !== 0) {
+            ElMessage.error(res.msg ?? t('common.tip.uploadFail') + res)
+            attrs.action || fileList.splice(fileList.indexOf(file), 1)
             return
         }
-        if (res.code !== 0) {
-            ElMessage.error(t('common.tip.uploadFail') + '(' + (res.msg ?? res) + ')')
-            fileList.splice(fileList.indexOf(file), 1)
+        if (attrs.action) {
             return
         }
         if (attrs.multiple) {
@@ -348,7 +340,7 @@ const upload = reactive({
         emits('update:modelValue', upload.value)
         emits('change')
     },
-    onError: (err: Error /* , file: any, fileList: any */) => ElMessage.error(t('common.tip.uploadFail') + '(' + err.message + ')'),
+    onError: (err: Error /* , file: any, fileList: any */) => ElMessage.error(err.message ?? t('common.tip.uploadFail')),
     getUrl: (file: any): string => file?.response?.data?.url ?? file.url,
     copyUrl: (file: any) =>
         toClipboard(upload.getUrl(file))
@@ -378,8 +370,6 @@ const imageViewer = reactive({
     visible: false,
     close: () => (imageViewer.visible = false),
 })
-
-upload.init() //初始化
 
 /* const exposedMethods = {} as { [propName: string]: any }
 Object.keys(upload.ref).forEach(key => {
