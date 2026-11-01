@@ -73,14 +73,16 @@ func InitSession(ctx context.Context, config *model.Config) (session *gocql.Sess
 	replType := `SimpleStrategy`
 	replDcFormat := `'%s': %d`
 	replDcList := []string{fmt.Sprintf(replDcFormat, `replication_factor`, config.DcList[0].ReplNum)}
+	tablets := ` AND tablets = {'enabled': false}`
 	if len(config.DcList) > 1 || config.DcList[0].DcName != `` {
 		replType = `NetworkTopologyStrategy`
 		replDcList = []string{}
 		for _, v := range config.DcList {
 			replDcList = append(replDcList, fmt.Sprintf(replDcFormat, v.DcName, v.ReplNum))
 		}
+		tablets = ``
 	}
-	err = sessionTmp.Query(fmt.Sprintf(`CREATE KEYSPACE IF NOT EXISTS %s WITH REPLICATION = {'class': '%s', %s}`, config.Keyspace, replType, strings.Join(replDcList, `, `))).Exec()
+	err = sessionTmp.Query(fmt.Sprintf(`CREATE KEYSPACE IF NOT EXISTS %s WITH REPLICATION = {'class': '%s', %s}%s`, config.Keyspace, replType, strings.Join(replDcList, `, `), tablets)).Exec()
 	if err != nil {
 		return
 	}
