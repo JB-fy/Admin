@@ -24,6 +24,7 @@ VMware设置
     "max-file": "5"
   },
   "registry-mirrors": [
+    "https://docker.1ms.run",
     "https://docker.m.daocloud.io",
     "https://docker.1panel.live",
     "https://hub.rat.dev"
