@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"mime/multipart"
+	"net"
 	"net/http"
 	"net/url"
 	"sync"
@@ -25,9 +26,10 @@ type HttpClient struct {
 type HttpClientConfig struct {
 	Timeout        time.Duration         `json:"timeout,omitempty"`
 	Header         map[string]string     `json:"header,omitempty"` //注意：包含状态类字段（如不同用户Token）时，会导致大量客户端占用内存，建议设置一个HandlerFunc方法统一处理
-	HandlerFuncArr []gclient.HandlerFunc `json:"-"`
-	HandlerCode    string                `json:"handler_code,omitempty"` //设置HandlerFuncArr对应的标识
 	ProxyUrl       string                `json:"proxy_url,omitempty"`
+	ClientCode     string                `json:"client_code,omitempty"` //客户端标识。当HandlerFuncArr和Transport有值时必须设置，用于区分不同客户端
+	HandlerFuncArr []gclient.HandlerFunc `json:"-"`
+	Transport      http.RoundTripper     `json:"-"`
 	IsFileUpload   bool                  `json:"is_file_upload,omitempty"`
 }
 
@@ -46,8 +48,15 @@ func NewHttpClient(ctx context.Context, configOpt ...HttpClientConfig) (obj *Htt
 	if !ok {
 		objTmp, _, _ = httpClientSfg.Do(key, func() (obj any, err error) {
 			client := g.Client()
-			if transport, ok := client.Client.Transport.(*http.Transport); ok {
-				transport.ResponseHeaderTimeout = 0 //g.Client()默认设置30秒，如果config.Timeout大于30秒基本等于无效
+			if config.Transport != nil {
+				client.Client.Transport = config.Transport
+			} else if transport, ok := client.Client.Transport.(*http.Transport); ok {
+				if config.Timeout == 0 || config.Timeout > transport.ResponseHeaderTimeout { //g.Client()默认设置30秒，如果config.Timeout大于30秒基本等于无效
+					transport.ResponseHeaderTimeout = 0
+				}
+				transport.DialContext = (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext //TCP连接超时默认30秒，建议改成10秒甚至更低
+				// transport.TLSHandshakeTimeout = 10 * time.Second
+				// transport.DisableKeepAlives = false
 			}
 			client.SetTimeout(config.Timeout)
 			client.SetHeaderMap(config.Header)

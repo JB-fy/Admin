@@ -45,7 +45,7 @@ func NewPush(ctx context.Context, config map[string]any) model.Push {
 			`Content-Type`: `application/json`,
 			`AccessId`:     obj.AccessID,
 		},
-		HandlerCode: `pushTxClient`,
+		ClientCode: `pushTxClient`,
 		HandlerFuncArr: []gclient.HandlerFunc{
 			func(c *gclient.Client, r *http.Request) (resp *gclient.Response, err error) {
 				timeStamp := gtime.Now().Unix()
