@@ -87,29 +87,32 @@ func ImgResizeFill(img image.Image, widthOfMin, heightOfMin, widthOfMax, heightO
 		}
 	}
 	imgObj = img
+	widthOfCanvas := widthOfRaw
+	heightOfCanvas := heightOfRaw
 	if scale != 1.0 {
 		isHandle = true
 		widthOfNew := int(math.Round(float64(widthOfRaw) * scale))
 		heightOfNew := int(math.Round(float64(heightOfRaw) * scale))
 		imgObj = imaging.Resize(imgObj, widthOfNew, heightOfNew, filter)
-		isPaste := false
-		widthOfCanvas := widthOfNew
-		heightOfCanvas := heightOfNew
-		if widthOfMin > 0 && widthOfCanvas < widthOfMin {
-			widthOfCanvas = widthOfMin
-			isPaste = true
-		}
-		if heightOfMin > 0 && heightOfCanvas < heightOfMin {
-			heightOfCanvas = heightOfMin
-			isPaste = true
-		}
-		if isPaste {
-			switch crop {
-			case 0: //边缘填充
-				imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
-			case 10: //居中裁剪
-				imgObj = imaging.Fill(imgObj, widthOfCanvas, heightOfCanvas, imaging.Center, imaging.NearestNeighbor)
-			}
+		widthOfCanvas = widthOfNew
+		heightOfCanvas = heightOfNew
+	}
+	isPaste := false
+	if widthOfMin > 0 && widthOfCanvas < widthOfMin {
+		widthOfCanvas = widthOfMin
+		isPaste = true
+	}
+	if heightOfMin > 0 && heightOfCanvas < heightOfMin {
+		heightOfCanvas = heightOfMin
+		isPaste = true
+	}
+	if isPaste {
+		isHandle = true
+		switch crop {
+		case 0: //边缘填充
+			imgObj = imaging.PasteCenter(imaging.New(widthOfCanvas, heightOfCanvas, fillColor), imgObj)
+		case 10: //居中裁剪
+			imgObj = imaging.Fill(imgObj, widthOfCanvas, heightOfCanvas, imaging.Center, imaging.NearestNeighbor)
 		}
 	}
 	return
