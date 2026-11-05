@@ -17,6 +17,10 @@ func InitRouterCommon(ctx context.Context, s *ghttp.Server) {
 	s.Group(`/config`, func(group *ghttp.RouterGroup) {
 		group.Bind(controller.NewConfig())
 	})
+	//APP更新检测
+	s.Group(`/app`, func(group *ghttp.RouterGroup) {
+		group.Bind(controller.NewAppPkg())
+	})
 	//上传
 	s.Group(`/upload`, func(group *ghttp.RouterGroup) {
 		controllerThis := controller.NewUpload()
@@ -40,10 +44,6 @@ func InitRouterCommon(ctx context.Context, s *ghttp.Server) {
 			// group.Middleware(middleware.BodyRepeatable(true))
 			group.Bind(controllerThis.Notify)
 		})
-	})
-	//APP更新检测
-	s.Group(`/app`, func(group *ghttp.RouterGroup) {
-		group.Bind(controller.NewAppPkg())
 	})
 	//微信
 	s.Group(`/wx`, func(group *ghttp.RouterGroup) {
