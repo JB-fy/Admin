@@ -6,7 +6,7 @@ import (
 
 /*--------获取 开始--------*/
 type ConfigGetReq struct {
-	g.Meta `path:"/config/get" method:"post" tags:"配置" sm:"获取"`
+	g.Meta `path:"/get" method:"post" tags:"配置" sm:"获取"`
 	CommonHeaderReq
 	ConfigKeyArr *[]string `c:"config_key_arr,omitempty" json:"config_key_arr" v:"required|distinct|foreach|in:hot_search,user_agreement,privacy_agreement" dc:"配置项Key列表。传值参考默认返回的字段"`
 }
