@@ -10,7 +10,7 @@ import (
 type ConfigGetReq struct {
 	g.Meta `path:"/config/get" method:"post" tags:"平台后台/配置中心/平台配置" sm:"获取"`
 	api.CommonPlatformHeaderReq
-	ConfigKeyArr *[]string `json:"config_key_arr,omitempty" v:"required|distinct|foreach|length:1,30" dc:"配置键列表。传值参考默认返回的字段"`
+	ConfigKeyArr []string `json:"config_key_arr,omitempty" v:"required|distinct|foreach|length:1,30" dc:"配置键列表。传值参考默认返回的字段"`
 }
 
 type ConfigGetRes struct {

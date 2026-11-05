@@ -26,7 +26,7 @@ func (controllerThis *Config) Get(ctx context.Context, req *apiConfig.ConfigGetR
 	isAuth, _ := daoAuth.Action.CheckAuth(ctx, jbctx.GetLoginInfo(ctx), `configRead`)
 	if !isAuth {
 		actionIdSet := gset.NewStrSet()
-		for _, configKey := range *req.ConfigKeyArr {
+		for _, configKey := range req.ConfigKeyArr {
 			switch configKey {
 			case `hot_search`, `user_agreement`, `privacy_agreement`:
 				actionIdSet.Add(`configCommonRead`)
@@ -57,7 +57,7 @@ func (controllerThis *Config) Get(ctx context.Context, req *apiConfig.ConfigGetR
 	}
 	/**--------权限验证 结束--------**/
 
-	config, err := daoConfig.Config.GetPluck(ctx, consts.SCENE_ID_PLATFORM, 0, *req.ConfigKeyArr...)
+	config, err := daoConfig.Config.GetPluck(ctx, consts.SCENE_ID_PLATFORM, 0, req.ConfigKeyArr...)
 	if err != nil {
 		return
 	}

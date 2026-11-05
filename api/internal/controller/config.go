@@ -17,7 +17,7 @@ func NewConfig() *Config {
 
 // 获取
 func (controllerThis *Config) Get(ctx context.Context, req *api.ConfigGetReq) (res *api.ConfigGetRes, err error) {
-	config, err := daoConfig.Config.GetPluck(ctx, consts.SCENE_ID_PLATFORM, 0, *req.ConfigKeyArr...)
+	config, err := daoConfig.Config.GetPluck(ctx, consts.SCENE_ID_PLATFORM, 0, req.ConfigKeyArr...)
 	if err != nil {
 		return
 	}
