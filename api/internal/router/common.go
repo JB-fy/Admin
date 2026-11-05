@@ -13,6 +13,10 @@ func InitRouterCommon(ctx context.Context, s *ghttp.Server) {
 	s.BindHandler(`/`, func(r *ghttp.Request) {
 		r.Response.RedirectTo(`/admin/platform`)
 	})
+	// 配置
+	s.Group(`/config`, func(group *ghttp.RouterGroup) {
+		group.Bind(controller.NewConfig())
+	})
 	//上传
 	s.Group(`/upload`, func(group *ghttp.RouterGroup) {
 		controllerThis := controller.NewUpload()

@@ -1,7 +1,7 @@
-package config
+package controller
 
 import (
-	apiConfig "api/api/app/config"
+	"api/api"
 	"api/internal/consts"
 	daoConfig "api/internal/dao/config"
 	"context"
@@ -16,13 +16,13 @@ func NewConfig() *Config {
 }
 
 // 获取
-func (controllerThis *Config) Get(ctx context.Context, req *apiConfig.ConfigGetReq) (res *apiConfig.ConfigGetRes, err error) {
+func (controllerThis *Config) Get(ctx context.Context, req *api.ConfigGetReq) (res *api.ConfigGetRes, err error) {
 	config, err := daoConfig.Config.GetPluck(ctx, consts.SCENE_ID_PLATFORM, 0, *req.ConfigKeyArr...)
 	if err != nil {
 		return
 	}
 
-	res = &apiConfig.ConfigGetRes{}
+	res = &api.ConfigGetRes{}
 	gconv.Struct(config.Map(), &res.Config)
 	return
 }

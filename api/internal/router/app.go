@@ -2,7 +2,6 @@ package router
 
 import (
 	"api/internal/controller"
-	"api/internal/controller/app/config"
 	"api/internal/middleware"
 	"context"
 
@@ -26,10 +25,6 @@ func InitRouterApp(ctx context.Context, s *ghttp.Server) {
 
 			group.Group(`/code`, func(group *ghttp.RouterGroup) {
 				group.Bind(controller.NewCode())
-			})
-
-			group.Group(`/config`, func(group *ghttp.RouterGroup) {
-				group.Bind(config.NewConfig())
 			})
 		})
 
