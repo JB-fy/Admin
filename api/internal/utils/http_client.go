@@ -30,6 +30,7 @@ type HttpClientConfig struct {
 	ClientCode     string                `json:"client_code,omitempty"` //客户端标识。当HandlerFuncArr和Transport有值时必须设置，用于区分不同客户端
 	HandlerFuncArr []gclient.HandlerFunc `json:"-"`
 	Transport      http.RoundTripper     `json:"-"`
+	KeepAlive      bool                  `json:"keep_alive,omitempty"` //g.Client()默认禁用。改成手动设置
 	IsFileUpload   bool                  `json:"is_file_upload,omitempty"`
 }
 
@@ -51,12 +52,15 @@ func NewHttpClient(ctx context.Context, configOpt ...HttpClientConfig) (obj *Htt
 			if config.Transport != nil {
 				client.Client.Transport = config.Transport
 			} else if transport, ok := client.Client.Transport.(*http.Transport); ok {
+				// client.Client.Transport = http.DefaultTransport
 				if config.Timeout == 0 || config.Timeout > transport.ResponseHeaderTimeout { //g.Client()默认设置30秒，如果config.Timeout大于30秒基本等于无效
 					transport.ResponseHeaderTimeout = 0
 				}
+				if config.KeepAlive {
+					transport.DisableKeepAlives = false
+					transport.IdleConnTimeout = 55 * time.Second
+				}
 				transport.DialContext = (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext //TCP连接超时默认30秒，建议改成10秒甚至更低
-				transport.DisableKeepAlives = false
-				transport.IdleConnTimeout = 55 * time.Second
 				// transport.TLSHandshakeTimeout = 10 * time.Second
 			}
 			client.SetTimeout(config.Timeout)
