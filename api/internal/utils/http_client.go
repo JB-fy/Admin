@@ -60,7 +60,7 @@ func NewHttpClient(ctx context.Context, configOpt ...HttpClientConfig) (obj *Htt
 					transport.DisableKeepAlives = false
 					transport.IdleConnTimeout = 55 * time.Second
 				}
-				transport.DialContext = (&net.Dialer{Timeout: 10 * time.Second, KeepAlive: 30 * time.Second}).DialContext //TCP连接超时默认30秒，建议改成10秒甚至更低
+				transport.DialContext = (&net.Dialer{Timeout: 5 * time.Second, KeepAlive: 30 * time.Second}).DialContext //TCP连接超时默认30秒，建议调小
 				// transport.TLSHandshakeTimeout = 10 * time.Second
 			}
 			client.SetTimeout(config.Timeout)
