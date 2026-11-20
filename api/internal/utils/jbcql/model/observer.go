@@ -16,7 +16,7 @@ type Observer struct {
 
 func (obThis *Observer) ObserveQuery(ctx context.Context, observedQuery gocql.ObservedQuery) {
 	obThis.Log.Debug(ctx, fmt.Sprintf(`[CQL] [%f ms] [%s] [%s] [rows:%d] %s`,
-		float64(observedQuery.End.UnixMilli()-observedQuery.Start.UnixMilli())/1000,
+		float64(observedQuery.End.UnixMicro()-observedQuery.Start.UnixMicro())/1000,
 		obThis.Config.Group,
 		observedQuery.Keyspace,
 		observedQuery.Rows,
