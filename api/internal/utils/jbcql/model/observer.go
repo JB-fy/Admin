@@ -41,7 +41,7 @@ func (obThis *Observer) ObserveBatch(ctx context.Context, observedBatch gocql.Ob
 		))
 	}
 	obThis.Log.Debug(ctx, fmt.Sprintf(`[CQL] [BATCH] [%f ms] [%s] [%s] %s`,
-		float64(observedBatch.End.UnixMilli()-observedBatch.Start.UnixMilli())/1000,
+		float64(observedBatch.End.UnixMicro()-observedBatch.Start.UnixMicro())/1000,
 		obThis.Config.Group,
 		observedBatch.Keyspace,
 		`BATCH END`,
