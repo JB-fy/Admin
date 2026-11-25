@@ -79,6 +79,15 @@ func NewHttpClient(ctx context.Context, configOpt ...HttpClientConfig) (obj *Htt
 					return
 				})
 			}
+			/* client.Use(func(c *gclient.Client, r *http.Request) (resp *gclient.Response, err error) {
+				resp, err = c.Next(r)
+				if err != nil {
+					if msg := err.Error(); strings.Contains(msg, `dial tcp`) && !strings.Contains(msg, `no such host`) {
+						err = NewErrorCode(ctx, 99999998, fmt.Sprintf(`TCP连接错误:%s`, msg))
+					}
+				}
+				return
+			}) */
 			obj = &HttpClient{
 				Client: client,
 				config: config,
