@@ -1036,6 +1036,7 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 					handleExtendMiddleObj.TableType = internal.TableTypeExtendOne
 				}
 			} else {
+				/* // 下方会弹出对话，做人工确认，故存在其它主键时，不再直接跳过
 				isExistPrimary := false
 				for _, key := range extendTpl.KeyList {
 					if key.IsPrimary {
@@ -1045,7 +1046,7 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 				}
 				if isExistPrimary { //存在其它主键时，不算做扩展表
 					continue
-				}
+				} */
 				if key.IsUnique { //唯一索引
 					handleExtendMiddleObj.TableType = internal.TableTypeExtendOne
 				} else { //普通索引
