@@ -404,7 +404,7 @@ func getViewListField(_ context.Context, tpl *myGenTpl, v myGenField, i18nPath s
 	switch v.FieldType {
 	case internal.TypeInt, internal.TypeIntU: // `int等类型` // `int等类型（unsigned）`
 		switch v.FieldLimitInt.Size {
-		case 2:
+		case 1, 2, 3:
 			viewListField.width.DataType = `100`
 		case 8:
 			viewListField.width.DataType = `200`

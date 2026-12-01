@@ -123,44 +123,41 @@ func (dbHandler mysql) GetFieldLimitStr(ctx context.Context, field MyGenField, g
 }
 
 func (dbHandler mysql) GetFieldLimitInt(ctx context.Context, field MyGenField, group, table string) (fieldLimitInt MyGenFieldLimitInt) {
-	fieldLimitInt.Size = 4
-	if strings.Contains(field.FieldTypeRaw, `tinyint`) || strings.Contains(field.FieldTypeRaw, `smallint`) || strings.Contains(field.FieldTypeRaw, `mediumint`) {
-		fieldLimitInt.Size = 2
-	} else if strings.Contains(field.FieldTypeRaw, `bigint`) {
-		fieldLimitInt.Size = 8
-	}
-	switch fieldLimitInt.Size {
-	case 2:
-		if strings.Contains(field.FieldTypeRaw, `tinyint`) {
-			fieldLimitInt.Min = `-128`
-			fieldLimitInt.Max = `127`
-			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
-				fieldLimitInt.Min = `0`
-				fieldLimitInt.Max = `255`
-			}
-		} else if strings.Contains(field.FieldTypeRaw, `smallint`) {
-			fieldLimitInt.Min = `-32768`
-			fieldLimitInt.Max = `32767`
-			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
-				fieldLimitInt.Min = `0`
-				fieldLimitInt.Max = `65535`
-			}
-		} else {
-			fieldLimitInt.Min = `-8388608`
-			fieldLimitInt.Max = `8388607`
-			if strings.Contains(field.FieldTypeRaw, `unsigned`) {
-				fieldLimitInt.Min = `0`
-				fieldLimitInt.Max = `16777215`
-			}
+	switch field.FieldTypeRaw {
+	case `tinyint`:
+		fieldLimitInt.Size = 1
+		fieldLimitInt.Min = `-128`
+		fieldLimitInt.Max = `127`
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
+			fieldLimitInt.Min = `0`
+			fieldLimitInt.Max = `255`
 		}
-	case 4:
+	case `smallint`:
+		fieldLimitInt.Size = 2
+		fieldLimitInt.Min = `-32768`
+		fieldLimitInt.Max = `32767`
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
+			fieldLimitInt.Min = `0`
+			fieldLimitInt.Max = `65535`
+		}
+	case `mediumint`:
+		fieldLimitInt.Size = 3
+		fieldLimitInt.Min = `-8388608`
+		fieldLimitInt.Max = `8388607`
+		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
+			fieldLimitInt.Min = `0`
+			fieldLimitInt.Max = `16777215`
+		}
+	case `int`:
+		fieldLimitInt.Size = 4
 		fieldLimitInt.Min = `-2147483648`
 		fieldLimitInt.Max = `2147483647`
 		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
 			fieldLimitInt.Min = `0`
 			fieldLimitInt.Max = `4294967295`
 		}
-	case 8:
+	case `bigint`:
+		fieldLimitInt.Size = 8
 		fieldLimitInt.Min = `-9223372036854775808`
 		fieldLimitInt.Max = `9223372036854775807`
 		if strings.Contains(field.FieldTypeRaw, `unsigned`) {
