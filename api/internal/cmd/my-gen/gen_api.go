@@ -270,10 +270,7 @@ func getApiIdAndLabel(tpl *myGenTpl) (api myGenApi) {
 	if len(tpl.Handle.Id.List) == 1 {
 		switch tpl.Handle.Id.List[0].FieldType {
 		case internal.TypeInt, internal.TypeIntU:
-			dataType := `int`
-			if tpl.Handle.Id.List[0].FieldType == internal.TypeIntU {
-				dataType = `uint`
-			}
+			dataType := tpl.Handle.Id.List[0].FieldLimitInt.Type
 			ruleOfId := []string{}
 			ruleOfIdArr := []string{`distinct`}
 			if tpl.Handle.Id.List[0].IsAutoInc || tpl.Handle.Id.List[0].FieldTypeName == internal.TypeNameIdSuffix {
@@ -329,10 +326,7 @@ func getApiField(tpl *myGenTpl, v myGenField) (apiField myGenApiField) {
 	/*--------根据字段数据类型处理（注意：这里的代码改动对字段命名类型处理有影响） 开始--------*/
 	switch v.FieldType {
 	case internal.TypeInt, internal.TypeIntU: // `int等类型`	// `int等类型（unsigned）`
-		dataType := `int`
-		if v.FieldType == internal.TypeIntU {
-			dataType = `uint`
-		}
+		dataType := v.FieldLimitInt.Type
 		// apiField.filterType.Method = internal.ReturnType
 		apiField.filterType.DataType = `*` + dataType
 		apiField.createType.Method = internal.ReturnType
@@ -691,10 +685,7 @@ func getApiExtendMiddleMany(tplEM handleExtendMiddle) (api myGenApi) {
 		/*--------根据字段数据类型处理（注意：这里的代码改动对字段命名类型处理有影响） 开始--------*/
 		switch v.FieldType {
 		case internal.TypeInt, internal.TypeIntU: // `int等类型`	// `int等类型（unsigned）`
-			dataType := `int`
-			if v.FieldType == internal.TypeIntU {
-				dataType = `uint`
-			}
+			dataType := v.FieldLimitInt.Type
 			apiField.createType.Method = internal.ReturnType
 			apiField.createType.DataType = `*[]` + dataType
 			apiField.updateType.Method = internal.ReturnType

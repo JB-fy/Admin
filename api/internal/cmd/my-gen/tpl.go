@@ -306,29 +306,44 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 				}
 			}
 		} else if slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU, internal.TypeVarchar, internal.TypeChar}, fieldTmp.FieldType) && (slices.Contains([]string{`status`, `type`, `scene`, `method`, `pos`, `position`, `gender`, `currency`}, fieldSuffix) || slices.Contains([]string{`is`}, fieldPrefix)) { //status,type,scene,method,pos,position,gender,currency等后缀	//is_前缀
+			isInt := slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU}, fieldTmp.FieldType)
 			fieldTmp.FieldTypeName = internal.TypeNameStatusSuffix
 			if slices.Contains([]string{`is`}, fieldPrefix) {
 				fieldTmp.FieldTypeName = internal.TypeNameIsPrefix
-				if fieldTmp.FieldCaseCamel == `IsLeaf` && slices.Contains([]internal.MyGenFieldType{internal.TypeInt, internal.TypeIntU}, fieldTmp.FieldType) { //is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效
+				if fieldTmp.FieldCaseCamel == `IsLeaf` && isInt { //is_leaf|isLeaf，且pid，id_path|idPath同时存在时（才）有效
 					fieldTmp.FieldTypeName = internal.TypeNameIsLeaf
 				}
 			}
-
-			isStr := false
-			if slices.Contains([]internal.MyGenFieldType{internal.TypeVarchar, internal.TypeChar}, fieldTmp.FieldType) {
-				isStr = true
-			}
-			fieldTmp.StatusList = internal.GetStatusList(fieldTmp.FieldTip, isStr)
-
+			fieldTmp.StatusList = internal.GetStatusList(fieldTmp.FieldTip, !isInt)
+			isChangeType := fieldTmp.FieldLimitInt.Size > 1 && isInt
+			minInt := 0
+			maxInt := 0
 			statusStr := ``
 			for _, status := range fieldTmp.StatusList {
+				if isChangeType {
+					num := gconv.Int(status[0])
+					minInt = min(minInt, num)
+					maxInt = max(maxInt, num)
+				}
 				statusStr += status[0] + status[1]
 				showLen := internal.GetShowLen(status[1])
 				if showLen > fieldTmp.FieldShowLenMax {
 					fieldTmp.FieldShowLenMax = showLen
 				}
 			}
-			if !isStr {
+			if isChangeType {
+				switch fieldTmp.FieldType {
+				case internal.TypeInt:
+					if minInt >= -128 && maxInt <= 127 {
+						fieldTmp.FieldLimitInt.Type = `int8`
+					}
+				case internal.TypeIntU:
+					if minInt >= 0 && maxInt <= 255 {
+						fieldTmp.FieldLimitInt.Type = `uint8`
+					}
+				}
+			}
+			if isInt {
 				switch statusStr {
 				case `0否1是`, `1是0否`:
 					fieldTmp.StatusWhetherI18n = `common.status.whether`

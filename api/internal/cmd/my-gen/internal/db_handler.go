@@ -47,6 +47,7 @@ type MyGenFieldLimitInt struct {
 	Size int    // 2字节，4字节，8字节
 	Min  string // 最小值
 	Max  string // 最大值
+	Type string // 类型
 }
 
 type MyGenFieldLimitFloat struct {

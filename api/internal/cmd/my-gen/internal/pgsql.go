@@ -2,6 +2,7 @@ package internal
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"github.com/gogf/gf/v2/container/gvar"
@@ -109,12 +110,13 @@ func (dbHandler pgsql) GetKeyList(ctx context.Context, group, table string) (key
 
 func (dbHandler pgsql) GetFieldType(ctx context.Context, field MyGenField, group, table string) (fieldType MyGenFieldType) {
 	switch field.FieldTypeRaw {
-	case `int2`, `int4`, `int8`: //int等类型
+	case `int2`, `int4`, `int8`: //int等类型(不分正负)
 		fieldType = TypeInt
-		// pgsql数字类型不分正负
-	case `numeric`, `float4`, `float8`: //float类型
+		if field.IsAutoInc {
+			fieldType = TypeIntU
+		}
+	case `numeric`, `float4`, `float8`: //float类型(不分正负)
 		fieldType = TypeFloat
-		// pgsql数字类型不分正负
 	case `varchar`: //varchar类型
 		fieldType = TypeVarchar
 	case `bpchar`: //char类型
@@ -123,7 +125,7 @@ func (dbHandler pgsql) GetFieldType(ctx context.Context, field MyGenField, group
 		fieldType = TypeText
 	case `json`: //json类型
 		fieldType = TypeJson
-	case `timestamp`: //datetime类型（在pgsql中，timestamp类型就是datetime类型）
+	case `timestamp`: //datetime类型(timestamp类型就是datetime类型)
 		fieldType = TypeDatetime
 	case `date`: //date类型
 		fieldType = TypeDate
@@ -145,16 +147,20 @@ func (dbHandler pgsql) GetFieldLimitInt(ctx context.Context, field MyGenField, g
 		fieldLimitInt.Size = 2
 		fieldLimitInt.Min = `-32768`
 		fieldLimitInt.Max = `32767`
+		fieldLimitInt.Type = `int16`
 	case `int4`:
 		fieldLimitInt.Size = 4
 		fieldLimitInt.Min = `-2147483648`
 		fieldLimitInt.Max = `2147483647`
+		fieldLimitInt.Type = `int` //`int32`
 	case `int8`:
 		fieldLimitInt.Size = 8
 		fieldLimitInt.Min = `-9223372036854775808`
 		fieldLimitInt.Max = `9223372036854775807`
+		fieldLimitInt.Type = `int` //`int64`
 	}
 	if field.IsAutoInc {
+		fieldLimitInt.Type = fmt.Sprintf(`u%s`, fieldLimitInt.Type)
 		fieldLimitInt.Min = `1`
 	}
 	return

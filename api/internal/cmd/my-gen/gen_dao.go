@@ -372,14 +372,11 @@ func genDao(ctx context.Context, tpl *myGenTpl) {
 				idFieldArr = append(idFieldArr, id)
 			}
 			switch v.FieldType {
-			case internal.TypeInt:
-				idParamArr = append(idParamArr, id+` int`)
-				idFormatArr = append(idFormatArr, `%d`)
-			case internal.TypeIntU:
-				idParamArr = append(idParamArr, id+` uint`)
+			case internal.TypeInt, internal.TypeIntU:
+				idParamArr = append(idParamArr, fmt.Sprintf(`%s %s`, id, v.FieldLimitInt.Type))
 				idFormatArr = append(idFormatArr, `%d`)
 			default:
-				idParamArr = append(idParamArr, id+` string`)
+				idParamArr = append(idParamArr, fmt.Sprintf(`%s %s`, id, `string`))
 				idFormatArr = append(idFormatArr, `%s`)
 			}
 		}
