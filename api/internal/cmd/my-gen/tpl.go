@@ -333,10 +333,10 @@ func createTpl(ctx context.Context, option *myGenOption, group, table, removePre
 			}
 			if isChangeType {
 				switch {
-				case fieldTmp.FieldType == internal.TypeInt && minInt >= -128 && maxInt <= 127:
-					fieldTmp.FieldLimitInt.Type = `int8`
-				case fieldTmp.FieldType == internal.TypeIntU && minInt >= 0 && maxInt <= 255:
+				case /* fieldTmp.FieldType == internal.TypeIntU && */ minInt >= 0 && maxInt <= 255:
 					fieldTmp.FieldLimitInt.Type = `uint8`
+				case /* fieldTmp.FieldType == internal.TypeInt && */ minInt >= -128 && maxInt <= 127:
+					fieldTmp.FieldLimitInt.Type = `int8`
 				}
 			}
 			if isInt {
