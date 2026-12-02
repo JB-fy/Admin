@@ -15,7 +15,7 @@ type AppInfo struct {
 	AppName   *string     `json:"app_name,omitempty" dc:"名称"`
 	AppConfig *string     `json:"app_config,omitempty" dc:"配置。JSON格式，需要时设置"`
 	Remark    *string     `json:"remark,omitempty" dc:"备注"`
-	IsStop    *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	IsStop    *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
@@ -30,7 +30,7 @@ type AppFilter struct {
 	TimeRangeEnd   *gtime.Time `json:"time_range_end,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`
 	AppId          string      `json:"app_id,omitempty" v:"max-length:15" dc:"APPID"`
 	AppName        string      `json:"app_name,omitempty" v:"max-length:30" dc:"名称"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -68,7 +68,7 @@ type AppCreateData struct {
 	AppName   *string `json:"app_name,omitempty" v:"required|max-length:30" dc:"名称"`
 	AppConfig *string `json:"app_config,omitempty" v:"json" dc:"配置。JSON格式，需要时设置"`
 	Remark    *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type AppCreateReq struct {
@@ -84,7 +84,7 @@ type AppUpdateData struct {
 	AppName   *string `json:"app_name,omitempty" v:"max-length:30" dc:"名称"`
 	AppConfig *string `json:"app_config,omitempty" v:"json" dc:"配置。JSON格式，需要时设置"`
 	Remark    *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type AppUpdateReq struct {

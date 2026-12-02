@@ -17,7 +17,7 @@ type RoleInfo struct {
 	RelId       *uint       `json:"rel_id,omitempty" dc:"关联ID。0表示平台创建，其它值根据scene_id对应不同表"`
 	ActionIdArr []string    `json:"action_id_arr,omitempty" dc:"操作ID"`
 	MenuIdArr   []uint      `json:"menu_id_arr,omitempty" dc:"菜单ID"`
-	IsStop      *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	IsStop      *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt   *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt   *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 	SceneName   *string     `json:"scene_name,omitempty" dc:"场景"`
@@ -37,7 +37,7 @@ type RoleFilter struct {
 	RelId          *uint       `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。0表示平台创建，其它值根据scene_id对应不同表"`
 	ActionId       string      `json:"action_id,omitempty" v:"max-length:30" dc:"操作ID"`
 	MenuId         *uint       `json:"menu_id,omitempty" v:"between:1,4294967295" dc:"菜单ID"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -76,7 +76,7 @@ type RoleCreateData struct {
 	// RelId       *uint     `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。0表示平台创建，其它值根据scene_id对应不同表"`
 	ActionIdArr *[]string `json:"action_id_arr,omitempty" v:"distinct|foreach|max-length:30" dc:"操作ID"`
 	MenuIdArr   *[]uint   `json:"menu_id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"菜单ID"`
-	IsStop      *uint     `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop      *uint8    `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type RoleCreateReq struct {
@@ -94,7 +94,7 @@ type RoleUpdateData struct {
 	// RelId       *uint     `json:"rel_id,omitempty" v:"between:0,4294967295" dc:"关联ID。0表示平台创建，其它值根据scene_id对应不同表"`
 	ActionIdArr *[]string `json:"action_id_arr,omitempty" v:"distinct|foreach|max-length:30" dc:"操作ID"`
 	MenuIdArr   *[]uint   `json:"menu_id_arr,omitempty" v:"distinct|foreach|between:1,4294967295" dc:"菜单ID"`
-	IsStop      *uint     `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop      *uint8    `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type RoleUpdateReq struct {

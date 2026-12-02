@@ -13,7 +13,7 @@ type PkgInfo struct {
 	Label       *string     `json:"label,omitempty" dc:"标签。常用于前端组件"`
 	PkgId       *uint       `json:"pkg_id,omitempty" dc:"安装包ID"`
 	AppId       *string     `json:"app_id,omitempty" dc:"APPID"`
-	PkgType     *uint       `json:"pkg_type,omitempty" dc:"类型：0安卓 1苹果 2PC"`
+	PkgType     *uint8      `json:"pkg_type,omitempty" dc:"类型：0安卓 1苹果 2PC"`
 	PkgName     *string     `json:"pkg_name,omitempty" dc:"包名"`
 	PkgFile     *string     `json:"pkg_file,omitempty" dc:"安装包"`
 	VerNo       *uint       `json:"ver_no,omitempty" dc:"版本号"`
@@ -21,8 +21,8 @@ type PkgInfo struct {
 	VerIntro    *string     `json:"ver_intro,omitempty" dc:"版本介绍"`
 	ExtraConfig *string     `json:"extra_config,omitempty" dc:"额外配置。JSON格式，需要时设置"`
 	Remark      *string     `json:"remark,omitempty" dc:"备注"`
-	IsForcePrev *uint       `json:"is_force_prev,omitempty" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
-	IsStop      *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	IsForcePrev *uint8      `json:"is_force_prev,omitempty" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
+	IsStop      *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt   *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt   *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 	AppName     *string     `json:"app_name,omitempty" dc:"APP"`
@@ -38,10 +38,10 @@ type PkgFilter struct {
 	TimeRangeEnd   *gtime.Time `json:"time_range_end,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`
 	PkgId          *uint       `json:"pkg_id,omitempty" v:"between:1,4294967295" dc:"安装包ID"`
 	AppId          string      `json:"app_id,omitempty" v:"max-length:15" dc:"APPID"`
-	PkgType        *uint       `json:"pkg_type,omitempty" v:"in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
+	PkgType        *uint8      `json:"pkg_type,omitempty" v:"in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
 	VerName        string      `json:"ver_name,omitempty" v:"max-length:30" dc:"版本名称"`
-	IsForcePrev    *uint       `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsForcePrev    *uint8      `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -76,7 +76,7 @@ type PkgInfoRes struct {
 /*--------新增 开始--------*/
 type PkgCreateData struct {
 	AppId       *string `json:"app_id,omitempty" v:"required|max-length:15" dc:"APPID"`
-	PkgType     *uint   `json:"pkg_type,omitempty" v:"required|in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
+	PkgType     *uint8  `json:"pkg_type,omitempty" v:"required|in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
 	PkgName     *string `json:"pkg_name,omitempty" v:"required|max-length:60" dc:"包名"`
 	PkgFile     *string `json:"pkg_file,omitempty" v:"required|max-length:200|url" dc:"安装包"`
 	VerNo       *uint   `json:"ver_no,omitempty" v:"required|between:0,4294967295" dc:"版本号"`
@@ -84,8 +84,8 @@ type PkgCreateData struct {
 	VerIntro    *string `json:"ver_intro,omitempty" v:"max-length:255" dc:"版本介绍"`
 	ExtraConfig *string `json:"extra_config,omitempty" v:"json" dc:"额外配置。JSON格式，需要时设置"`
 	Remark      *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsForcePrev *uint   `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
-	IsStop      *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsForcePrev *uint8  `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
+	IsStop      *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type PkgCreateReq struct {
@@ -99,7 +99,7 @@ type PkgCreateReq struct {
 /*--------修改 开始--------*/
 type PkgUpdateData struct {
 	AppId       *string `json:"app_id,omitempty" v:"max-length:15" dc:"APPID"`
-	PkgType     *uint   `json:"pkg_type,omitempty" v:"in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
+	PkgType     *uint8  `json:"pkg_type,omitempty" v:"in:0,1,2" dc:"类型：0安卓 1苹果 2PC"`
 	PkgName     *string `json:"pkg_name,omitempty" v:"max-length:60" dc:"包名"`
 	PkgFile     *string `json:"pkg_file,omitempty" v:"max-length:200|url" dc:"安装包"`
 	VerNo       *uint   `json:"ver_no,omitempty" v:"between:0,4294967295" dc:"版本号"`
@@ -107,8 +107,8 @@ type PkgUpdateData struct {
 	VerIntro    *string `json:"ver_intro,omitempty" v:"max-length:255" dc:"版本介绍"`
 	ExtraConfig *string `json:"extra_config,omitempty" v:"json" dc:"额外配置。JSON格式，需要时设置"`
 	Remark      *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsForcePrev *uint   `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
-	IsStop      *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsForcePrev *uint8  `json:"is_force_prev,omitempty" v:"in:0,1" dc:"强制更新：0否 1是。注意：只根据前一个版本来设置，与更早之前的版本无关"`
+	IsStop      *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type PkgUpdateReq struct {

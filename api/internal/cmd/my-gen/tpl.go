@@ -1031,6 +1031,7 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 			continue
 		}
 		extendTpl := createTpl(ctx, myGenTplThis.Option, myGenTplThis.Group, v, removePrefixCommon, removePrefixAlone, false, true)
+	continueExtend:
 		for _, key := range extendTpl.KeyList {
 			if len(key.FieldList) != 1 {
 				continue
@@ -1047,17 +1048,15 @@ func (myGenTplThis *myGenTpl) getExtendTable(ctx context.Context) {
 					handleExtendMiddleObj.TableType = internal.TableTypeExtendOne
 				}
 			} else {
-				/* // 下方会弹出对话，做人工确认，故存在其它主键时，不再直接跳过
-				isExistPrimary := false
 				for _, key := range extendTpl.KeyList {
 					if key.IsPrimary {
-						isExistPrimary = true
-						break
+						for _, v := range key.FieldList {
+							if v.IsAutoInc {
+								continue continueExtend //存在其它自增主键时，不算做扩展表
+							}
+						}
 					}
 				}
-				if isExistPrimary { //存在其它主键时，不算做扩展表
-					continue
-				} */
 				if key.IsUnique { //唯一索引
 					handleExtendMiddleObj.TableType = internal.TableTypeExtendOne
 				} else { //普通索引

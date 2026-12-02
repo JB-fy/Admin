@@ -14,7 +14,7 @@ type SceneInfo struct {
 	SceneId   *uint       `json:"scene_id,omitempty" dc:"场景ID"`
 	SceneName *string     `json:"scene_name,omitempty" dc:"名称"`
 	Remark    *string     `json:"remark,omitempty" dc:"备注"`
-	IsStop    *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	IsStop    *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
@@ -29,7 +29,7 @@ type SceneFilter struct {
 	TimeRangeEnd   *gtime.Time `json:"time_range_end,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`
 	SceneId        *uint       `json:"scene_id,omitempty" v:"between:1,4294967295" dc:"场景ID"`
 	SceneName      string      `json:"scene_name,omitempty" v:"max-length:30" dc:"名称"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -65,7 +65,7 @@ type SceneInfoRes struct {
 type SceneCreateData struct {
 	SceneName *string `json:"scene_name,omitempty" v:"required|max-length:30" dc:"名称"`
 	Remark    *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type SceneCreateReq struct {
@@ -80,7 +80,7 @@ type SceneCreateReq struct {
 type SceneUpdateData struct {
 	SceneName *string `json:"scene_name,omitempty" v:"max-length:30" dc:"名称"`
 	Remark    *string `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type SceneUpdateReq struct {

@@ -51,7 +51,7 @@ const table = reactive({
             width: 100,
             cellRenderer: (props: any): any => {
                 let tagType = tm('config.const.tagType') as string[]
-                let statusList = tm('admin.admin.status.admin_type') as { value: any; label: string }[]
+                let statusList = tm('admin.admin.status.admin_type') as { value: any, label: string }[]
                 let statusIndex = statusList.findIndex((item) => item.value == props.rowData.admin_type)
                 return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
             },
@@ -77,6 +77,33 @@ const table = reactive({
             align: 'center',
             width: 150,
         },
+        /* {
+            dataKey: 'auth_type',
+            title: t('admin.admin.name.auth_type'),
+            key: 'auth_type',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.auth_type') as { value: any, label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.auth_type)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'openid',
+            title: t('admin.admin.name.openid'),
+            key: 'openid',
+            align: 'center',
+            width: 150,
+        },
+        {
+            dataKey: 'unionid',
+            title: t('admin.admin.name.unionid'),
+            key: 'unionid',
+            align: 'center',
+            width: 150,
+        }, */
         {
             dataKey: 'nickname',
             title: t('admin.admin.name.nickname'),
@@ -107,6 +134,35 @@ const table = reactive({
             },
         },
         {
+            dataKey: 'gender',
+            title: t('admin.admin.name.gender'),
+            key: 'gender',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.gender') as { value: any; label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.gender)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'birthday',
+            title: t('admin.admin.name.birthday'),
+            key: 'birthday',
+            align: 'center',
+            width: 100,
+            sortable: true,
+        },
+        {
+            dataKey: 'address',
+            title: t('admin.admin.name.address'),
+            key: 'address',
+            align: 'center',
+            width: 200,
+            hidden: true,
+        },
+        {
             dataKey: 'is_super',
             title: t('admin.admin.name.is_super'),
             key: 'is_super',
@@ -128,6 +184,87 @@ const table = reactive({
                     />,
                 ]
             },
+        },
+        {
+            dataKey: 'id_card_no',
+            title: t('admin.admin.name.id_card_no'),
+            key: 'id_card_no',
+            align: 'center',
+            width: 150,
+        },
+        {
+            dataKey: 'id_card_name',
+            title: t('admin.admin.name.id_card_name'),
+            key: 'id_card_name',
+            align: 'center',
+            width: 150,
+            cellRenderer: (props: any): any => {
+                if (!authAction.isUpdate) {
+                    return [
+                        <el-text line-clamp="2" title={props.rowData.id_card_name}>
+                            {props.rowData.id_card_name}
+                        </el-text>,
+                    ]
+                }
+                if (!props.rowData?.editIdCardName?.isEdit) {
+                    return [
+                        <el-text class="inline-edit" type="primary" line-clamp="2" title={props.rowData.id_card_name} onClick={() => (props.rowData.editIdCardName = { isEdit: true, oldValue: props.rowData.id_card_name })}>
+                            {props.rowData.id_card_name}
+                        </el-text>,
+                    ]
+                }
+                let currentRef: any
+                return [
+                    <el-input
+                        ref={(el: any) => (el?.focus(), (currentRef = el))}
+                        v-model={props.rowData.id_card_name}
+                        placeholder={t('admin.admin.name.id_card_name')}
+                        maxlength={30}
+                        show-word-limit={true}
+                        onBlur={() => {
+                            props.rowData.editIdCardName.isEdit = false
+                            if (props.rowData.id_card_name == props.rowData.editIdCardName.oldValue) {
+                                return
+                            }
+                            if (!props.rowData.id_card_name) {
+                                props.rowData.id_card_name = props.rowData.editIdCardName.oldValue
+                                return
+                            }
+                            handleUpdate(props.rowData.id, { id_card_name: props.rowData.id_card_name }).catch(() => (props.rowData.id_card_name = props.rowData.editIdCardName.oldValue))
+                        }}
+                        onKeydown={(event: any) => [13].includes(event.keyCode) && currentRef?.blur()} //13：Enter键 27：Esc键 32：空格键
+                    />,
+                ]
+            },
+        },
+        {
+            dataKey: 'id_card_gender',
+            title: t('admin.admin.name.id_card_gender'),
+            key: 'id_card_gender',
+            align: 'center',
+            width: 100,
+            cellRenderer: (props: any): any => {
+                let tagType = tm('config.const.tagType') as string[]
+                let statusList = tm('admin.admin.status.id_card_gender') as { value: any; label: string }[]
+                let statusIndex = statusList.findIndex((item) => item.value == props.rowData.id_card_gender)
+                return <el-tag type={tagType[statusIndex % tagType.length]}>{statusList[statusIndex]?.label}</el-tag>
+            },
+        },
+        {
+            dataKey: 'id_card_birthday',
+            title: t('admin.admin.name.id_card_birthday'),
+            key: 'id_card_birthday',
+            align: 'center',
+            width: 100,
+            sortable: true,
+        },
+        {
+            dataKey: 'id_card_address',
+            title: t('admin.admin.name.id_card_address'),
+            key: 'id_card_address',
+            align: 'center',
+            width: 200,
+            hidden: true,
         },
         {
             dataKey: 'is_stop',
@@ -251,10 +388,10 @@ const handleDelete = (id: number | number[]) => {
         showClose: false,
         beforeClose: (action: Action, instance: MessageBoxState, done: Function) => {
             if (action == 'confirm') {
-                    instance.confirmButtonLoading = true
-                    request(t('config.VITE_HTTP_API_PREFIX') + '/admin/admin/del', { filter: { [Array.isArray(id) ? 'id_arr' : 'id']: id } }, true)
-                        .then(() => (table.data = table.data.filter((rowData: any) => (Array.isArray(id) ? !id.includes(rowData.id) : rowData.id != id))) /* getList() */, done())
-                        .finally(() => (instance.confirmButtonLoading = false))
+                instance.confirmButtonLoading = true
+                request(t('config.VITE_HTTP_API_PREFIX') + '/admin/admin/del', { filter: { [Array.isArray(id) ? 'id_arr' : 'id']: id } }, true)
+                    .then(() => (table.data = table.data.filter((rowData: any) => (Array.isArray(id) ? !id.includes(rowData.id) : rowData.id != id))) /* getList() */, done())
+                    .finally(() => (instance.confirmButtonLoading = false))
             } else {
                 done()
             }
