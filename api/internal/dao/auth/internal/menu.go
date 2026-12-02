@@ -30,11 +30,11 @@ type MenuColumns struct {
 	MenuId    string // 菜单ID
 	MenuName  string // 名称
 	SceneId   string // 场景ID
-	Pid       string // 父级ID
+	Pid       string // 父ID
 	IsLeaf    string // 叶子：0否 1是
 	Level     string // 层级
-	NamePath  string // 名称路径
 	IdPath    string // ID路径
+	NamePath  string // 名称路径
 	MenuIcon  string // 图标
 	MenuUrl   string // 链接
 	ExtraData string // 额外数据。JSON格式：{"i18n（国际化设置）": {"title": {"语言标识":"标题",...}}
@@ -52,8 +52,8 @@ var menuColumns = MenuColumns{
 	Pid:       "pid",
 	IsLeaf:    "is_leaf",
 	Level:     "level",
-	NamePath:  "name_path",
 	IdPath:    "id_path",
+	NamePath:  "name_path",
 	MenuIcon:  "menu_icon",
 	MenuUrl:   "menu_url",
 	ExtraData: "extra_data",

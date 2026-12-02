@@ -14,16 +14,16 @@ type MenuInfo struct {
 	MenuId    *uint       `json:"menu_id,omitempty" dc:"菜单ID"`
 	MenuName  *string     `json:"menu_name,omitempty" dc:"名称"`
 	SceneId   *string     `json:"scene_id,omitempty" dc:"场景ID"`
-	Pid       *uint       `json:"pid,omitempty" dc:"父级ID"`
-	IsLeaf    *uint       `json:"is_leaf,omitempty" dc:"叶子：0否 1是"`
-	Level     *uint       `json:"level,omitempty" dc:"层级"`
-	NamePath  *string     `json:"name_path,omitempty" dc:"名称路径"`
+	Pid       *uint       `json:"pid,omitempty" dc:"父ID"`
+	IsLeaf    *uint8      `json:"is_leaf,omitempty" dc:"叶子：0否 1是"`
+	Level     *uint8      `json:"level,omitempty" dc:"层级"`
 	IdPath    *string     `json:"id_path,omitempty" dc:"ID路径"`
+	NamePath  *string     `json:"name_path,omitempty" dc:"名称路径"`
 	MenuIcon  *string     `json:"menu_icon,omitempty" dc:"图标"`
 	MenuUrl   *string     `json:"menu_url,omitempty" dc:"链接"`
 	ExtraData *string     `json:"extra_data,omitempty" dc:"额外数据。JSON格式：{\"i18n（国际化设置）\": {\"title\": {\"语言标识\":\"标题\",...}}"`
-	Sort      *uint       `json:"sort,omitempty" dc:"排序值。从大到小排序"`
-	IsStop    *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	Sort      *uint8      `json:"sort,omitempty" dc:"排序值。从大到小排序"`
+	IsStop    *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 	SceneName *string     `json:"scene_name,omitempty" dc:"场景"`
@@ -42,10 +42,10 @@ type MenuFilter struct {
 	MenuId         *uint       `json:"menu_id,omitempty" v:"between:1,4294967295" dc:"菜单ID"`
 	MenuName       string      `json:"menu_name,omitempty" v:"max-length:30" dc:"名称"`
 	SceneId        string      `json:"scene_id,omitempty" v:"max-length:15" dc:"场景ID"`
-	Pid            *uint       `json:"pid,omitempty" v:"between:0,4294967295" dc:"父级ID"`
-	IsLeaf         *uint       `json:"is_leaf,omitempty" v:"between:0,255" dc:"叶子：0否 1是"`
-	Level          *uint       `json:"level,omitempty" v:"between:1,255" dc:"层级"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	Pid            *uint       `json:"pid,omitempty" v:"between:0,4294967295" dc:"父ID"`
+	IsLeaf         *uint8      `json:"is_leaf,omitempty" v:"between:0,255" dc:"叶子：0否 1是"`
+	Level          *uint8      `json:"level,omitempty" v:"between:1,255" dc:"层级"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -81,12 +81,12 @@ type MenuInfoRes struct {
 type MenuCreateData struct {
 	MenuName  *string `json:"menu_name,omitempty" v:"required|max-length:30" dc:"名称"`
 	SceneId   *string `json:"scene_id,omitempty" v:"required|max-length:15" dc:"场景ID"`
-	Pid       *uint   `json:"pid,omitempty" v:"between:0,4294967295" dc:"父级ID"`
+	Pid       *uint   `json:"pid,omitempty" v:"between:0,4294967295" dc:"父ID"`
 	MenuIcon  *string `json:"menu_icon,omitempty" v:"max-length:200" dc:"图标"`
 	MenuUrl   *string `json:"menu_url,omitempty" v:"max-length:120" dc:"链接"`
 	ExtraData *string `json:"extra_data,omitempty" v:"json" dc:"额外数据。JSON格式：{\"i18n（国际化设置）\": {\"title\": {\"语言标识\":\"标题\",...}}"`
-	Sort      *uint   `json:"sort,omitempty" v:"between:0,255" dc:"排序值。从大到小排序"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	Sort      *uint8  `json:"sort,omitempty" v:"between:0,255" dc:"排序值。从大到小排序"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type MenuCreateReq struct {
@@ -101,12 +101,12 @@ type MenuCreateReq struct {
 type MenuUpdateData struct {
 	MenuName  *string `json:"menu_name,omitempty" v:"max-length:30" dc:"名称"`
 	SceneId   *string `json:"scene_id,omitempty" v:"max-length:15" dc:"场景ID"`
-	Pid       *uint   `json:"pid,omitempty" v:"between:0,4294967295" dc:"父级ID"`
+	Pid       *uint   `json:"pid,omitempty" v:"between:0,4294967295" dc:"父ID"`
 	MenuIcon  *string `json:"menu_icon,omitempty" v:"max-length:200" dc:"图标"`
 	MenuUrl   *string `json:"menu_url,omitempty" v:"max-length:120" dc:"链接"`
 	ExtraData *string `json:"extra_data,omitempty" v:"json" dc:"额外数据。JSON格式：{\"i18n（国际化设置）\": {\"title\": {\"语言标识\":\"标题\",...}}"`
-	Sort      *uint   `json:"sort,omitempty" v:"between:0,255" dc:"排序值。从大到小排序"`
-	IsStop    *uint   `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	Sort      *uint8  `json:"sort,omitempty" v:"between:0,255" dc:"排序值。从大到小排序"`
+	IsStop    *uint8  `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type MenuUpdateReq struct {

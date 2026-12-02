@@ -18,11 +18,11 @@ type Menu struct {
 	MenuId    any         // 菜单ID
 	MenuName  any         // 名称
 	SceneId   any         // 场景ID
-	Pid       any         // 父级ID
+	Pid       any         // 父ID
 	IsLeaf    any         // 叶子：0否 1是
 	Level     any         // 层级
-	NamePath  any         // 名称路径
 	IdPath    any         // ID路径
+	NamePath  any         // 名称路径
 	MenuIcon  any         // 图标
 	MenuUrl   any         // 链接
 	ExtraData any         // 额外数据。JSON格式：{"i18n（国际化设置）": {"title": {"语言标识":"标题",...}}

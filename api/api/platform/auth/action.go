@@ -15,7 +15,7 @@ type ActionInfo struct {
 	ActionName *string     `json:"action_name,omitempty" dc:"名称"`
 	Remark     *string     `json:"remark,omitempty" dc:"备注"`
 	SceneIdArr []string    `json:"scene_id_arr,omitempty" dc:"场景ID"`
-	IsStop     *uint       `json:"is_stop,omitempty" dc:"停用：0否 1是"`
+	IsStop     *uint8      `json:"is_stop,omitempty" dc:"停用：0否 1是"`
 	UpdatedAt  *gtime.Time `json:"updated_at,omitempty" dc:"更新时间"`
 	CreatedAt  *gtime.Time `json:"created_at,omitempty" dc:"创建时间"`
 }
@@ -31,7 +31,7 @@ type ActionFilter struct {
 	ActionId       string      `json:"action_id,omitempty" v:"max-length:30" dc:"操作ID"`
 	ActionName     string      `json:"action_name,omitempty" v:"max-length:30" dc:"名称"`
 	SceneId        string      `json:"scene_id,omitempty" v:"max-length:15" dc:"场景ID"`
-	IsStop         *uint       `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop         *uint8      `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 /*--------列表 开始--------*/
@@ -70,7 +70,7 @@ type ActionCreateData struct {
 	ActionName *string   `json:"action_name,omitempty" v:"required|max-length:30" dc:"名称"`
 	Remark     *string   `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
 	SceneIdArr *[]string `json:"scene_id_arr,omitempty" v:"required|distinct|foreach|max-length:15" dc:"场景ID"`
-	IsStop     *uint     `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop     *uint8    `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type ActionCreateReq struct {
@@ -86,7 +86,7 @@ type ActionUpdateData struct {
 	ActionName *string   `json:"action_name,omitempty" v:"max-length:30" dc:"名称"`
 	Remark     *string   `json:"remark,omitempty" v:"max-length:120" dc:"备注"`
 	SceneIdArr *[]string `json:"scene_id_arr,omitempty" v:"distinct|foreach|max-length:15" dc:"场景ID"`
-	IsStop     *uint     `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
+	IsStop     *uint8    `json:"is_stop,omitempty" v:"in:0,1" dc:"停用：0否 1是"`
 }
 
 type ActionUpdateReq struct {

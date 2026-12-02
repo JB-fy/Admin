@@ -13,7 +13,7 @@ type PayInfo struct {
 	Label       *string     `json:"label,omitempty" dc:"标签。常用于前端组件"`
 	PayId       *uint       `json:"pay_id,omitempty" dc:"支付ID"`
 	PayName     *string     `json:"pay_name,omitempty" dc:"名称"`
-	PayType     *uint       `json:"pay_type,omitempty" dc:"类型：0支付宝 1微信"`
+	PayType     *uint8      `json:"pay_type,omitempty" dc:"类型：0支付宝 1微信"`
 	PayConfig   *string     `json:"pay_config,omitempty" dc:"配置。JSON格式，根据类型设置"`
 	PayRate     *float64    `json:"pay_rate,omitempty" dc:"费率"`
 	TotalAmount *float64    `json:"total_amount,omitempty" dc:"总额"`
@@ -33,7 +33,7 @@ type PayFilter struct {
 	TimeRangeEnd   *gtime.Time `json:"time_range_end,omitempty" v:"date-format:Y-m-d H:i:s|after-equal:TimeRangeStart" dc:"结束时间：YYYY-mm-dd HH:ii:ss"`
 	PayId          *uint       `json:"pay_id,omitempty" v:"between:1,4294967295" dc:"支付ID"`
 	PayName        string      `json:"pay_name,omitempty" v:"max-length:30" dc:"名称"`
-	PayType        *uint       `json:"pay_type,omitempty" v:"in:0,1" dc:"类型：0支付宝 1微信"`
+	PayType        *uint8      `json:"pay_type,omitempty" v:"in:0,1" dc:"类型：0支付宝 1微信"`
 }
 
 /*--------列表 开始--------*/
@@ -68,7 +68,7 @@ type PayInfoRes struct {
 /*--------新增 开始--------*/
 type PayCreateData struct {
 	PayName   *string  `json:"pay_name,omitempty" v:"required|max-length:30" dc:"名称"`
-	PayType   *uint    `json:"pay_type,omitempty" v:"required|in:0,1" dc:"类型：0支付宝 1微信"`
+	PayType   *uint8   `json:"pay_type,omitempty" v:"required|in:0,1" dc:"类型：0支付宝 1微信"`
 	PayConfig *string  `json:"pay_config,omitempty" v:"required|json" dc:"配置。JSON格式，根据类型设置"`
 	PayRate   *float64 `json:"pay_rate,omitempty" v:"between:0,0.9999" dc:"费率"`
 	// TotalAmount *float64 `json:"total_amount,omitempty" v:"between:0,999999999999.99" dc:"总额"`
@@ -87,7 +87,7 @@ type PayCreateReq struct {
 /*--------修改 开始--------*/
 type PayUpdateData struct {
 	PayName   *string  `json:"pay_name,omitempty" v:"max-length:30" dc:"名称"`
-	PayType   *uint    `json:"pay_type,omitempty" v:"in:0,1" dc:"类型：0支付宝 1微信"`
+	PayType   *uint8   `json:"pay_type,omitempty" v:"in:0,1" dc:"类型：0支付宝 1微信"`
 	PayConfig *string  `json:"pay_config,omitempty" v:"json" dc:"配置。JSON格式，根据类型设置"`
 	PayRate   *float64 `json:"pay_rate,omitempty" v:"between:0,0.9999" dc:"费率"`
 	// TotalAmount *float64 `json:"total_amount,omitempty" v:"between:0,999999999999.99" dc:"总额"`
